@@ -13,6 +13,8 @@ from utils.pet_context import (
     is_pet_profile_question,
     match_pet_by_name,
     format_pet_profile_reply,
+    is_pet_list_question,
+    format_pet_list_reply,
 )
 from utils.conversation_context import build_history_transcript
 
@@ -42,13 +44,26 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     skip_shared_cache = skip_shared_cache or bool(pet_context)
     cache_duration = (time.perf_counter() - start_cache) * 1000.0
 
-    # 0b. "Tell me about X" / "explain X" where X is a registered pet's name is
-    # asking about the pet itself, not for grounded knowledge-base content -- answer
-    # directly from its profile, skipping RAG + the LLM call entirely (faster,
-    # cheaper, and doesn't depend on RAG happening to find nothing for this to
-    # work, unlike before). A genuine care/diet question that just happens to
-    # mention the pet's name (e.g. "what should I feed Max") still goes through
-    # the normal RAG-grounded path below, tailored with pet_context as before.
+    # 0b. "How many pets do I have" / "list my pets" -- an aggregate question
+    # about the whole registered-pet list, not any one pet by name. Checked
+    # before the single-pet case below since it doesn't need a name match.
+    if is_pet_list_question(user_query):
+        reply = format_pet_list_reply(pets)
+        print(f"📊 [Knowledge Timer] Answered directly from pet list — skipped RAG + LLM entirely", flush=True)
+        return {
+            "messages": messages + [{"role": "assistant", "content": reply}],
+            "context_found": True,
+            "sources": ["Hearth & One Pet Profile"],
+        }
+
+    # 0c. "Tell me about X" / "explain X" / "weight of X" where X is a registered
+    # pet's name is asking about the pet itself, not for grounded knowledge-base
+    # content -- answer directly from its profile, skipping RAG + the LLM call
+    # entirely (faster, cheaper, and doesn't depend on RAG happening to find
+    # nothing for this to work, unlike before). A genuine care/diet question that
+    # just happens to mention the pet's name (e.g. "what should I feed Max")
+    # still goes through the normal RAG-grounded path below, tailored with
+    # pet_context as before.
     if is_pet_profile_question(user_query):
         matched_pet = match_pet_by_name(user_query, pets)
         if matched_pet:

@@ -21,12 +21,24 @@ import jwt
 BACKEND_URL = os.getenv("BACKEND_URL")
 CHATBOT_INTERNAL_SECRET = os.getenv("CHATBOT_INTERNAL_SECRET") or os.getenv("INTERNAL_SERVICE_API_KEY")
 
-# "Tell me about X" / "explain X" style questions are asking for the pet's own
-# profile facts, not a knowledge-base or care question -- answered directly from
-# registered data (see format_pet_profile_reply), never via RAG.
+# "Tell me about X" / "explain X" / "weight of X" / "how old is X" -- all asking
+# for the pet's own profile facts, not a knowledge-base or care question --
+# answered directly from registered data (see format_pet_profile_reply), never
+# via RAG. Broad on purpose: this only ever fires when match_pet_by_name() below
+# ALSO finds a registered pet's name in the same message, so a bare "weight" or
+# "breed" elsewhere in a real care question can't misfire this on its own.
 _PROFILE_INTENT_RE = re.compile(
     r"\b(tell me about|explain|describe|who is|what is|details?\s+(?:of|about)|"
-    r"info(?:rmation)?\s+(?:on|about)|profile\s+(?:of|for))\b",
+    r"info(?:rmation)?\s+(?:on|about)|profile\s+(?:of|for)|"
+    r"weight|how (?:much|heavy)|breed|gender|how old|birthday|date of birth)\b",
+    re.IGNORECASE,
+)
+
+# "How many pets do I have" / "list my pets" -- an aggregate question about the
+# whole registered-pet list, not any one pet by name.
+_PET_LIST_RE = re.compile(
+    r"\bhow many (?:pets?|dogs?|cats?)\b|\blist\s+(?:my|all)?\s*pets?\b|"
+    r"\bwhat pets?\s+do i have\b|\ball my pets?\b|\bmy pets?\s+list\b",
     re.IGNORECASE,
 )
 
@@ -97,6 +109,23 @@ def is_pet_profile_question(message: str) -> bool:
     asking about the pet itself, not for knowledge-base care/health advice.
     """
     return bool(_PROFILE_INTENT_RE.search(message or ""))
+
+
+def is_pet_list_question(message: str) -> bool:
+    """True for "how many pets do I have" / "list my pets" style phrasing."""
+    return bool(_PET_LIST_RE.search(message or ""))
+
+
+def format_pet_list_reply(pets: list[dict[str, Any]]) -> str:
+    """A direct count/listing answer -- no LLM call needed, same reasoning as
+    format_pet_profile_reply().
+    """
+    if not pets:
+        return "You don't have any pets registered yet."
+    names = ", ".join((p.get("name") or "unnamed") for p in pets)
+    if len(pets) == 1:
+        return f"You have 1 registered pet: {names}."
+    return f"You have {len(pets)} registered pets: {names}."
 
 
 def match_pet_by_name(message: str, pets: list[dict[str, Any]]) -> dict[str, Any] | None:
