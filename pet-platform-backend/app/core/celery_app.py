@@ -26,6 +26,13 @@ celery_app.conf.update(
             # period, so this adds at most one extra interval of delay.
             "schedule": 900.0,
         },
+        "cleanup-stale-pending-orders-every-15-min": {
+            "task": "app.tasks.notification_tasks.cleanup_stale_pending_orders_task",
+            # Same 15-min cadence as the consultations check above, for the same reason --
+            # frequent enough that reserved stock from an abandoned checkout doesn't stay
+            # locked for long, without querying Neon so often it stays awake 24/7.
+            "schedule": 900.0,
+        },
         "cleanup-unverified-users-daily": {
             "task": "app.tasks.notification_tasks.cleanup_unverified_users_task",
             "schedule": 86400.0,

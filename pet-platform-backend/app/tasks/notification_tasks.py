@@ -173,6 +173,25 @@ def prune_old_login_tokens_task() -> dict:
         db.close()
 
 
+@celery_app.task(name="app.tasks.notification_tasks.cleanup_stale_pending_orders_task")
+def cleanup_stale_pending_orders_task() -> int:
+    """Every 15 min: cancel PENDING orders left over from an abandoned checkout (payment
+    page closed, Razorpay call failed, never came back) and release their reserved stock.
+    Without this, that stock stays locked forever -- see expire_stale_pending_orders()."""
+    from app.services.order_service import expire_stale_pending_orders
+    db = SessionLocal()
+    try:
+        count = expire_stale_pending_orders(db, older_than_minutes=30)
+        if count:
+            logger.info(f"cleanup_stale_pending_orders_task cancelled: {count}")
+        return count
+    except Exception as e:
+        logger.error(f"Error in cleanup_stale_pending_orders_task: {e}", exc_info=True)
+        return 0
+    finally:
+        db.close()
+
+
 @celery_app.task(name="app.tasks.notification_tasks.send_vaccination_reminders_task")
 def send_vaccination_reminders_task() -> int:
     """Daily: remind owners a week before a vaccine is due, and once when it turns overdue."""

@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from sqlalchemy import case, select
@@ -434,3 +435,30 @@ def cancel_order(
             order_item.is_released = True
 
     return change_order_status(db, locked_order, OrderStatus.CANCELLED, "Order cancelled and stock released")
+
+
+def expire_stale_pending_orders(db: Session, older_than_minutes: int = 30) -> int:
+    """Cancel PENDING orders left over from an abandoned checkout (payment page closed,
+    Razorpay call failed, browser crash, etc.) and release their reserved stock.
+
+    Without this, reserved stock from an abandoned checkout stays locked forever unless
+    that same user happens to start a brand new checkout later -- create_order_from_cart's
+    own cleanup only cancels a user's OWN previous pending orders, so it never helps
+    someone who just never comes back. This is the general sweep that catches those.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=older_than_minutes)
+    stale_orders = list(
+        db.scalars(
+            select(Order).where(
+                Order.status == OrderStatus.PENDING,
+                Order.created_at < cutoff,
+            )
+        ).all()
+    )
+
+    count = 0
+    for order in stale_orders:
+        cancel_order(db, order)
+        count += 1
+
+    return count
