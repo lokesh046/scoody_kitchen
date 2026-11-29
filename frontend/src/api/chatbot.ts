@@ -114,6 +114,20 @@ export const streamChat = async (
 
     if (!response.ok) {
       if (response.status === 429) {
+        // Two different causes share this status: the per-minute rate limit (clears in
+        // under a minute) and the per-user daily token budget (doesn't clear until
+        // midnight UTC) -- "wait a moment and try again" is actively wrong advice for
+        // the second one, so tell them apart using the backend's detail message
+        // (enforce_rate_limit vs enforce_token_budget in chatbot-service/utils/rate_limiter.py).
+        let detail = '';
+        try {
+          detail = (await response.clone().json())?.detail ?? '';
+        } catch {
+          // Body wasn't JSON (or already consumed) -- fall through to the generic message below.
+        }
+        if (/daily usage limit/i.test(detail)) {
+          throw new Error("You've reached today's chat limit. It resets at midnight UTC, so please come back tomorrow.");
+        }
         throw new Error("You're sending messages a bit too quickly. Please wait a moment and try again.");
       }
       if (response.status === 401 || response.status === 403) {
