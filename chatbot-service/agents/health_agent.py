@@ -6,7 +6,7 @@ import time
 from typing import Any
 from langchain_core.runnables import RunnableConfig
 from utils.llm_gateway import get_llm_with_fallback
-from utils.pet_context import get_pet_context_line
+from utils.pet_context import get_user_pets, get_pet_context_line
 from utils.conversation_context import build_history_transcript
 from rag.vector_store import vector_store
 
@@ -62,10 +62,11 @@ async def health_agent_node(state: dict[str, Any], config: RunnableConfig | None
     # rather than one after another, so this adds ~0 net latency in the common case
     # where the pet lookup (one fast internal call) finishes before RAG does.
     start_rag = time.perf_counter()
-    docs, pet_context = await asyncio.gather(
+    docs, pets = await asyncio.gather(
         asyncio.to_thread(vector_store.search_knowledge, user_query, top_k=2),
-        asyncio.to_thread(get_pet_context_line, state.get("user_id")),
+        asyncio.to_thread(get_user_pets, state.get("user_id")),
     )
+    pet_context = get_pet_context_line(pets)
     rag_duration = (time.perf_counter() - start_rag) * 1000.0
     print(f"📊 [Health Timer] RAG retrieval (embed + Pinecone + thread dispatch) took {rag_duration:.2f}ms", flush=True)
 

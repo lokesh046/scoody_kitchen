@@ -7,7 +7,13 @@ from typing import Any
 from langchain_core.runnables import RunnableConfig
 from rag.vector_store import vector_store
 from memory.knowledge_cache import knowledge_cache
-from utils.pet_context import get_pet_context_line
+from utils.pet_context import (
+    get_user_pets,
+    get_pet_context_line,
+    is_pet_profile_question,
+    match_pet_by_name,
+    format_pet_profile_reply,
+)
 from utils.conversation_context import build_history_transcript
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
@@ -25,15 +31,35 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     # before it) -- so skip the shared cache in either case. A cached answer written
     # for one conversation must never be served verbatim into a different one.
     history_str = build_history_transcript(messages)
-    skip_shared_cache = bool(history_str)  # pet_context isn't known yet; combined below
+    skip_shared_cache = bool(history_str)  # combined with pet_context/profile-match below
 
     start_cache = time.perf_counter()
-    cached, pet_context = await asyncio.gather(
+    cached, pets = await asyncio.gather(
         knowledge_cache.aget(user_query),
-        asyncio.to_thread(get_pet_context_line, state.get("user_id")),
+        asyncio.to_thread(get_user_pets, state.get("user_id")),
     )
+    pet_context = get_pet_context_line(pets)
     skip_shared_cache = skip_shared_cache or bool(pet_context)
     cache_duration = (time.perf_counter() - start_cache) * 1000.0
+
+    # 0b. "Tell me about X" / "explain X" where X is a registered pet's name is
+    # asking about the pet itself, not for grounded knowledge-base content -- answer
+    # directly from its profile, skipping RAG + the LLM call entirely (faster,
+    # cheaper, and doesn't depend on RAG happening to find nothing for this to
+    # work, unlike before). A genuine care/diet question that just happens to
+    # mention the pet's name (e.g. "what should I feed Max") still goes through
+    # the normal RAG-grounded path below, tailored with pet_context as before.
+    if is_pet_profile_question(user_query):
+        matched_pet = match_pet_by_name(user_query, pets)
+        if matched_pet:
+            reply = format_pet_profile_reply(matched_pet)
+            print(f"📊 [Knowledge Timer] Answered directly from pet profile — skipped RAG + LLM entirely", flush=True)
+            return {
+                "messages": messages + [{"role": "assistant", "content": reply}],
+                "context_found": True,
+                "sources": ["Hearth & One Pet Profile"],
+            }
+
     if cached and not skip_shared_cache:
         print(f"📊 [Knowledge Timer] FAQ cache HIT in {cache_duration:.2f}ms — skipped RAG + LLM entirely", flush=True)
         return {

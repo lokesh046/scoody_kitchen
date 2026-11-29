@@ -1,9 +1,9 @@
-"""Looks up a logged-in user's registered pets so health/knowledge answers can be
-tailored to the actual pet (species, breed, age) instead of a generic answer.
+"""Looks up a logged-in user's registered pets so chat answers can be tailored to
+the actual pet, or answer directly from its profile, instead of a generic reply.
 
 Calls pet-platform-backend's /internal/pets directly -- the backend already has a
 first-class "chatbot-service" internal-service identity for exactly this
-(app/dependencies/auth.py's verify_internal_service), it just wasn't used yet.
+(app/dependencies/auth.py's verify_internal_service), it just wasn't used until now.
 Deliberately NOT going through pet-platform-mcp-server/tools/bookings.py's
 get_my_pets: that path exists for the commerce agent's tool-calling loop, which
 this isn't -- health/knowledge agents call this directly and synchronously as
@@ -11,13 +11,24 @@ part of building their prompt, no extra LLM round-trip for a tool-call decision.
 """
 
 import os
+import re
 from datetime import datetime, timedelta, timezone
+from typing import Any
 
 import httpx
 import jwt
 
 BACKEND_URL = os.getenv("BACKEND_URL")
 CHATBOT_INTERNAL_SECRET = os.getenv("CHATBOT_INTERNAL_SECRET") or os.getenv("INTERNAL_SERVICE_API_KEY")
+
+# "Tell me about X" / "explain X" style questions are asking for the pet's own
+# profile facts, not a knowledge-base or care question -- answered directly from
+# registered data (see format_pet_profile_reply), never via RAG.
+_PROFILE_INTENT_RE = re.compile(
+    r"\b(tell me about|explain|describe|who is|what is|details?\s+(?:of|about)|"
+    r"info(?:rmation)?\s+(?:on|about)|profile\s+(?:of|for))\b",
+    re.IGNORECASE,
+)
 
 
 def _age_str(date_of_birth: str | None) -> str | None:
@@ -34,15 +45,15 @@ def _age_str(date_of_birth: str | None) -> str | None:
     return f"{months} months old" if months < 24 else f"{months // 12} years old"
 
 
-def get_pet_context_line(user_id: int | None) -> str | None:
-    """One short line describing the user's pet(s), or None if unavailable/not applicable.
+def get_user_pets(user_id: int | None) -> list[dict[str, Any]]:
+    """Raw registered-pet records for this user, or [] if unavailable/none.
 
-    Fails silently on any error (missing config, network issue, no pets) -- this is
-    a nice-to-have enrichment, never something that should break a health/knowledge
-    answer the user is actually waiting on.
+    Fails silently on any error (missing config, network issue) -- this is a
+    nice-to-have enrichment, never something that should break a chat answer
+    the user is actually waiting on.
     """
     if not user_id or not BACKEND_URL or not CHATBOT_INTERNAL_SECRET:
-        return None
+        return []
     try:
         token = jwt.encode(
             {"iss": "chatbot-service", "exp": datetime.now(timezone.utc) + timedelta(seconds=60)},
@@ -56,10 +67,17 @@ def get_pet_context_line(user_id: int | None) -> str | None:
             timeout=3.0,
         )
         resp.raise_for_status()
-        pets = resp.json()
+        return resp.json() or []
     except Exception:
-        return None
+        return []
 
+
+def get_pet_context_line(pets: list[dict[str, Any]]) -> str | None:
+    """One short line describing the user's pet(s) for tailoring a care/knowledge
+    answer, or None if there's nothing to add. Takes the list from get_user_pets()
+    rather than a user_id so callers that already fetched it (e.g. to also check
+    match_pet_by_name()) don't pay for a second lookup.
+    """
     if not pets:
         return None
 
@@ -72,3 +90,52 @@ def get_pet_context_line(user_id: int | None) -> str | None:
         descriptions.append(", ".join(x for x in parts if x))
 
     return "The user's registered pet(s): " + "; ".join(descriptions) + "."
+
+
+def is_pet_profile_question(message: str) -> bool:
+    """True for "tell me about X" / "explain X" / "describe X" style phrasing --
+    asking about the pet itself, not for knowledge-base care/health advice.
+    """
+    return bool(_PROFILE_INTENT_RE.search(message or ""))
+
+
+def match_pet_by_name(message: str, pets: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The first registered pet whose name appears as a whole word in `message`,
+    or None. Case-insensitive.
+    """
+    msg_lower = (message or "").lower()
+    for p in pets:
+        name = (p.get("name") or "").strip()
+        if name and re.search(rf"\b{re.escape(name.lower())}\b", msg_lower):
+            return p
+    return None
+
+
+def format_pet_profile_reply(pet: dict[str, Any]) -> str:
+    """A direct, factual answer built straight from registered profile fields --
+    no LLM call needed, since this is just reciting data we already have.
+    """
+    name = pet.get("name") or "Your pet"
+    species = (pet.get("species") or "").strip()
+    breed = (pet.get("breed") or "").strip()
+    gender = (pet.get("gender") or "").strip()
+    weight = pet.get("weight")
+    category = (pet.get("category") or "").strip()
+    age = _age_str(pet.get("date_of_birth"))
+
+    descriptor_bits = [b for b in [gender.lower() if gender else None, breed, species.lower() if species else None] if b]
+    descriptor = " ".join(descriptor_bits) if descriptor_bits else "pet"
+
+    sentence = f"{name} is a {descriptor}"
+    extras = []
+    if age:
+        extras.append(age)
+    if weight:
+        extras.append(f"weighs {weight} kg")
+    if category:
+        extras.append(f"registered as a {category.lower()} pet")
+    if extras:
+        sentence += " (" + ", ".join(extras) + ")"
+    sentence += "."
+
+    return sentence

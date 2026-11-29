@@ -392,6 +392,9 @@ def internal_get_my_pets(
             "species": p.species,
             "breed": p.breed,
             "date_of_birth": str(p.date_of_birth) if p.date_of_birth else None,
+            "gender": p.gender,
+            "weight": p.weight,
+            "category": p.category,
         }
         for p in pets
     ]
