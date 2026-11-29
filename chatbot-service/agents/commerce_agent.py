@@ -11,6 +11,7 @@ from mcp_client import mcp_client
 from utils.guardrails import redact_pii_text
 from utils.llm_gateway import get_llm_with_fallback
 from utils.mcp_auth import mint_mcp_call_token
+from utils.conversation_context import build_history_langchain_messages
 from schemas.mcp_results import (
     CancelOrderData,
     ConsultationActionData,
@@ -460,6 +461,7 @@ async def commerce_agent_node(state: dict[str, Any], config: RunnableConfig | No
                 from langchain_core.messages import SystemMessage, HumanMessage, BaseMessage, ToolMessage
                 from datetime import datetime, timezone
                 current_time_str = datetime.now(timezone.utc).isoformat()
+                history_messages = build_history_langchain_messages(messages)
                 messages_input: list[BaseMessage] = [
                     SystemMessage(content=(
                         "You are Hearth & One's AI Commerce Assistant. "
@@ -471,6 +473,7 @@ async def commerce_agent_node(state: dict[str, Any], config: RunnableConfig | No
                         "\nCRITICAL: Tools may list a 'mcp_call_token' or 'session_user_id' argument — these are internal security fields the system fills in automatically right before the tool runs. You never have a value for them and must NEVER ask the customer to provide one, mention them by name, or treat them as missing information. Just call the tool; only ask the customer for arguments that are genuinely about their own request (e.g. an order number, a pet name, a date)."
                         "\nCRITICAL: Keep your response short, concise, and clear (maximum 3 sentences or a few brief bullet points)."
                     )),
+                    *history_messages,
                     HumanMessage(content=user_query)
                 ]
 

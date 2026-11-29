@@ -92,4 +92,5 @@ mobile/ios/Pods/
 mobile/ios/**/xcuserdata/
 mobile/google-services.json
 mobile/android/app/google-services.json
+mobile/GoogleService-Info.plist
 mobile/ios/HearthOne/GoogleService-Info.plist

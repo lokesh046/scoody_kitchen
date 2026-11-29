@@ -7,6 +7,7 @@ from typing import Any
 from langchain_core.runnables import RunnableConfig
 from utils.llm_gateway import get_llm_with_fallback
 from utils.pet_context import get_pet_context_line
+from utils.conversation_context import build_history_transcript
 from rag.vector_store import vector_store
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
@@ -78,6 +79,7 @@ async def health_agent_node(state: dict[str, Any], config: RunnableConfig | None
                 context_str = "\n\nReference Context:\n" + "\n\n".join([f"--- [{d['title']}] ---\n{d['content']}" for d in docs])
 
             pet_str = f"\n\n{pet_context}" if pet_context else ""
+            history_str = build_history_transcript(messages)
 
             prompt = (
                 "You are Hearth & One's AI Veterinary Health Advisor. Provide safe, empathetic, "
@@ -86,7 +88,10 @@ async def health_agent_node(state: dict[str, Any], config: RunnableConfig | None
                 "If the user's registered pet is given below, tailor the answer to its species/breed/age "
                 "where relevant (e.g. portion size, breed-specific risks) -- but don't force it in if it "
                 "doesn't apply to this question, and don't mention pets other than the one being asked about.\n"
+                "If the current question refers back to something earlier in the conversation (e.g. \"him\", "
+                "\"that\", \"the other one\"), resolve it using the conversation history below.\n"
                 f"{pet_str}"
+                f"{history_str}"
                 f"{context_str}\n\n"
                 f"User Question: {user_query}"
             )

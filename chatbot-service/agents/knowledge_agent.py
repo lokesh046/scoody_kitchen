@@ -8,6 +8,7 @@ from langchain_core.runnables import RunnableConfig
 from rag.vector_store import vector_store
 from memory.knowledge_cache import knowledge_cache
 from utils.pet_context import get_pet_context_line
+from utils.conversation_context import build_history_transcript
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
@@ -18,18 +19,22 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     user_query = messages[-1]["content"] if messages else ""
 
     # 0. FAQ-style knowledge answers are the same for every user UNLESS the user has
-    # a registered pet to tailor the answer to -- so look that up first (concurrently
-    # with the cache check, so a pet-less/guest user pays no extra latency for it),
-    # and skip the shared cache entirely when there's a pet to personalize for. A
-    # cached answer written for one user's Labrador must never be served verbatim
-    # to someone else asking about their Chihuahua.
+    # a registered pet to tailor the answer to, OR this is a follow-up with prior
+    # conversation history that could change the answer (e.g. "what about for
+    # puppies specifically" means something different depending on what was asked
+    # before it) -- so skip the shared cache in either case. A cached answer written
+    # for one conversation must never be served verbatim into a different one.
+    history_str = build_history_transcript(messages)
+    skip_shared_cache = bool(history_str)  # pet_context isn't known yet; combined below
+
     start_cache = time.perf_counter()
     cached, pet_context = await asyncio.gather(
         knowledge_cache.aget(user_query),
         asyncio.to_thread(get_pet_context_line, state.get("user_id")),
     )
+    skip_shared_cache = skip_shared_cache or bool(pet_context)
     cache_duration = (time.perf_counter() - start_cache) * 1000.0
-    if cached and not pet_context:
+    if cached and not skip_shared_cache:
         print(f"📊 [Knowledge Timer] FAQ cache HIT in {cache_duration:.2f}ms — skipped RAG + LLM entirely", flush=True)
         return {
             "messages": messages + [{"role": "assistant", "content": cached["reply"]}],
@@ -37,7 +42,7 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
             "sources": cached.get("sources", []),
         }
 
-    print(f"📊 [Knowledge Timer] FAQ cache MISS in {cache_duration:.2f}ms (or skipped for a registered pet)", flush=True)
+    print(f"📊 [Knowledge Timer] FAQ cache MISS in {cache_duration:.2f}ms (or skipped for a registered pet/follow-up)", flush=True)
 
     # 1. Retrieve Grounding Docs from Vector Store
     # search_knowledge() is a synchronous, network-bound call (embed the
@@ -82,7 +87,10 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
                 f"CRITICAL: Keep your response short, concise, and direct (maximum 4 sentences or a few short bullet points).\n"
                 "If the user's registered pet is given below, tailor the answer to its species/breed/age "
                 "where relevant -- but don't force it in if it doesn't apply to this question.\n"
-                f"{pet_str}\n\n"
+                "If the current question refers back to something earlier in the conversation, resolve it "
+                "using the conversation history below.\n"
+                f"{pet_str}"
+                f"{history_str}\n\n"
                 f"Reference Context:\n{context_str}\n\n"
                 f"Customer Question: {user_query}"
             )
@@ -117,7 +125,7 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     else:
         reply = f"Based on our official reference ({sources[0]}):\n{docs[0]['content']}"
 
-    if not pet_context:
+    if not skip_shared_cache:
         await knowledge_cache.aset(user_query, reply, sources)
 
     return {
