@@ -6,6 +6,7 @@ import time
 from typing import Any
 from langchain_core.runnables import RunnableConfig
 from utils.llm_gateway import get_llm_with_fallback
+from utils.pet_context import get_pet_context_line
 from rag.vector_store import vector_store
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
@@ -54,11 +55,16 @@ async def health_agent_node(state: dict[str, Any], config: RunnableConfig | None
             "sources": ["Hearth & One Emergency Vet Protocol"],
         }
 
-    # 2. Retrieve Grounding Docs from Vector Store (RAG)
-    # Offloaded to a thread — see knowledge_agent.py for why (this is the
-    # same synchronous, network-bound embed+Pinecone-query call).
+    # 2. Retrieve Grounding Docs from Vector Store (RAG), and the user's registered
+    # pet(s) so the answer can be tailored (species/breed/age) instead of generic.
+    # Both are synchronous, network-bound calls run concurrently via asyncio.gather
+    # rather than one after another, so this adds ~0 net latency in the common case
+    # where the pet lookup (one fast internal call) finishes before RAG does.
     start_rag = time.perf_counter()
-    docs = await asyncio.to_thread(vector_store.search_knowledge, user_query, top_k=2)
+    docs, pet_context = await asyncio.gather(
+        asyncio.to_thread(vector_store.search_knowledge, user_query, top_k=2),
+        asyncio.to_thread(get_pet_context_line, state.get("user_id")),
+    )
     rag_duration = (time.perf_counter() - start_rag) * 1000.0
     print(f"📊 [Health Timer] RAG retrieval (embed + Pinecone + thread dispatch) took {rag_duration:.2f}ms", flush=True)
 
@@ -70,11 +76,17 @@ async def health_agent_node(state: dict[str, Any], config: RunnableConfig | None
             context_str = ""
             if docs:
                 context_str = "\n\nReference Context:\n" + "\n\n".join([f"--- [{d['title']}] ---\n{d['content']}" for d in docs])
-            
+
+            pet_str = f"\n\n{pet_context}" if pet_context else ""
+
             prompt = (
                 "You are Hearth & One's AI Veterinary Health Advisor. Provide safe, empathetic, "
                 "and helpful general pet health guidance for the user's inquiry.\n"
                 "CRITICAL: Keep your response short, concise, and direct (maximum 4 sentences or a few short bullet points).\n"
+                "If the user's registered pet is given below, tailor the answer to its species/breed/age "
+                "where relevant (e.g. portion size, breed-specific risks) -- but don't force it in if it "
+                "doesn't apply to this question, and don't mention pets other than the one being asked about.\n"
+                f"{pet_str}"
                 f"{context_str}\n\n"
                 f"User Question: {user_query}"
             )

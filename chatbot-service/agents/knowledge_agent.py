@@ -7,6 +7,7 @@ from typing import Any
 from langchain_core.runnables import RunnableConfig
 from rag.vector_store import vector_store
 from memory.knowledge_cache import knowledge_cache
+from utils.pet_context import get_pet_context_line
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
@@ -16,13 +17,19 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     messages = state.get("messages", [])
     user_query = messages[-1]["content"] if messages else ""
 
-    # 0. FAQ-style knowledge answers are the same for every user, unlike
-    # orders/bookings — so a repeat question can skip RAG + the LLM call
-    # entirely and return straight from Redis.
+    # 0. FAQ-style knowledge answers are the same for every user UNLESS the user has
+    # a registered pet to tailor the answer to -- so look that up first (concurrently
+    # with the cache check, so a pet-less/guest user pays no extra latency for it),
+    # and skip the shared cache entirely when there's a pet to personalize for. A
+    # cached answer written for one user's Labrador must never be served verbatim
+    # to someone else asking about their Chihuahua.
     start_cache = time.perf_counter()
-    cached = await knowledge_cache.aget(user_query)
+    cached, pet_context = await asyncio.gather(
+        knowledge_cache.aget(user_query),
+        asyncio.to_thread(get_pet_context_line, state.get("user_id")),
+    )
     cache_duration = (time.perf_counter() - start_cache) * 1000.0
-    if cached:
+    if cached and not pet_context:
         print(f"📊 [Knowledge Timer] FAQ cache HIT in {cache_duration:.2f}ms — skipped RAG + LLM entirely", flush=True)
         return {
             "messages": messages + [{"role": "assistant", "content": cached["reply"]}],
@@ -30,7 +37,7 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
             "sources": cached.get("sources", []),
         }
 
-    print(f"📊 [Knowledge Timer] FAQ cache MISS in {cache_duration:.2f}ms", flush=True)
+    print(f"📊 [Knowledge Timer] FAQ cache MISS in {cache_duration:.2f}ms (or skipped for a registered pet)", flush=True)
 
     # 1. Retrieve Grounding Docs from Vector Store
     # search_knowledge() is a synchronous, network-bound call (embed the
@@ -67,10 +74,15 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
             from utils.llm_gateway import get_llm_with_fallback
             llm = get_llm_with_fallback(model_name="gemini/gemini-3.1-flash-lite", temperature=0.2)
 
+            pet_str = f"\n\n{pet_context}" if pet_context else ""
+
             prompt = (
                 f"You are Hearth & One's AI Pet Assistant. Answer the customer's question strictly "
                 f"using the provided reference context below. Do NOT hallucinate or guess instructions.\n"
-                f"CRITICAL: Keep your response short, concise, and direct (maximum 4 sentences or a few short bullet points).\n\n"
+                f"CRITICAL: Keep your response short, concise, and direct (maximum 4 sentences or a few short bullet points).\n"
+                "If the user's registered pet is given below, tailor the answer to its species/breed/age "
+                "where relevant -- but don't force it in if it doesn't apply to this question.\n"
+                f"{pet_str}\n\n"
                 f"Reference Context:\n{context_str}\n\n"
                 f"Customer Question: {user_query}"
             )
@@ -105,7 +117,8 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     else:
         reply = f"Based on our official reference ({sources[0]}):\n{docs[0]['content']}"
 
-    await knowledge_cache.aset(user_query, reply, sources)
+    if not pet_context:
+        await knowledge_cache.aset(user_query, reply, sources)
 
     return {
         "messages": messages + [{"role": "assistant", "content": reply}],
