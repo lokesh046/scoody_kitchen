@@ -58,7 +58,7 @@ def test_health_agent_non_emergency_guidance_with_disclaimer():
         "content": "For dry skin, make sure your cat stays hydrated.",
         "category": "health"
     }
-    with patch("agents.health_agent.vector_store.search_knowledge", return_value=[mock_doc]):
+    with patch("utils.rag_responder.vector_store.search_knowledge", return_value=[mock_doc]):
         response = client.post(
             "/chat",
             headers=headers,

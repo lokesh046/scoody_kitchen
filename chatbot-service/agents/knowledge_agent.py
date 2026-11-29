@@ -5,7 +5,6 @@ import os
 import time
 from typing import Any
 from langchain_core.runnables import RunnableConfig
-from rag.vector_store import vector_store
 from memory.knowledge_cache import knowledge_cache
 from utils.pet_context import (
     get_user_pets,
@@ -17,6 +16,7 @@ from utils.pet_context import (
     format_pet_list_reply,
 )
 from utils.conversation_context import build_history_transcript
+from utils.rag_responder import generate_grounded_reply
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
@@ -85,92 +85,50 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
 
     print(f"📊 [Knowledge Timer] FAQ cache MISS in {cache_duration:.2f}ms (or skipped for a registered pet/follow-up)", flush=True)
 
-    # 1. Retrieve Grounding Docs from Vector Store
-    # search_knowledge() is a synchronous, network-bound call (embed the
-    # query, then query Pinecone) — running it inline would block the whole
-    # event loop for its duration, stalling every other concurrent request.
-    # Offload it to a thread so this coroutine actually yields while it waits.
-    # (Embedding + Pinecone query each have their own timers in
-    # rag/embedder.py and rag/store.py — this one covers the thread-dispatch
-    # overhead on top of that too.)
-    start_rag = time.perf_counter()
-    docs = await asyncio.to_thread(vector_store.search_knowledge, user_query, top_k=3)
-    rag_duration = (time.perf_counter() - start_rag) * 1000.0
-    print(f"📊 [Knowledge Timer] RAG retrieval (embed + Pinecone + thread dispatch) took {rag_duration:.2f}ms", flush=True)
+    # 1. Retrieve grounding docs, assemble the prompt, and stream the LLM response --
+    # shared mechanics with health_agent, extracted into generate_grounded_reply().
+    # require_grounding=True: this agent's anti-hallucination policy -- only answer if
+    # there's something to ground it in (RAG docs, conversation history, or pet
+    # context), otherwise return the generic fallback. Passing `pets` (already fetched
+    # above for the 0b/0c checks) avoids querying the backend for it a second time.
+    fallback_reply = (
+        "I am Hearth & One's AI Assistant. I don't have specific official information "
+        "on that topic in my knowledge base. For safety reasons, please consult our support "
+        "team or a licensed veterinarian for specialized guidance."
+    )
+    result = await generate_grounded_reply(
+        messages=messages,
+        user_id=state.get("user_id"),
+        system_instruction=(
+            "You are Hearth & One's AI Pet Assistant. Answer the customer's question strictly "
+            "using the provided reference context below. Do NOT hallucinate or guess instructions.\n"
+            "CRITICAL: Keep your response short, concise, and direct (maximum 4 sentences or a few short bullet points).\n"
+            "If the user's registered pet is given below, tailor the answer to its species/breed/age "
+            "where relevant -- but don't force it in if it doesn't apply to this question.\n"
+            "If the current question refers back to something earlier in the conversation, resolve it "
+            "using the conversation history below."
+        ),
+        rag_top_k=3,
+        require_grounding=True,
+        no_context_fallback=fallback_reply,
+        timer_label="Knowledge",
+        gemini_api_key=GEMINI_API_KEY,
+        config=config,
+        pets=pets,
+    )
 
-    # 2. Edge Case Fix #12: Anti-Hallucination Check
-    if not docs:
-        fallback_reply = (
-            "I am Hearth & One's AI Assistant. I don't have specific official information "
-            "on that topic in my knowledge base. For safety reasons, please consult our support "
-            "team or a licensed veterinarian for specialized guidance."
-        )
-        return {
-            "messages": messages + [{"role": "assistant", "content": fallback_reply}],
-            "context_found": False,
-            "sources": [],
-        }
+    reply = result["reply"]
+    sources = result["sources"]
 
-    # 3. Assemble Context & Generate Grounded Answer
-    context_str = "\n\n".join([f"--- [{d['title']}] ---\n{d['content']}" for d in docs])
-    sources = [d["title"] for d in docs]
-
-    if GEMINI_API_KEY:
-        try:
-            from utils.llm_gateway import get_llm_with_fallback
-            llm = get_llm_with_fallback(model_name="gemini/gemini-3.1-flash-lite", temperature=0.2)
-
-            pet_str = f"\n\n{pet_context}" if pet_context else ""
-
-            prompt = (
-                f"You are Hearth & One's AI Pet Assistant. Answer the customer's question strictly "
-                f"using the provided reference context below. Do NOT hallucinate or guess instructions.\n"
-                f"CRITICAL: Keep your response short, concise, and direct (maximum 4 sentences or a few short bullet points).\n"
-                "If the user's registered pet is given below, tailor the answer to its species/breed/age "
-                "where relevant -- but don't force it in if it doesn't apply to this question.\n"
-                "If the current question refers back to something earlier in the conversation, resolve it "
-                "using the conversation history below.\n"
-                f"{pet_str}"
-                f"{history_str}\n\n"
-                f"Reference Context:\n{context_str}\n\n"
-                f"Customer Question: {user_query}"
-            )
-            # Stream instead of a single blocking ainvoke() call so the graph's
-            # astream_events() picks up on_chat_model_stream events and the
-            # client sees tokens as they're generated, not one final dump.
-            # Merge in the ambient callbacks (e.g. the per-request token
-            # cost tracker) explicitly rather than relying on .with_config()
-            # to inherit them — verified directly that it doesn't reliably
-            # propagate callbacks from the parent graph invocation, which
-            # silently undercounted token usage.
-            stream_config = {"tags": ["agent_response"], "callbacks": (config or {}).get("callbacks")}
-            reply_parts: list[str] = []
-            start_llm = time.perf_counter()
-            async for chunk in llm.astream(prompt, config=stream_config):
-                # `.text` extracts plain text whether Gemini streams a plain
-                # string or (as it does today) a list of content blocks —
-                # `chunk.content` being a list here was silently crashing
-                # this join() on every call, always falling back to a raw
-                # reference-doc dump instead of an actual written answer.
-                piece = chunk.text if hasattr(chunk, "text") else str(chunk)
-                if piece:
-                    reply_parts.append(piece)
-            llm_duration = (time.perf_counter() - start_llm) * 1000.0
-            print(f"📊 [Knowledge Timer] Gemini generation call took {llm_duration:.2f}ms", flush=True)
-            reply = "".join(reply_parts)
-        except Exception as e:
-            print(f"❌ [Agent Exception] knowledge_agent failed: {e}", flush=True)
-            import traceback
-            traceback.print_exc()
-            reply = f"Based on our official reference ({sources[0]}):\n{docs[0]['content']}"
-    else:
-        reply = f"Based on our official reference ({sources[0]}):\n{docs[0]['content']}"
-
+    # not skip_shared_cache here already implies docs were found (it's only False when
+    # history_str and pet_context were both falsy, the only way require_grounding's gate
+    # could still have been satisfied without them is a non-empty docs list) -- so this
+    # reproduces the original "only cache a real, doc-grounded FAQ answer" behavior exactly.
     if not skip_shared_cache:
         await knowledge_cache.aset(user_query, reply, sources)
 
     return {
         "messages": messages + [{"role": "assistant", "content": reply}],
-        "context_found": True,
+        "context_found": result["grounded"],
         "sources": sources,
     }
