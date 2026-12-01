@@ -14,6 +14,7 @@ if service_dir not in sys.path:
 from main import app
 from memory.redis_memory import session_memory
 from rag.vector_store import vector_store
+from utils.pet_context import format_pet_profile_reply
 
 client = TestClient(app)
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "test_jwt_secret_key_123456789_long_key_for_sha256")
@@ -75,6 +76,50 @@ def test_knowledge_rag_anti_hallucination_out_of_scope():
         assert data["status"] == "success"
         assert "don't have specific official information" in data["reply"] or "AI Assistant" in data["reply"]
         assert len(data["sources"]) == 0
+
+
+def test_knowledge_how_to_question_not_misrouted_by_injected_pet_context():
+    # Regression: the mobile app silently prepends "[Context: Active Companion
+    # is X, Breed: Y, Weight: Zkg] " to every message when a pet is selected
+    # (ChatbotScreen.tsx). That prefix's literal "Breed:"/"Weight:" and the
+    # pet's own name used to trip knowledge_agent's pet-profile short-circuit
+    # on every single message regardless of what was actually asked -- e.g.
+    # "how to add pet prescriptions" got answered with the pet's profile facts
+    # instead of a real answer.
+    headers = _make_auth_header()
+    mock_pet = {
+        "name": "Blue",
+        "species": "Dog",
+        "breed": "Labrador Retriever",
+        "gender": "female",
+        "weight": 9.0,
+        "category": "sporting",
+        "date_of_birth": "2016-01-01",
+    }
+    canned_profile_reply = format_pet_profile_reply(mock_pet)
+    mock_doc = {
+        "doc_id": "faq-01",
+        "title": "Adding Prescriptions",
+        "content": "Open your pet's profile, tap Health Records, then Add Prescription.",
+        "category": "faq",
+    }
+    with patch("agents.knowledge_agent.get_user_pets", return_value=[mock_pet]), \
+         patch.object(vector_store, "search_knowledge", return_value=[mock_doc]):
+        response = client.post(
+            "/chat",
+            headers=headers,
+            json={
+                "message": (
+                    "[Context: Active Companion is Blue, Breed: Labrador Retriever, "
+                    "Weight: 9kg] How to add pet prescriptions"
+                ),
+                "session_id": "test_sess_pet_context_003",
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["reply"] != canned_profile_reply
+        assert data["sources"] != ["Hearth & One Pet Profile"]
 
 
 def test_redis_session_memory_multi_turn_and_purge():

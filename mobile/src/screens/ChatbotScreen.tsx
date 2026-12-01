@@ -51,6 +51,14 @@ import { Image } from 'expo-image';
 import { getOptimizedImageUrl, IMAGE_SIZE } from '../utils/cloudinaryImage';
 
 
+// Sent messages silently get "[Context: Active Companion is X, Breed: Y,
+// Weight: Zkg] " prepended (see handleSendMessage) so the backend can tailor
+// its answer -- never meant to be shown to the user. The live send path
+// already keeps the clean text separately, but reloaded session history
+// comes back as exactly what was sent, so strip it here too.
+const stripInjectedPetContext = (content: string): string =>
+  content.replace(/^\[Context:[^\]]*\]\s*/i, '');
+
 // Helper to format timestamp like WhatsApp ("05:42 PM")
 const formatTime = (isoOrDate?: string): string => {
   const d = isoOrDate ? new Date(isoOrDate) : new Date();
@@ -288,7 +296,7 @@ export default function ChatbotScreen({ navigation, route }: any) {
           const formatted: ChatMessage[] = history.map((item, idx) => ({
             id: `hist_${idx}_${Date.now()}`,
             role: item.role === 'assistant' ? 'assistant' : 'user',
-            content: item.content,
+            content: item.role === 'assistant' ? item.content : stripInjectedPetContext(item.content),
             timestamp: new Date().toISOString(),
           }));
           setMessages(formatted);
@@ -321,11 +329,13 @@ export default function ChatbotScreen({ navigation, route }: any) {
         setIsLoadingHistory(false);
       }
 
-      // If an initial query was passed in, auto-send it
+      // If an initial query was passed in (e.g. "Ask Bravo" on the pet
+      // profile screen), pre-fill it into the input bar instead of firing
+      // it immediately — the user sees exactly what's about to be asked
+      // and can edit or send it themselves, rather than the chat opening
+      // straight into an unsolicited question and answer.
       if (initialQuery && initialQuery.trim()) {
-        setTimeout(() => {
-          handleSendMessage(initialQuery.trim(), sid);
-        }, 400);
+        setInputText(initialQuery.trim());
       }
     };
 

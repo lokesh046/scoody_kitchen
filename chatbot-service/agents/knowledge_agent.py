@@ -14,6 +14,7 @@ from utils.pet_context import (
     format_pet_profile_reply,
     is_pet_list_question,
     format_pet_list_reply,
+    strip_injected_context,
 )
 from utils.conversation_context import build_history_transcript
 from utils.rag_responder import generate_grounded_reply
@@ -25,6 +26,12 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     """LangGraph node for static domain knowledge queries (pet care, FAQs, policies)."""
     messages = state.get("messages", [])
     user_query = messages[-1]["content"] if messages else ""
+    # The mobile app silently prepends pet context (name/breed/weight) to
+    # user_query above -- fine for the LLM prompt below, but it would trip
+    # the profile/list intent checks on every message regardless of what was
+    # actually asked (see strip_injected_context's docstring), so those checks
+    # run against this cleaned version instead.
+    asked_query = strip_injected_context(user_query)
 
     # 0. FAQ-style knowledge answers are the same for every user UNLESS the user has
     # a registered pet to tailor the answer to, OR this is a follow-up with prior
@@ -47,7 +54,7 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     # 0b. "How many pets do I have" / "list my pets" -- an aggregate question
     # about the whole registered-pet list, not any one pet by name. Checked
     # before the single-pet case below since it doesn't need a name match.
-    if is_pet_list_question(user_query):
+    if is_pet_list_question(asked_query):
         reply = format_pet_list_reply(pets)
         print(f"📊 [Knowledge Timer] Answered directly from pet list — skipped RAG + LLM entirely", flush=True)
         return {
@@ -64,8 +71,8 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
     # just happens to mention the pet's name (e.g. "what should I feed Max")
     # still goes through the normal RAG-grounded path below, tailored with
     # pet_context as before.
-    if is_pet_profile_question(user_query):
-        matched_pet = match_pet_by_name(user_query, pets)
+    if is_pet_profile_question(asked_query):
+        matched_pet = match_pet_by_name(asked_query, pets)
         if matched_pet:
             reply = format_pet_profile_reply(matched_pet)
             print(f"📊 [Knowledge Timer] Answered directly from pet profile — skipped RAG + LLM entirely", flush=True)

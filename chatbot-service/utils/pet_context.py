@@ -42,6 +42,24 @@ _PET_LIST_RE = re.compile(
     re.IGNORECASE,
 )
 
+# The mobile app silently prepends "[Context: Active Companion is X, Breed: Y,
+# Weight: Zkg] " to every message when a pet is selected (ChatbotScreen.tsx) --
+# it's meant purely as grounding for the LLM prompt, never shown to the user.
+# But it always contains "Breed:"/"Weight:" and the pet's own name, which is
+# exactly what _PROFILE_INTENT_RE and match_pet_by_name() look for -- so every
+# single message sent with an active pet selected was matching the profile
+# short-circuit below, regardless of what the user actually asked. Strip it
+# before running any of the intent/name checks in this module.
+_INJECTED_CONTEXT_RE = re.compile(r"^\[Context:[^\]]*\]\s*", re.IGNORECASE)
+
+
+def strip_injected_context(message: str) -> str:
+    """The user's actual question, with the client's silent pet-context prefix
+    (if any) removed. Use this for intent/name matching; keep the original
+    message (with context intact) for anything sent to the LLM as grounding.
+    """
+    return _INJECTED_CONTEXT_RE.sub("", message or "")
+
 
 def _age_str(date_of_birth: str | None) -> str | None:
     if not date_of_birth:
