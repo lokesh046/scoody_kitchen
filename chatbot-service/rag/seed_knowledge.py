@@ -557,4 +557,696 @@ SEED_DOCUMENTS = [
             "adoption and preservation efforts specifically for this native breed exist."
         ),
     },
+    {
+        "id": "doc_breed_rajapalayam",
+        "title": "Rajapalayam Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Rajapalayam, also called the Polygar Hound or Indian Ghost Hound, is a tall "
+            "Indian sighthound originally bred for hunting, named after a town in Tamil Nadu. "
+            "Adults typically stand 25-30 inches tall, with weight estimates ranging roughly "
+            "22-35 kg depending on the source. The breed is loyal and affectionate with its own "
+            "family but widely described as reserved, standoffish, or even aggressive toward "
+            "strangers and other dogs, so early socialization and experienced handling matter "
+            "more here than with a typical family dog, and it isn't usually a good fit for homes "
+            "with several other pets. As a sighthound bred for hunting, it needs a substantial "
+            "amount of daily exercise and space to run. Its short coat needs only minimal "
+            "grooming. The most consistently reported health concern is deafness, particularly "
+            "in the breed's characteristic white-coated dogs -- a pattern also seen in several "
+            "other white-coated dog breeds worldwide. Other issues mentioned across sources "
+            "include skin sensitivity, hip dysplasia, cataracts and other eye problems, and "
+            "bloat, though sources don't fully agree on how common or serious these are, and at "
+            "least one source describes the breed as exceptionally healthy overall -- there's no "
+            "large-scale veterinary study behind these breed-specific numbers the way there is "
+            "for globally common breeds, so take any specific health claim with that caveat. "
+            "Reported lifespan is generally 10-12 years."
+        ),
+    },
+    {
+        "id": "doc_breed_mudhol_hound",
+        "title": "Mudhol Hound (Caravan Hound) Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Mudhol Hound -- registered as the Caravan Hound by the Kennel Club of India, "
+            "though the Indian National Kennel Club uses the name Mudhol Hound -- is a smooth-"
+            "coated Indian sighthound from Mudhol, Karnataka, traditionally used for hunting. "
+            "Size estimates vary by source but generally fall around 64-74 cm at the shoulder "
+            "for males and somewhat less for females, with the breed typically weighing over "
+            "50 lbs (23 kg) at maturity. Temperamentally, it's consistently described as "
+            "reserved and watchful around strangers, but capable of being exceptionally loyal "
+            "to an owner who treats it with kindness and respect; a true Caravan Hound should "
+            "never be aggressive by breed standard, since that temperament doesn't suit a "
+            "hunting dog, so aggression in an individual dog suggests poor socialization rather "
+            "than a breed trait. It has a high energy level and needs regular, vigorous daily "
+            "exercise. Grooming is minimal thanks to its short coat. One specific veterinary "
+            "caution worth knowing: due to its low body-fat-to-muscle ratio (typical of "
+            "sighthounds generally), the breed can be unusually sensitive to anesthesia, which "
+            "is worth mentioning to a vet before any procedure requiring it. Beyond that, sources "
+            "disagree on health risks -- some call the breed free of known genetic problems, "
+            "while others list hip dysplasia, bloat, eye problems, and ear infections as "
+            "possible concerns. There is no dedicated breed health-screening program or "
+            "peer-reviewed prevalence study behind these claims, so they should be treated as "
+            "general possibility rather than documented fact. Reported lifespan ranges roughly "
+            "10-15 years."
+        ),
+    },
+    {
+        "id": "doc_breed_chippiparai",
+        "title": "Chippiparai Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Chippiparai is a medium-sized Indian sighthound associated with Tamil Nadu, "
+            "historically used for hunting and as a guard dog. Size estimates vary noticeably "
+            "between sources -- some put it at 20-24 inches and roughly 11-14 kg, while others "
+            "describe a larger dog -- so treat any specific number as approximate rather than a "
+            "settled breed standard. Temperamentally, it's consistently described as loyal, "
+            "intelligent, alert, and reserved or wary around strangers, with a strong territorial "
+            "instinct that makes it a capable natural guard dog; it can also be independent or "
+            "mildly stubborn, which consistent training helps with. As a sighthound, it needs "
+            "regular, meaningful daily exercise. Its short coat needs only minimal grooming. "
+            "Most sources describe the breed as generally healthy with comparatively few "
+            "inherited problems, though hip dysplasia, progressive retinal atrophy (an inherited "
+            "eye condition leading to blindness), and anesthesia sensitivity (common across "
+            "lean sighthound breeds) are mentioned by some sources as possible concerns. As "
+            "with most native Indian breeds, there's no large-scale clinical health study behind "
+            "these figures, so routine veterinary checkups matter rather than relying on the "
+            "breed's general reputation for good health. Reported lifespan is typically 12-15 "
+            "years, longer than many breeds of similar size."
+        ),
+    },
+    {
+        "id": "doc_breed_kombai",
+        "title": "Kombai Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Kombai, also called the Polygar dog, is a broad, muscular native working and "
+            "guard dog from Tamil Nadu, standing roughly 50-60 cm at the shoulder with reported "
+            "adult weights in the 20-32 kg range (sources vary, since the breed isn't tightly "
+            "standardized). It's a powerful, athletic dog bred for guarding and hunting rather "
+            "than companionship. Temperamentally, sources describe it as devoted and protective "
+            "of its family but ferocious or wary toward strangers, and opinions differ on how "
+            "well it does with children -- some say it can be gentle with its own family's kids, "
+            "others say it's generally not considered a good fit for households with children. "
+            "It's also described as intelligent but potentially difficult to train, making it "
+            "better suited to an experienced owner than a first-time dog owner. It needs regular "
+            "exercise and space, consistent with a working-breed temperament. Its coat is "
+            "low-maintenance, though its pendant ears benefit from regular cleaning to prevent "
+            "infection. Health information for this breed is thin and mostly anecdotal -- some "
+            "sources call it a hardy breed with few hereditary problems, but there is very little "
+            "formal veterinary research behind that claim, so it shouldn't be taken as a "
+            "guarantee. Routine vaccinations, parasite prevention, and regular vet checkups are "
+            "the safest baseline regardless. Reported lifespan is commonly cited around 10-12 "
+            "years, though reliable data here is limited."
+        ),
+    },
+    {
+        "id": "doc_breed_rampur_greyhound",
+        "title": "Rampur Greyhound Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Rampur Greyhound is a large Indian sighthound, short-haired and resembling the "
+            "Sloughi, usually grey-coated though a rarer black variety exists. Size estimates "
+            "describe males at roughly 26-30 inches and 70-85 lbs, with females somewhat "
+            "smaller. Temperament is where sources genuinely conflict: Wikipedia describes the "
+            "breed as bonding strongly with its owner but aggressive toward strangers and prone "
+            "to biting, which is why it's rarely kept purely as a companion dog, though some "
+            "experts believe careful socialization can acclimate it to household life; several "
+            "commercial breed sites instead describe it as loyal, calm, and friendly, which "
+            "reads as considerably less cautious and less reliable than the more neutral source. "
+            "Given that disagreement, anyone considering this breed should treat it as a "
+            "dog that needs serious, experienced handling and early socialization rather than "
+            "assuming it will be an easygoing companion. As a sighthound, it needs substantial "
+            "daily exercise. Grooming is minimal thanks to its short coat. Specific health data "
+            "is sparse -- commercial sites commonly mention hip dysplasia and bloat as general "
+            "large-breed/sighthound risks, but there's no dedicated health-screening program or "
+            "published prevalence study behind these figures for this breed specifically. The "
+            "Indian National Kennel Club has supported Rampur Greyhound breeders in an effort to "
+            "prevent the breed's decline, suggesting the population is relatively small today. "
+            "Lifespan estimates are not well documented across sources; expect roughly the "
+            "10-13 year range typical of large sighthounds, verified through regular veterinary "
+            "care rather than assumed."
+        ),
+    },
+    {
+        "id": "doc_breed_bakharwal_dog",
+        "title": "Bakharwal Dog Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Bakharwal Dog is a powerful, heavy-boned livestock guardian breed from the "
+            "Jammu and Kashmir region, not recognized by any major international kennel club. "
+            "It's a medium-to-large or, by some descriptions, giant breed, with reported adult "
+            "heights around 24-30 inches and weight estimates varying widely by source, from "
+            "roughly 27-32 kg to as much as 55-65 kg -- the spread is large enough that specific "
+            "figures should be treated as rough guidance rather than a settled standard. As a "
+            "livestock guardian breed, it's consistently described as loyal, protective, "
+            "independent-minded, and naturally wary of strangers -- a guardian temperament "
+            "rather than an attack-trained one. Exercise needs are described as moderate for its "
+            "size, though its working heritage means it does best with a job or purpose rather "
+            "than a purely sedentary life. Coat care is relatively low-maintenance. Reported "
+            "health concerns include hip dysplasia, bloat, patellar luxation (a slipping "
+            "kneecap), obesity, and cryptorchidism (undescended testicles), though -- as with "
+            "most native Indian breeds -- there's no dedicated breed health-screening program or "
+            "peer-reviewed prevalence study behind these figures, so they represent commonly "
+            "listed possibilities rather than confirmed breed-wide rates. Regular veterinary "
+            "checkups matter more here precisely because the breed is under-studied. Reported "
+            "lifespan is typically around 10-12 years."
+        ),
+    },
+    {
+        "id": "doc_breed_himalayan_sheepdog",
+        "title": "Himalayan Sheepdog (Bhotia / Gaddi Kutta) Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Himalayan Sheepdog -- also called the Bhotia or Gaddi Kutta -- is a livestock "
+            "guardian breed from the Himalayan foothills stretching from eastern Nepal to "
+            "Kashmir, historically used to guard shepherds' flocks and, in some accounts, "
+            "Nepalese monasteries. It is not recognized as a breed by any major kennel club. "
+            "Size estimates vary considerably by source: roughly 51-76 cm at the shoulder and "
+            "30-45 kg in one source, versus males at 71-87 cm and 45-80 kg and females smaller "
+            "in another -- a wide enough spread that it's best understood as a large, "
+            "variable-sized mastiff-type dog rather than one with a tightly fixed standard. A "
+            "larger regional variant exists in Bhutan, known there as the bhutia sheepdog. "
+            "Temperamentally, it's a loyal, courageous guardian that is deeply territorial and "
+            "wary or aloof with strangers, calm and protective with its own family and "
+            "livestock, but one source specifically warns it can be aggressive and jealous "
+            "around other animals, so introducing it to other pets needs care and early "
+            "socialization. Its thick coat suits cold mountain climates and needs regular "
+            "brushing; the breed generally does better in cool climates and homes with space "
+            "than in hot lowland areas or apartments. It needs daily exercise and consistent "
+            "training given its size and guardian instincts. Health information is thin: "
+            "hip and elbow dysplasia, patellar luxation, obesity, and bloat (a real risk for "
+            "any large, deep-chested breed) are commonly mentioned, but sources explicitly note "
+            "that comprehensive scientific health surveys for this breed are lacking in "
+            "published veterinary literature, so these claims are largely extrapolated from "
+            "other large mastiff-type breeds rather than studied directly in this one. Reported "
+            "lifespan runs roughly 10-14 years."
+        ),
+    },
+    # dog_disease: general (not breed-specific) canine health reference docs, written
+    # in original wording from facts verified against Merck/MSD Veterinary Manual,
+    # AVMA, AKC, and rabies-in-India literature. Deliberately no drug names/dosages --
+    # guidance stays at "consult your vet", matching health_agent.py's house style.
+    {
+        "id": "doc_disease_parvovirus",
+        "title": "Canine Parvovirus",
+        "category": "dog_disease",
+        "content": (
+            "Canine parvovirus (CPV) is a highly contagious viral infection that attacks a dog's "
+            "intestinal lining, and it's especially dangerous for puppies and unvaccinated dogs. "
+            "It spreads through direct contact with an infected dog or its feces, and indirectly "
+            "through contaminated surfaces, food and water bowls, collars, leashes, or even on a "
+            "person's hands and clothing after touching an infected dog -- the virus is shed in "
+            "feces for up to three weeks after infection and is unusually hardy, surviving on "
+            "surfaces and resisting many common disinfectants. Symptoms typically appear about a "
+            "week after exposure and include lethargy, loss of appetite, vomiting, and diarrhea "
+            "that is often bloody; some infected dogs show few or no symptoms at all. This is a "
+            "genuine emergency, not a wait-and-see illness -- parvo can be fatal within days, "
+            "especially in puppies, so a dog showing these signs (particularly bloody diarrhea or "
+            "vomiting combined with lethargy) needs urgent veterinary care, not home treatment. "
+            "Vaccination is the primary defense and is considered critical rather than optional; "
+            "it's part of the standard core puppy vaccination series. Until a puppy has completed "
+            "its vaccine series, limiting contact with unknown dogs and unfamiliar outdoor areas "
+            "(parks, other dogs' homes) reduces exposure risk. If a dog is diagnosed, keeping it "
+            "isolated from other dogs and thoroughly disinfecting anything it contacted helps "
+            "prevent spreading the infection further, since recovered dogs can continue shedding "
+            "the virus for roughly two more weeks after symptoms resolve."
+        ),
+    },
+    {
+        "id": "doc_disease_distemper",
+        "title": "Canine Distemper",
+        "category": "dog_disease",
+        "content": (
+            "Canine distemper is a contagious viral disease that attacks a dog's respiratory, "
+            "digestive, and nervous systems, and it is often fatal, with no cure once a dog is "
+            "infected -- treatment can only manage symptoms while the dog's own immune system "
+            "fights the virus. It spreads mainly through airborne particles and respiratory "
+            "secretions from infected dogs, as well as through contaminated shared bowls or toys; "
+            "wildlife outbreaks in an area can also raise the risk for local pet dogs. Early signs "
+            "usually include discharge from the eyes and nose, fever, coughing, and difficulty "
+            "breathing. If the infection progresses to the nervous system, more serious signs can "
+            "follow, including muscle twitching and seizures -- dogs that survive a severe case "
+            "are often left with permanent nervous system damage. Puppies under four months old "
+            "and any unvaccinated dog are at the highest risk, which is why distemper vaccination "
+            "is one of the core shots given early in a puppy's vaccine series (commonly as part "
+            "of a combination vaccine) and boosted periodically through adulthood. A dog showing "
+            "the early signs above, especially combined with lethargy or a known exposure to a "
+            "sick or unvaccinated dog, should be seen by a vet promptly rather than waiting to "
+            "see if it resolves on its own, since early veterinary support meaningfully improves "
+            "the odds of a good outcome. Dogs diagnosed with distemper need to be kept separated "
+            "from other dogs until they've fully recovered, since it remains contagious throughout "
+            "the illness."
+        ),
+    },
+    {
+        "id": "doc_disease_rabies",
+        "title": "Rabies",
+        "category": "dog_disease",
+        "content": (
+            "Rabies is a viral infection that attacks the nervous system and is essentially always "
+            "fatal once clinical symptoms appear, in dogs and humans alike -- which is exactly why "
+            "prevention through vaccination matters so much more than for almost any other disease "
+            "on this list. It spreads through the saliva of an infected animal, almost always via "
+            "a bite, though even a scratch or a lick on broken skin can be enough to count as a "
+            "real exposure. This is a particularly serious concern in India specifically: India is "
+            "estimated to carry the largest share of the world's rabies deaths, with dogs behind "
+            "the overwhelming majority of human cases here, which is part of why mass dog "
+            "vaccination campaigns are a national public health priority. Symptoms in dogs can "
+            "include increased aggression, excessive drooling, difficulty swallowing, and an "
+            "apparent fear of water, though some infected dogs instead become unusually quiet, "
+            "withdrawn, or develop paralysis rather than aggression -- so the absence of 'classic' "
+            "aggressive symptoms doesn't rule it out. If your dog is bitten by, or gets into a "
+            "fight with, an unknown or potentially rabid animal, this is an emergency: contact a "
+            "vet immediately rather than waiting to see if symptoms develop, since post-exposure "
+            "treatment only works before symptoms begin. The same urgency applies to a person "
+            "bitten or scratched by any dog whose vaccination status is unknown -- seek medical "
+            "care right away rather than waiting. Keeping your own dog's rabies vaccination "
+            "current (the standard core vaccine, given from around three to four months of age "
+            "and boosted regularly thereafter) is the single most effective thing an owner can do, "
+            "both to protect their own dog and to reduce the disease's spread in the wider "
+            "community."
+        ),
+    },
+    {
+        "id": "doc_disease_kennel_cough",
+        "title": "Kennel Cough (Canine Infectious Respiratory Disease Complex)",
+        "category": "dog_disease",
+        "content": (
+            "Kennel cough, more formally called canine infectious respiratory disease complex "
+            "(CIRDC), isn't one single illness but a cluster of contagious respiratory infections "
+            "-- most often involving the bacterium Bordetella bronchiseptica, canine parainfluenza "
+            "virus, or canine adenovirus, sometimes in combination -- that all produce broadly "
+            "similar symptoms. The hallmark sign is a sudden, frequent cough, often harsh and "
+            "sounding like gagging, retching, or something caught in the throat, sometimes "
+            "bringing up white foam; sneezing and a runny nose or eyes are also common, though not "
+            "every affected dog coughs. It spreads easily through close contact with an infected "
+            "dog, airborne droplets from coughing or sneezing, and contaminated shared items like "
+            "toys, bedding, or water bowls -- which is exactly why it's common after boarding, "
+            "daycare, grooming, or dog parks, and why it carries the informal name 'kennel cough.' "
+            "Most cases are mild and self-resolve within about 7 to 10 days with rest, much like a "
+            "human cold, but it's still worth a vet visit to confirm there's nothing more serious "
+            "going on, especially in puppies, older dogs, or dogs with existing health problems, "
+            "who are at higher risk of the infection worsening into pneumonia. Seek prompt "
+            "veterinary care if the cough is accompanied by lethargy, loss of appetite, labored "
+            "breathing, or a fever, rather than assuming it will pass on its own. A dog with "
+            "kennel cough should be kept away from other dogs until it has fully recovered, since "
+            "dogs can shed the infection both before symptoms start and for a couple of weeks "
+            "after they resolve."
+        ),
+    },
+    {
+        "id": "doc_disease_tick_borne",
+        "title": "Tick-Borne Diseases (Ehrlichiosis & Babesiosis)",
+        "category": "dog_disease",
+        "content": (
+            "Ticks don't just irritate a dog's skin -- they can transmit serious blood-borne "
+            "infections while feeding, and two of the most significant for dogs are ehrlichiosis "
+            "and babesiosis. Ehrlichiosis is caused by Ehrlichia bacteria carried by ticks; "
+            "infection can be subclinical (showing no obvious signs), acute, or occasionally "
+            "chronic, and bloodwork commonly shows a drop in platelets along with mild anemia. "
+            "Babesiosis is caused by Babesia, a tick-borne parasite that infects red blood cells "
+            "directly; its severity varies a lot between dogs, with typical signs including fever "
+            "alongside progressive anemia, dark or discolored urine, and jaundice (a yellowish "
+            "tint to the gums or eyes) as red blood cells break down -- severe cases can be "
+            "life-threatening and may need a blood transfusion. Because both diseases share "
+            "overlapping, fairly nonspecific symptoms (lethargy, fever, pale gums, reduced "
+            "appetite) with several other illnesses, a vet typically needs bloodwork to tell them "
+            "apart and confirm a diagnosis rather than relying on symptoms alone. If your dog "
+            "seems unusually tired, feverish, or has pale or yellowish gums -- especially after a "
+            "known tick bite or exposure to a tick-heavy area -- it's worth a prompt vet visit "
+            "rather than waiting, since earlier treatment generally means a better outcome. "
+            "Prevention centers on tick control: regular tick checks after being outdoors "
+            "(especially in grassy or wooded areas), prompt removal of any tick found, and a "
+            "vet-recommended tick-prevention product used consistently, since a single missed "
+            "tick season is often how these infections get started."
+        ),
+    },
+    {
+        "id": "doc_disease_intestinal_worms",
+        "title": "Intestinal Worms & Deworming",
+        "category": "dog_disease",
+        "content": (
+            "Intestinal worms are extremely common in dogs, especially puppies -- roundworms and "
+            "hookworms are the two most frequent, and tapeworms are also common, usually picked up "
+            "from swallowing an infected flea while grooming. Roundworms are so widespread in "
+            "puppies that a large share are estimated to be born already carrying them, passed "
+            "from the mother before or shortly after birth. Signs of a worm infection can include "
+            "a visibly swollen or 'pot-bellied' abdomen (especially in puppies), diarrhea, "
+            "vomiting, weight loss despite normal appetite, a dull coat, or visible worms or worm "
+            "segments in the stool -- though many infected dogs show no obvious symptoms at all, "
+            "which is exactly why routine deworming and fecal testing matter rather than waiting "
+            "for visible signs. Puppies are typically dewormed on a repeating schedule starting at "
+            "a few weeks of age and continuing every few weeks through their first several months, "
+            "since a single dose generally clears adult worms but not eggs or migrating larvae, "
+            "so a repeat dose a few weeks later is standard. Adult dogs are usually kept on routine "
+            "deworming or monthly broad-spectrum parasite prevention, with dogs that scavenge, eat "
+            "raw food, hunt, or live in a household with young children often needing more frequent "
+            "protection. Roundworms and hookworms can also spread to people in rare cases, which is "
+            "part of why consistent deworming matters for household health, not just the dog's "
+            "own. Your vet can recommend the right deworming schedule and products for your dog's "
+            "specific age, lifestyle, and risk level."
+        ),
+    },
+    {
+        "id": "doc_disease_core_vaccination_schedule",
+        "title": "Core Vaccination Schedule",
+        "category": "dog_disease",
+        "content": (
+            "Vaccines are grouped into 'core' (recommended for essentially every dog, because the "
+            "diseases they prevent are serious, widespread, or legally required) and 'non-core' "
+            "(recommended only for dogs with specific risk factors, like boarding frequently or "
+            "living in a tick-heavy area). The core vaccines for dogs are the combination shot "
+            "commonly called DHPP or DA2PP, which protects against distemper, parvovirus, "
+            "adenovirus/hepatitis, and parainfluenza together, plus rabies as a separate vaccine. "
+            "Puppies typically receive their first DHPP-type dose around 6-8 weeks old, with "
+            "follow-up doses roughly every 2-4 weeks until about 14-16 weeks of age -- multiple "
+            "doses are needed because a puppy's immune response to any single dose isn't reliable "
+            "while maternal antibodies are still fading. Rabies vaccination is usually given once "
+            "the puppy reaches around 3-4 months old. After the puppy series, dogs get a booster "
+            "roughly a year later, and then on an ongoing schedule your vet sets based on vaccine "
+            "type and local requirements -- commonly every one to three years, since guidance and "
+            "local/legal rules both vary by vaccine and region. Keeping to the recommended "
+            "schedule matters most during puppyhood, when a dog's immune system is least able to "
+            "fight off serious infections like parvovirus and distemper on its own, but staying "
+            "current as an adult still meaningfully reduces disease risk. Because exact timing "
+            "varies by puppy, vaccine brand, and local disease risk, your vet is the right person "
+            "to confirm the specific schedule for your dog rather than following a generic chart "
+            "exactly."
+        ),
+    },
+    # cat breed_guide + cat_disease: same sourcing/wording standard as the dog content
+    # above, from PetMD, Catster, Cornell Feline Health Center, AAHA/AAFP vaccination
+    # guidelines, VCA Hospitals, Wisdom Panel, and Wikipedia.
+    {
+        "id": "doc_breed_persian_cat",
+        "title": "Persian Cat Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "Persian cats are medium-to-large, calm, affectionate cats best known for their "
+            "long, luxurious coat and flat, rounded face. They are gentle, quiet companions "
+            "that prefer a settled routine over an active one, and their exercise needs are "
+            "modest -- some supervised play to keep weight in check is enough, since their "
+            "flat-faced build makes strenuous activity harder for them than for most cats. "
+            "Coat care is the defining demand of this breed: their dense, long fur mats easily "
+            "and needs daily brushing, plus regular bathing and face cleaning, since tear "
+            "staining and debris collect easily around their shortened muzzle. Health-wise, "
+            "Persians carry a genuinely elevated risk of polycystic kidney disease (PKD), an "
+            "inherited condition that can eventually lead to kidney failure -- estimates of how "
+            "many Persians carry it vary by source and country, but it's common enough that "
+            "genetic testing of breeding cats is widely recommended, and there is no cure once "
+            "a cat develops it. Their brachycephalic (flat-faced) anatomy also means breathing "
+            "difficulty, a tendency to overheat, and an elongated soft palate that can "
+            "partially block the airway; dental crowding and progressive retinal atrophy "
+            "(a cause of eventual blindness) are also reported, along with a somewhat higher "
+            "rate of hip dysplasia than many other breeds. Because of the kidney and breathing "
+            "risks specifically, routine veterinary checkups matter more for this breed than "
+            "for an average cat. Persians are generally long-lived despite this list, typically "
+            "reaching into their early-to-mid teens."
+        ),
+    },
+    {
+        "id": "doc_breed_siamese_cat",
+        "title": "Siamese Cat Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "Siamese cats are medium-sized, strikingly vocal, highly social cats that form "
+            "close bonds with their owners -- often described as behaving more like a dog than "
+            "a typical cat in how closely they follow their person around. They are intelligent "
+            "and easily bored, so they need real mental stimulation: interactive toys, puzzle "
+            "feeders, and active play sessions matter more for this breed than just physical "
+            "exercise alone. Their short, fine coat needs very little grooming -- an occasional "
+            "brush is enough. The breed's best-documented health concern is amyloidosis, a "
+            "genetic condition where an abnormal protein builds up in organs (most often the "
+            "liver), which can eventually lead to organ failure; it cannot be prevented, but "
+            "regular wellness exams and bloodwork can help catch it earlier. Dental disease is "
+            "also common in Siamese cats, making regular tooth brushing and dental checkups "
+            "worthwhile. Respiratory issues, including asthma, are reported more often in this "
+            "breed than average, and progressive retinal atrophy and certain lymphomas also "
+            "appear on breed health lists. Because Siamese cats are so people-oriented, they "
+            "don't do well left alone for long stretches and can become anxious or destructive "
+            "without enough attention and stimulation. With generally good health otherwise, "
+            "Siamese cats tend to be a long-lived breed, commonly reaching well into their "
+            "teens."
+        ),
+    },
+    {
+        "id": "doc_breed_maine_coon_cat",
+        "title": "Maine Coon Cat Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "Maine Coons are the largest common domestic cat breed, with adults typically "
+            "weighing around 5.5-10 kg (12-22 lb), and are known for an easygoing, friendly "
+            "temperament that gets along well with children and other pets. Despite their calm "
+            "nature, they're an active breed that benefits from daily play and some form of "
+            "exercise to stay in shape given their size. Their thick, shaggy double coat sheds "
+            "noticeably and needs regular brushing, several times a week, to prevent matting, "
+            "especially around the belly and hindquarters. The breed's single most important "
+            "health concern is hypertrophic cardiomyopathy (HCM), a thickening of the heart "
+            "muscle and the most common heart disease in cats generally -- Maine Coons carry a "
+            "specific genetic mutation linked to it, and while a genetic test exists for this "
+            "breed (unusual among cat breeds), a negative result doesn't guarantee a cat will "
+            "never develop HCM, so periodic cardiac screening still matters. Hip dysplasia is "
+            "also reported more often in Maine Coons than in most cat breeds, which can lead to "
+            "arthritis and discomfort, usually managed with weight control and a joint-friendly "
+            "diet, with surgery reserved for severe cases. Given their large frame, keeping a "
+            "Maine Coon at a healthy weight meaningfully reduces joint strain over its life. "
+            "Reported lifespans generally fall around 10-13 years."
+        ),
+    },
+    {
+        "id": "doc_breed_british_shorthair_cat",
+        "title": "British Shorthair Cat Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "British Shorthairs are sturdy, round-faced, calm cats with a famously easygoing, "
+            "reserved temperament -- affectionate on their own terms, but not usually a "
+            "constantly-meowing or lap-demanding breed, though most will settle for a cuddle "
+            "when they choose to. Their exercise needs are moderate; regular play is still "
+            "important since their stocky build makes them prone to weight gain, especially "
+            "after neutering and in middle age (commonly flagged starting around 7 years old). "
+            "Coat care is light -- their dense, plush coat needs only weekly brushing for most "
+            "of the year. Overall, this is considered one of the healthier purebred cat breeds, "
+            "with a reported lifespan of roughly 12-20 years and relatively few widespread "
+            "genetic conditions. The main breed-specific concern is hypertrophic cardiomyopathy "
+            "(HCM), a thickening of the heart muscle that has no cure, though medication can "
+            "reduce complications -- buying from a breeder who screens for it is the standard "
+            "recommendation. Polycystic kidney disease is also reported in the breed, though "
+            "less consistently than in Persians. Dental disease and obesity are the two most "
+            "common everyday health issues owners should watch for, both of which are "
+            "preventable with regular dental care, portion control, and exercise rather than "
+            "being an inherited risk unique to this breed."
+        ),
+    },
+    {
+        "id": "doc_breed_bengal_cat",
+        "title": "Bengal Cat Breed Guide",
+        "category": "breed_guide",
+        "content": (
+            "Bengal cats are medium-to-large, energetic, highly intelligent cats bred for a "
+            "wild, leopard-like spotted coat, and they are considerably more active than most "
+            "domestic breeds -- they need substantial daily play, climbing opportunities, and "
+            "mental stimulation, and tend toward destructive behavior if bored or under-"
+            "exercised. Many Bengals also have a strong hunting instinct and dislike being "
+            "picked up or restrained, which is worth knowing in households with small children. "
+            "Their short coat needs minimal grooming, just occasional brushing. Health-wise, "
+            "hypertrophic cardiomyopathy (HCM) -- a thickening of the heart muscle -- is "
+            "considered a major concern in the breed, documented in a meaningful share of "
+            "Bengals, which is why annual veterinary screening of breeding cats is recommended; "
+            "genetic testing exists but can't catch every form of the disease, so regular "
+            "wellness visits still matter even for tested cats. Progressive retinal atrophy "
+            "(PRA-b), an inherited condition that gradually causes blindness with no cure or "
+            "treatment, and pyruvate kinase deficiency, a genetic cause of anemia, are both "
+            "specifically linked to this breed and worth asking a breeder about. Hip dysplasia "
+            "is also reported. Despite this list, Bengals are generally considered a "
+            "reasonably healthy breed when bred from screened parents, with a typical lifespan "
+            "of around 12-16 years."
+        ),
+    },
+    {
+        "id": "doc_breed_indian_domestic_shorthair_cat",
+        "title": "Indian Domestic Shorthair Cat Guide",
+        "category": "breed_guide",
+        "content": (
+            "The Indian Domestic Shorthair -- often just called a desi cat, 'Billi,' or street "
+            "cat -- is not a formally recognized breed with a fixed standard the way a Persian "
+            "or Siamese is; it's a landrace population of mixed ancestry that has lived "
+            "alongside people across the Indian subcontinent for a very long time, and this is "
+            "genuinely the most common type of cat in Indian households, not a specialty breed. "
+            "Because it isn't standardized, appearance varies a fair amount, though it's "
+            "typically a medium-sized, muscular cat weighing roughly 3-5 kg, with a short, "
+            "low-shedding single coat that needs only occasional brushing and copes well with "
+            "India's heat and humidity. Temperamentally, these cats are generally described as "
+            "intelligent, resilient, and affectionate once they bond with their household, "
+            "though a cat with any amount of outdoor/street life in its background may take "
+            "longer to warm up to people than a cat raised entirely indoors from kittenhood. "
+            "There's no reliable breed-specific health data for this population the way there "
+            "is for pedigreed breeds -- claims that desi cats are unusually hardy or disease-"
+            "free are common in casual sources but aren't backed by rigorous studies, so it's "
+            "safest to assume a desi cat needs the same baseline care as any cat: core "
+            "vaccinations, regular deworming/parasite control, and routine checkups, with no "
+            "special breed-specific risk to plan around. Mixed-ancestry cats like this one do "
+            "tend to avoid the single-gene inherited conditions concentrated in some pedigreed "
+            "breeds (like Persian PKD or Maine Coon HCM), simply because of their more diverse "
+            "gene pool, though this is a general tendency rather than a guarantee against all "
+            "disease."
+        ),
+    },
+    {
+        "id": "doc_disease_feline_panleukopenia",
+        "title": "Feline Panleukopenia (Feline Distemper)",
+        "category": "cat_disease",
+        "content": (
+            "Feline panleukopenia (also called feline distemper or feline parvo, since it's "
+            "caused by a close relative of canine parvovirus) is a highly contagious, often "
+            "fatal viral disease most dangerous to kittens. Symptoms typically include lethargy, "
+            "loss of appetite, high fever, vomiting, and severe diarrhea; because the virus "
+            "also destroys white blood cells, it leaves a cat with almost no infection-fighting "
+            "ability while it's sick. Kittens infected before birth can develop a lifelong "
+            "'wobbly,' uncoordinated gait from damage to the cerebellum. The virus is unusually "
+            "hardy: it can survive for months indoors and even survive freezing outdoors, "
+            "spreading through an infected cat's feces, vomit, urine, and nasal secretions, as "
+            "well as on shared litter boxes, bowls, toys, and even on a person's hands or "
+            "clothing after contact with an infected cat or its environment. There is no "
+            "specific antiviral cure -- treatment is purely supportive (IV fluids, nutritional "
+            "support, anti-nausea medication from a vet), and starting that support early makes "
+            "a real difference to survival. Vaccination is highly effective and is the main "
+            "defense: kittens typically start a vaccine series around 6-8 weeks old, with "
+            "boosters roughly every 3-4 weeks until 16-20 weeks, since a kitten's natural "
+            "maternal antibodies can otherwise block the vaccine from working too early. Any "
+            "kitten or cat showing sudden severe lethargy, vomiting, and diarrhea together "
+            "needs urgent veterinary attention, not a wait-and-see approach."
+        ),
+    },
+    {
+        "id": "doc_disease_feline_leukemia_virus",
+        "title": "Feline Leukemia Virus (FeLV)",
+        "category": "cat_disease",
+        "content": (
+            "Feline leukemia virus (FeLV) spreads mainly through close, prolonged contact with "
+            "an infected cat -- shared saliva and urine are the most common routes, through "
+            "mutual grooming, shared food bowls and litter boxes, or bite wounds, and a mother "
+            "cat can also pass it to kittens before birth or through nursing. The virus doesn't "
+            "survive long outside a cat's body, so it isn't something owners need to worry "
+            "about picking up from the environment the way panleukopenia is. After exposure, "
+            "some cats manage to clear the infection on their own, but many -- especially "
+            "kittens, who are far more vulnerable than adult cats -- go on to a progressive "
+            "infection that weakens the immune system over time and raises the risk of certain "
+            "cancers and anemia; this form is usually fatal eventually, though an infected cat "
+            "can sometimes look and act healthy for years before symptoms appear. No single "
+            "test at one point in time can fully confirm a progressive infection, so a vet may "
+            "recommend retesting. There is no cure, so management focuses on keeping an "
+            "infected cat strictly indoors, away from other cats, with veterinary checkups at "
+            "least every six months. Vaccination is considered a core vaccine for kittens under "
+            "a year old and reduces risk, though it isn't a guarantee of protection -- the "
+            "surest protection is simply preventing exposure to infected cats in the first "
+            "place, which matters most for any cat allowed outdoors or living with an "
+            "unvaccinated or untested cat."
+        ),
+    },
+    {
+        "id": "doc_disease_feline_immunodeficiency_virus",
+        "title": "Feline Immunodeficiency Virus (FIV)",
+        "category": "cat_disease",
+        "content": (
+            "Feline immunodeficiency virus (FIV) is a lifelong viral infection spread mainly "
+            "through deep bite wounds from an infected cat, which makes outdoor, unneutered "
+            "male cats that fight with other cats the group at highest risk; casual, friendly "
+            "contact like shared food bowls or grooming is not considered an efficient way for "
+            "the virus to spread, and sexual contact is not a significant route either. A "
+            "pregnant cat infected with FIV can pass some risk to her kittens. Many FIV-positive "
+            "cats show no symptoms for years -- the infection can sit quietly for a long time "
+            "before any illness appears, and when it does, it often comes in cycles of sickness "
+            "followed by periods of apparent good health, rather than one steady decline. "
+            "Later-stage complications can include recurring infections of the eyes, skin, "
+            "urinary tract, and respiratory tract, along with dental problems. Importantly, "
+            "FIV-positive cats that aren't also infected with feline leukemia virus commonly "
+            "live a normal lifespan with appropriate care -- an FIV diagnosis is not the same "
+            "kind of near-certain death sentence that FeLV can be. There's no cure, so the focus "
+            "is on management: keeping the cat indoors (both to protect it and to prevent "
+            "spreading the virus to other cats), veterinary checkups at least every six months, "
+            "prompt treatment of any infection, and good nutrition and dental care to support "
+            "the immune system."
+        ),
+    },
+    {
+        "id": "doc_disease_feline_upper_respiratory_infection",
+        "title": "Feline Upper Respiratory Infection (Cat Flu)",
+        "category": "cat_disease",
+        "content": (
+            "Feline upper respiratory infection, often called 'cat flu,' is mostly viral --"
+            " feline herpesvirus (also called feline viral rhinotracheitis) and feline "
+            "calicivirus together cause roughly 90% of cases, with bacteria like chlamydia or "
+            "mycoplasma usually showing up as secondary infections after a virus has already "
+            "done the initial damage. Typical signs include sneezing, coughing, watery or "
+            "colored discharge from the eyes and nose, conjunctivitis (red, swollen eye "
+            "membranes), mouth ulcers, and reduced appetite from a blocked sense of smell. "
+            "Most uncomplicated cases in otherwise healthy adult cats can be managed at home "
+            "with supportive care and often clear up within one to two weeks on their own, "
+            "though a vet may prescribe antiviral treatment for eye involvement or antibiotics "
+            "if a secondary bacterial infection sets in. Kittens, senior cats, and cats with a "
+            "weakened immune system should be seen by a vet at the very first sign of illness "
+            "rather than waiting, since they're more likely to develop complications. Watch for "
+            "extreme lethargy, pale gums, or difficulty breathing -- these warrant urgent "
+            "veterinary care, not home management. A notable fact for cat owners: cats infected "
+            "with feline herpesvirus typically carry it for life and can have flare-ups during "
+            "stress, even after recovering from the first infection. Vaccination doesn't "
+            "prevent every infection but meaningfully reduces how severe an episode is and how "
+            "much virus an infected cat sheds to others."
+        ),
+    },
+    {
+        "id": "doc_disease_feline_lower_urinary_tract_disease",
+        "title": "Feline Lower Urinary Tract Disease (FLUTD)",
+        "category": "cat_disease",
+        "content": (
+            "Feline lower urinary tract disease (FLUTD) is an umbrella term for several "
+            "conditions affecting a cat's bladder and urethra -- including bladder "
+            "inflammation, crystals, stones, and urethral blockages -- and it is one of the "
+            "most important things a cat owner can learn to recognize early. Warning signs "
+            "include straining to urinate, passing only small amounts, frequent trips to the "
+            "litter box without much result, crying out while urinating, blood in the urine, "
+            "and excessive licking around the genital area. This becomes a true, immediate "
+            "emergency specifically in male cats: because the male urethra is narrower and "
+            "longer than a female's, it's far more prone to becoming completely blocked by "
+            "crystals, mucus, or small stones. A fully blocked cat cannot pass any urine at "
+            "all, and toxins build up in the bloodstream quickly -- sources vary on the exact "
+            "window, but a blocked cat can become critically ill or die within roughly one to a "
+            "few days without treatment, so if you are at all unsure whether your male cat can "
+            "urinate, treat it as an emergency and call a vet immediately rather than waiting "
+            "until morning. Signs of a full blockage include a swollen, painful abdomen, "
+            "repeated unproductive straining, vomiting, and eventual collapse. Treatment for a "
+            "blockage requires a vet to relieve it directly, usually with sedation and a "
+            "urinary catheter, sometimes followed by further care for stones or chronic "
+            "management. Milder, non-blocked FLUTD episodes are also worth a prompt vet visit, "
+            "since stress, dehydration, and diet all play a role and recurrence is common "
+            "without addressing the underlying cause."
+        ),
+    },
+    {
+        "id": "doc_disease_cat_vaccination_schedule",
+        "title": "Core Vaccination Schedule for Cats",
+        "category": "cat_disease",
+        "content": (
+            "Veterinary vaccination guidelines (from the AAHA/AAFP feline vaccination task "
+            "force) classify a small set of vaccines as 'core' -- recommended for essentially "
+            "every cat regardless of lifestyle, because the diseases they prevent are severe, "
+            "widespread, or legally required. These core vaccines cover feline herpesvirus "
+            "(FHV-1), feline calicivirus (FCV), feline panleukopenia (FPV) -- usually given "
+            "together as a single combination vaccine often called FVRCP -- plus rabies, and "
+            "feline leukemia virus (FeLV) for kittens under one year old. A typical kitten "
+            "schedule starts the FVRCP combination at 6-8 weeks old, with further doses roughly "
+            "every 3-4 weeks until the kitten reaches 16-20 weeks, since antibodies passed on "
+            "from the mother can otherwise block the vaccine from working if given too early; "
+            "current guidelines also recommend one more FVRCP booster at 6 months to close any "
+            "remaining gap. FeLV vaccination for kittens typically starts around 8 weeks, with "
+            "two doses spaced 3-4 weeks apart. After the kitten series, FVRCP and rabies are "
+            "generally re-boosted every 1-3 years depending on the specific vaccine and local "
+            "law, while ongoing FeLV vaccination is usually considered optional ('non-core') "
+            "for adult cats with a low risk of exposure, such as indoor-only cats with no "
+            "contact with unknown cats. Pregnant cats and kittens younger than 4 weeks should "
+            "not be vaccinated. Because local disease risk, lifestyle (indoor vs. outdoor), and "
+            "legal requirements all affect the right schedule, a vet should set the exact plan "
+            "for an individual cat rather than following a generic timeline alone."
+        ),
+    },
 ]
