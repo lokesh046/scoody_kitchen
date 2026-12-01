@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   TextInput,
   FlatList,
+  ScrollView,
   ActivityIndicator,
   Alert,
   Linking,
@@ -16,7 +17,7 @@ import {
   Easing,
   Image as RNImage,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
@@ -56,6 +57,7 @@ interface NearbyVetsViewProps {
 
 export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chromeProgress, onCompactChange }: NearbyVetsViewProps) {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const scrollAnchor = useRef(0);
   const scrollTravel = useRef(0);
   const scrollingByTouch = useRef(false);
@@ -752,7 +754,11 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
             </TouchableOpacity>
           </View>
 
-          <View style={styles.detailScroll}>
+          <ScrollView
+            style={styles.detailScroll}
+            contentContainerStyle={styles.detailScrollContent}
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.detailPhotoWrap}>
               {isLoadingDetails && !inspectingDetails ? (
                 <View style={[styles.detailsPhoto, styles.centerFill]}>
@@ -829,27 +835,32 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
             {!isLoadingDetails && !detailsError && inspectingDetails && !inspectingDetails.phone && !inspectingDetails.photo_url && !inspectingDetails.opening_hours?.length && (
               <Text style={[styles.detailsText, { color: COLORS.textMuted }]}>No further details available from Google for this result.</Text>
             )}
+          </ScrollView>
 
-            {inspectingDirectionsUrl && (
-              <View style={styles.directionsRow}>
+          {inspectingDirectionsUrl && (
+            // Pinned outside the scroll area, with its own bottom inset so it
+            // clears the device's own nav bar (3-button or gesture, whichever
+            // height this phone actually reports) instead of sitting flush
+            // against it -- a Modal's content doesn't always get that
+            // automatically from the outer SafeAreaView once content overflows.
+            <View style={[styles.directionsRow, { paddingBottom: insets.bottom + 12 }]}>
+              <TouchableOpacity
+                style={styles.directionsButton}
+                onPress={() => inspectingClinic && handleOpenDirections(inspectingClinic)}
+              >
+                <Navigation size={16} color="#FFFFFF" />
+                <Text style={styles.directionsButtonText}>Get Directions</Text>
+              </TouchableOpacity>
+              {inspectingDetails?.phone && (
                 <TouchableOpacity
-                  style={styles.directionsButton}
-                  onPress={() => inspectingClinic && handleOpenDirections(inspectingClinic)}
+                  style={styles.directionsCallButton}
+                  onPress={() => Linking.openURL(`tel:${inspectingDetails.phone}`)}
                 >
-                  <Navigation size={16} color="#FFFFFF" />
-                  <Text style={styles.directionsButtonText}>Get Directions</Text>
+                  <Phone size={16} color={COLORS.forestGreen} />
                 </TouchableOpacity>
-                {inspectingDetails?.phone && (
-                  <TouchableOpacity
-                    style={styles.directionsCallButton}
-                    onPress={() => Linking.openURL(`tel:${inspectingDetails.phone}`)}
-                  >
-                    <Phone size={16} color={COLORS.forestGreen} />
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
-          </View>
+              )}
+            </View>
+          )}
         </SafeAreaView>
       </Modal>
     </>
@@ -1126,12 +1137,25 @@ const styles = {
   sourceBadgeText: { fontSize: 8, fontFamily: FONT_BODY_BOLD, textTransform: 'uppercase' as const },
   sourceBadgeTextRegistered: { color: COLORS.forestGreen },
   sourceBadgeTextGoogle: { color: COLORS.textMuted },
-  detailScroll: { flex: 1, padding: 20, gap: 12 },
+  detailScroll: { flex: 1 },
+  detailScrollContent: { padding: 20, gap: 12 },
   detailMetaRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10 },
   detailDistanceText: { fontSize: 12, fontFamily: LEDGER_MONO, color: COLORS.textMuted },
   detailAddressText: { fontSize: 14, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 20 },
   detailPhoneText: { fontSize: 14, fontFamily: FONT_BODY, color: COLORS.textCoffee },
-  directionsRow: { flexDirection: 'row' as const, gap: 10, marginTop: 4 },
+  // Pinned footer below the ScrollView (not part of its scrolling content), so
+  // "Get Directions" stays reachable regardless of how much detail content is
+  // above it -- its own paddingBottom (set inline from useSafeAreaInsets) is
+  // what actually keeps it clear of the device's nav bar.
+  directionsRow: {
+    flexDirection: 'row' as const,
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.kraftBorder,
+    backgroundColor: COLORS.canvas,
+  },
   directionsButton: {
     flex: 1,
     flexDirection: 'row' as const,
