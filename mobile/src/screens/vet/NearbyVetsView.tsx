@@ -756,7 +756,7 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
 
           <ScrollView
             style={styles.detailScroll}
-            contentContainerStyle={styles.detailScrollContent}
+            contentContainerStyle={[styles.detailScrollContent, { paddingBottom: insets.bottom + 20 }]}
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.detailPhotoWrap}>
@@ -835,32 +835,27 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
             {!isLoadingDetails && !detailsError && inspectingDetails && !inspectingDetails.phone && !inspectingDetails.photo_url && !inspectingDetails.opening_hours?.length && (
               <Text style={[styles.detailsText, { color: COLORS.textMuted }]}>No further details available from Google for this result.</Text>
             )}
-          </ScrollView>
 
-          {inspectingDirectionsUrl && (
-            // Pinned outside the scroll area, with its own bottom inset so it
-            // clears the device's own nav bar (3-button or gesture, whichever
-            // height this phone actually reports) instead of sitting flush
-            // against it -- a Modal's content doesn't always get that
-            // automatically from the outer SafeAreaView once content overflows.
-            <View style={[styles.directionsRow, { paddingBottom: insets.bottom + 12 }]}>
-              <TouchableOpacity
-                style={styles.directionsButton}
-                onPress={() => inspectingClinic && handleOpenDirections(inspectingClinic)}
-              >
-                <Navigation size={16} color="#FFFFFF" />
-                <Text style={styles.directionsButtonText}>Get Directions</Text>
-              </TouchableOpacity>
-              {inspectingDetails?.phone && (
+            {inspectingDirectionsUrl && (
+              <View style={styles.directionsRow}>
                 <TouchableOpacity
-                  style={styles.directionsCallButton}
-                  onPress={() => Linking.openURL(`tel:${inspectingDetails.phone}`)}
+                  style={styles.directionsButton}
+                  onPress={() => inspectingClinic && handleOpenDirections(inspectingClinic)}
                 >
-                  <Phone size={16} color={COLORS.forestGreen} />
+                  <Navigation size={16} color="#FFFFFF" />
+                  <Text style={styles.directionsButtonText}>Get Directions</Text>
                 </TouchableOpacity>
-              )}
-            </View>
-          )}
+                {inspectingDetails?.phone && (
+                  <TouchableOpacity
+                    style={styles.directionsCallButton}
+                    onPress={() => Linking.openURL(`tel:${inspectingDetails.phone}`)}
+                  >
+                    <Phone size={16} color={COLORS.forestGreen} />
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
+          </ScrollView>
         </SafeAreaView>
       </Modal>
     </>
@@ -1143,19 +1138,11 @@ const styles = {
   detailDistanceText: { fontSize: 12, fontFamily: LEDGER_MONO, color: COLORS.textMuted },
   detailAddressText: { fontSize: 14, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 20 },
   detailPhoneText: { fontSize: 14, fontFamily: FONT_BODY, color: COLORS.textCoffee },
-  // Pinned footer below the ScrollView (not part of its scrolling content), so
-  // "Get Directions" stays reachable regardless of how much detail content is
-  // above it -- its own paddingBottom (set inline from useSafeAreaInsets) is
-  // what actually keeps it clear of the device's nav bar.
-  directionsRow: {
-    flexDirection: 'row' as const,
-    gap: 10,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.kraftBorder,
-    backgroundColor: COLORS.canvas,
-  },
+  // Just another row in the same scrolling page as everything else above it
+  // (not a separate pinned block) -- detailScrollContent's own paddingBottom
+  // (insets.bottom-based, set where the ScrollView is used) is what keeps this
+  // clear of the device's nav bar once scrolled to the end.
+  directionsRow: { flexDirection: 'row' as const, gap: 10 },
   directionsButton: {
     flex: 1,
     flexDirection: 'row' as const,
