@@ -47,6 +47,7 @@
     "expo-sharing": "~57.0.20",
     "expo-splash-screen": "~57.0.9",
     "expo-status-bar": "~57.0.1",
+    "expo-updates": "~57.0.29",
     "expo-web-browser": "~57.0.3",
     "libphonenumber-js": "^1.13.15",
     "lucide-react-native": "^0.475.0",

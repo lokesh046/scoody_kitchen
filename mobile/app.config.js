@@ -3,7 +3,7 @@ module.exports = {
     name: "Hearth & One",
     slug: "scooby-kitchen",
     scheme: "scoobykitchen",
-    version: "1.0.0",
+    version: "1.0.1",
     orientation: "portrait",
     userInterfaceStyle: "light",
     icon: "./assets/icon-1024.png",
@@ -36,6 +36,19 @@ module.exports = {
           "Hearth & One uses your location to auto-fill your delivery address at checkout.",
       },
     },
+    // EAS Update (OTA): lets a JS/asset-only fix reach installed apps without a new
+    // store submission. "appVersion" ties each update to this exact `version` string,
+    // so a device never receives a JS bundle built against a different native
+    // baseline (e.g. one that assumes a native module like react-native-agora its
+    // installed binary doesn't have) -- that still requires a real store release,
+    // same as today. Bump `version` above whenever a release changes native code,
+    // same discipline as bumping android.versionCode.
+    runtimeVersion: {
+      policy: "appVersion",
+    },
+    updates: {
+      url: "https://u.expo.dev/326bc6a2-7b29-4f00-b1c5-6ea53074cd6e",
+    },
     android: {
       googleServicesFile: "./google-services.json",
       backgroundColor: "#F8F5EF",
@@ -44,7 +57,7 @@ module.exports = {
         backgroundColor: "#F8F5EF",
       },
       package: "com.scooby.kitchen",
-      versionCode: 3,
+      versionCode: 6,
       config: {
         googleMaps: {
           // Real key lives in .env (gitignored) locally, and in EAS

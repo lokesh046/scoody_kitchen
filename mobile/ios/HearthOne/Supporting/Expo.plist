@@ -7,8 +7,23 @@
     <key>EXUpdatesEnableBsdiffPatchSupport</key>
     <true/>
     <key>EXUpdatesEnabled</key>
-    <false/>
+    <true/>
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>0</integer>
+    <!-- EAS Update: matches app.config.js's updates.url / runtimeVersion and
+         android/app/src/main/AndroidManifest.xml's equivalent keys. Hand-wired
+         since this project's ios/ is hand-maintained, not regenerated via
+         `expo prebuild`. Only one iOS target exists (no beta/production split
+         the way Android has product flavors), so this always uses the
+         "production" channel. -->
+    <key>EXUpdatesURL</key>
+    <string>https://u.expo.dev/326bc6a2-7b29-4f00-b1c5-6ea53074cd6e</string>
+    <key>EXUpdatesRuntimeVersion</key>
+    <string>1.0.1</string>
+    <key>EXUpdatesRequestHeaders</key>
+    <dict>
+      <key>expo-channel-name</key>
+      <string>production</string>
+    </dict>
   </dict>
 </plist>

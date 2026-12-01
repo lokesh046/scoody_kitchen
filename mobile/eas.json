@@ -13,6 +13,7 @@
     },
     "preview": {
       "distribution": "internal",
+      "channel": "beta",
       "android": {
         "buildType": "apk",
         "gradleCommand": ":app:assembleBetaRelease"
@@ -26,6 +27,7 @@
     },
     "production": {
       "autoIncrement": true,
+      "channel": "production",
       "android": {
         "gradleCommand": ":app:assembleProductionRelease"
       },

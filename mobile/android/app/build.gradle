@@ -117,6 +117,9 @@ android {
         // plain `./gradlew installProductionRelease`).
         production {
             dimension "env"
+            // EAS Update channel this flavor polls -- see AndroidManifest.xml's
+            // EXPO_UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY, which embeds this.
+            manifestPlaceholders = [expoUpdatesChannel: "production"]
         }
         // Installs alongside the production app instead of replacing it
         // (distinct applicationId), labeled and tinted differently so it's
@@ -133,6 +136,7 @@ android {
             dimension "env"
             applicationIdSuffix ".beta"
             resValue "string", "app_name", "Hearth & One Beta"
+            manifestPlaceholders = [expoUpdatesChannel: "beta"]
         }
     }
     signingConfigs {
