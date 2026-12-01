@@ -1,6 +1,6 @@
-"""One-off ingestion: push rag/seed_knowledge.py's "app_howto" documents into
-the real Pinecone index, using the exact same chunk -> embed -> upsert steps
-as rag/pipeline.py's RAGIngestionPipeline.ingest_uploaded_file(), just without
+"""One-off ingestion: push rag/seed_knowledge.py's documents into the real
+Pinecone index, using the exact same chunk -> embed -> upsert steps as
+rag/pipeline.py's RAGIngestionPipeline.ingest_uploaded_file(), just without
 the UploadFile parsing step since this content is already plain text.
 
 Re-running this is safe and idempotent: each doc's chunk ids are deterministic
@@ -10,7 +10,8 @@ seed_knowledge.py to push the update.
 
 Usage (from inside a chatbot-service container/venv, so it has network
 access to ml-inference-service and the real PINECONE_API_KEY):
-    python3 scripts/ingest_app_howto.py
+    python3 scripts/ingest_seed_docs.py <category>       # e.g. app_howto, breed_guide
+    python3 scripts/ingest_seed_docs.py --all            # every category in SEED_DOCUMENTS
 """
 
 import os
@@ -25,9 +26,17 @@ from rag.store import store_manager
 
 
 def main() -> None:
-    docs = [d for d in SEED_DOCUMENTS if d.get("category") == "app_howto"]
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return
+    category_arg = sys.argv[1]
+
+    if category_arg == "--all":
+        docs = list(SEED_DOCUMENTS)
+    else:
+        docs = [d for d in SEED_DOCUMENTS if d.get("category") == category_arg]
     if not docs:
-        print("No app_howto documents found in seed_knowledge.py -- nothing to do.")
+        print(f"No documents found for category {category_arg!r} in seed_knowledge.py -- nothing to do.")
         return
 
     print(f"Pinecone active: {store_manager.pinecone_active}")
