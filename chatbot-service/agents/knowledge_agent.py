@@ -9,7 +9,7 @@ from memory.knowledge_cache import knowledge_cache
 from utils.pet_context import (
     get_user_pets,
     get_pet_context_line,
-    is_pet_profile_question,
+    is_specific_profile_question,
     match_pet_by_name,
     format_pet_profile_reply,
     is_pet_list_question,
@@ -63,24 +63,25 @@ async def knowledge_agent_node(state: dict[str, Any], config: RunnableConfig | N
             "sources": ["Hearth & One Pet Profile"],
         }
 
-    # 0c. "Tell me about X" / "explain X" / "weight of X" where X is a registered
-    # pet's name is asking about the pet itself, not for grounded knowledge-base
+    # 0c. "Tell me about X" / "what is X's weight" where X is a registered pet's
+    # name is asking about the pet itself, not for grounded knowledge-base
     # content -- answer directly from its profile, skipping RAG + the LLM call
     # entirely (faster, cheaper, and doesn't depend on RAG happening to find
     # nothing for this to work, unlike before). A genuine care/diet question that
-    # just happens to mention the pet's name (e.g. "what should I feed Max")
-    # still goes through the normal RAG-grounded path below, tailored with
-    # pet_context as before.
-    if is_pet_profile_question(asked_query):
-        matched_pet = match_pet_by_name(asked_query, pets)
-        if matched_pet:
-            reply = format_pet_profile_reply(matched_pet)
-            print(f"📊 [Knowledge Timer] Answered directly from pet profile — skipped RAG + LLM entirely", flush=True)
-            return {
-                "messages": messages + [{"role": "assistant", "content": reply}],
-                "context_found": True,
-                "sources": ["Hearth & One Pet Profile"],
-            }
+    # just happens to mention the pet's name (e.g. "what should I feed Max" or
+    # "for my dog Max what is a diet plan") still goes through the normal
+    # RAG-grounded path below, tailored with pet_context as before --
+    # is_specific_profile_question requires the question-opener to directly
+    # precede the pet's name, not just appear anywhere in the same message.
+    matched_pet = match_pet_by_name(asked_query, pets)
+    if matched_pet and is_specific_profile_question(asked_query, matched_pet["name"]):
+        reply = format_pet_profile_reply(matched_pet)
+        print(f"📊 [Knowledge Timer] Answered directly from pet profile — skipped RAG + LLM entirely", flush=True)
+        return {
+            "messages": messages + [{"role": "assistant", "content": reply}],
+            "context_found": True,
+            "sources": ["Hearth & One Pet Profile"],
+        }
 
     if cached and not skip_shared_cache:
         print(f"📊 [Knowledge Timer] FAQ cache HIT in {cache_duration:.2f}ms — skipped RAG + LLM entirely", flush=True)

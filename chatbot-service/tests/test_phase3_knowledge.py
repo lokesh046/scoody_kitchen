@@ -122,6 +122,47 @@ def test_knowledge_how_to_question_not_misrouted_by_injected_pet_context():
         assert data["sources"] != ["Hearth & One Pet Profile"]
 
 
+def test_knowledge_diet_question_naming_pet_not_misrouted_to_profile():
+    # Regression: a genuine care question that both names the pet AND contains
+    # "what is" ("for my dog blue what is a diet plan") used to trip the
+    # profile short-circuit too -- the old regex matched "what is" anywhere in
+    # the message, not only when it directly asked about the pet's own
+    # identity. "what is Blue's weight" (a real identity lookup) must still
+    # short-circuit; "what is a diet plan" (a real care question that happens
+    # to name the pet) must not.
+    headers = _make_auth_header()
+    mock_pet = {
+        "name": "Blue",
+        "species": "Dog",
+        "breed": "Labrador Retriever",
+        "gender": "female",
+        "weight": 9.0,
+        "category": "sporting",
+        "date_of_birth": "2016-01-01",
+    }
+    canned_profile_reply = format_pet_profile_reply(mock_pet)
+    mock_doc = {
+        "doc_id": "breed-01",
+        "title": "Labrador Retriever Breed Guide",
+        "content": "Labs need a balanced diet and portion control to avoid obesity.",
+        "category": "breed_guide",
+    }
+    with patch("agents.knowledge_agent.get_user_pets", return_value=[mock_pet]), \
+         patch.object(vector_store, "search_knowledge", return_value=[mock_doc]):
+        response = client.post(
+            "/chat",
+            headers=headers,
+            json={
+                "message": "for my dog blue what is a diet plan",
+                "session_id": "test_sess_pet_context_004",
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["reply"] != canned_profile_reply
+        assert data["sources"] != ["Hearth & One Pet Profile"]
+
+
 def test_redis_session_memory_multi_turn_and_purge():
     sess_id = "test_sess_multi_001"
     headers = _make_auth_header()

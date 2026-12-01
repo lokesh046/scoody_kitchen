@@ -21,18 +21,21 @@ import jwt
 BACKEND_URL = os.getenv("BACKEND_URL")
 CHATBOT_INTERNAL_SECRET = os.getenv("CHATBOT_INTERNAL_SECRET") or os.getenv("INTERNAL_SERVICE_API_KEY")
 
-# "Tell me about X" / "explain X" / "weight of X" / "how old is X" -- all asking
-# for the pet's own profile facts, not a knowledge-base or care question --
-# answered directly from registered data (see format_pet_profile_reply), never
-# via RAG. Broad on purpose: this only ever fires when match_pet_by_name() below
-# ALSO finds a registered pet's name in the same message, so a bare "weight" or
-# "breed" elsewhere in a real care question can't misfire this on its own.
-_PROFILE_INTENT_RE = re.compile(
-    r"\b(tell me about|explain|describe|who is|what is|details?\s+(?:of|about)|"
-    r"info(?:rmation)?\s+(?:on|about)|profile\s+(?:of|for)|"
-    r"weight|how (?:much|heavy)|breed|gender|how old|birthday|date of birth)\b",
-    re.IGNORECASE,
+# Generic question-openers ("what is", "explain", "tell me about"...) only count as
+# a profile-identity lookup when they directly precede the pet's name -- "what is
+# Blue" / "tell me about Blue" -- not merely anywhere in a longer sentence. Without
+# that order requirement, "for my dog Blue what is a diet plan" would wrongly match
+# too: "what is" and "Blue" both appear, but the question is about diet, not about
+# Blue's identity. (This was a real bug, caught by a live test -- see
+# is_specific_profile_question's docstring.)
+_PROFILE_OPENER_WORDS = (
+    r"(?:tell me about|explain|describe|who is|what is|"
+    r"profile\s+(?:of|for)|details?\s+(?:of|about)|info(?:rmation)?\s+(?:on|about))"
 )
+# Attribute lookups ("Blue's weight", "weight of Blue") tie the attribute word
+# directly to the pet's name grammatically, rather than just checking the word
+# appears anywhere in the message.
+_PROFILE_ATTR_WORDS = r"(?:weight|breed|gender|birthday|date of birth)"
 
 # "How many pets do I have" / "list my pets" -- an aggregate question about the
 # whole registered-pet list, not any one pet by name.
@@ -122,11 +125,29 @@ def get_pet_context_line(pets: list[dict[str, Any]]) -> str | None:
     return "The user's registered pet(s): " + "; ".join(descriptions) + "."
 
 
-def is_pet_profile_question(message: str) -> bool:
-    """True for "tell me about X" / "explain X" / "describe X" style phrasing --
-    asking about the pet itself, not for knowledge-base care/health advice.
+def is_specific_profile_question(message: str, pet_name: str) -> bool:
+    """True only when `message` is specifically asking about `pet_name`'s own
+    identity/profile ("tell me about Blue", "what is Blue's breed", "how old is
+    Blue") -- not just any message that happens to mention the pet's name and
+    separately contain a generic word like "what is" or "weight" (e.g. "what's
+    a good diet plan for my dog Blue" is a real care question, not a profile
+    lookup, even though both "what is" and "Blue" appear in it).
+
+    Long messages are assumed to be a real question rather than a bare identity
+    lookup -- "tell me about Blue" is short; a genuine care/how-to question that
+    merely mentions the pet by name usually isn't.
     """
-    return bool(_PROFILE_INTENT_RE.search(message or ""))
+    msg = message or ""
+    if not pet_name or len(msg.split()) > 12:
+        return False
+    name_re = re.escape(pet_name)
+    patterns = [
+        rf"\b{_PROFILE_OPENER_WORDS}\s+{name_re}\b",  # "what is Blue", "tell me about Blue"
+        rf"\b{name_re}'?s?\s+{_PROFILE_ATTR_WORDS}\b",  # "Blue's weight", "Blues breed"
+        rf"\b{_PROFILE_ATTR_WORDS}\s+(?:of|is)\s+{name_re}\b",  # "weight of Blue"
+        rf"\bhow (?:old|much|heavy)\b[^.?!]{{0,20}}\b{name_re}\b",  # "how old is Blue"
+    ]
+    return any(re.search(p, msg, re.IGNORECASE) for p in patterns)
 
 
 def is_pet_list_question(message: str) -> bool:
