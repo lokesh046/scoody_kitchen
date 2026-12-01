@@ -158,9 +158,17 @@ class Setting(BaseSettings):
     JAAS_PRIVATE_KEY: str | None = None
 
     # Custom self-hosted Jitsi domain (defaults to meet.jit.si)
+    # Kept but no longer called from consultations.py/doctor.py -- see app/core/agora_token.py,
+    # which replaced this for video consultations (fixed a wildcard-token security gap this
+    # Jitsi setup had). Left in place only in case of rollback.
     JITSI_DOMAIN: str = "meet.jit.si"
     JITSI_APP_ID: str = "scooby_kitchen"
     JITSI_APP_SECRET: str | None = None
+
+    # Agora (video consultations) -- App ID is not secret (it ships to the client in the /join
+    # response, same as JITSI_APP_ID did); App Certificate must never leave the backend.
+    AGORA_APP_ID: str | None = None
+    AGORA_APP_CERTIFICATE: str | None = None
 
     # Telehealth Timezone Setting
     DEFAULT_TIMEZONE: str = "Asia/Kolkata"

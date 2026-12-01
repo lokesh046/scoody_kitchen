@@ -22,7 +22,6 @@ import {
   ConsultationResponse,
 } from '../../api/doctor';
 import { joinConsultation } from '../../api/consultations';
-import { useAuthStore } from '../../store/authStore';
 
 function formatWhen(iso: string): string {
   try {
@@ -36,7 +35,6 @@ function formatWhen(iso: string): string {
 
 export default function DoctorConsultationDetailScreen({ navigation, route }: any) {
   const { consultationId } = route?.params || {};
-  const { user } = useAuthStore();
 
   const [consultation, setConsultation] = useState<ConsultationResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,18 +81,15 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
     setJoining(true);
     try {
       const joinData = await joinConsultation(consultation.id);
-      const displayName = encodeURIComponent(
-        `Dr. ${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Doctor'
-      );
-      const domain = joinData.jitsi_domain || 'meet.lokeshm.me';
-      const room = joinData.room_name;
-      const token = joinData.jitsi_token;
-      const directRoomUrl = `https://${domain}/${room}?jwt=${token}#config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.disableDeepLinking=true&config.p2p.enabled=true&userInfo.displayName="${displayName}"`;
 
+      // Open the call, passing the Agora credentials straight through —
+      // the token is already scoped to this exact channel server-side.
       navigation.navigate('VideoCall', {
         consultationId: consultation.id,
-        roomUrl: directRoomUrl,
-        allowedHost: domain,
+        agoraAppId: joinData.agora_app_id,
+        agoraToken: joinData.agora_token,
+        channelName: joinData.channel_name,
+        uid: joinData.uid,
         petId: consultation.pet_id,
         petName: consultation.pet?.name,
       });

@@ -11,8 +11,16 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView, WebViewNavigation } from 'react-native-webview';
-import { X, Video, AlertCircle, FileText, Stethoscope, Clock } from 'lucide-react-native';
+import {
+  createAgoraRtcEngine,
+  IRtcEngine,
+  ChannelProfileType,
+  ClientRoleType,
+  VideoSourceType,
+  RtcSurfaceView,
+  IRtcEngineEventHandler,
+} from 'react-native-agora';
+import { X, Video, AlertCircle, FileText, Stethoscope, Clock, MicOff, Mic, VideoOff } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { leaveConsultation } from '../api/consultations';
 import { fetchPetHealthRecords, HealthRecord } from '../api/pets';
@@ -20,14 +28,16 @@ import { useResponsive } from '../hooks/useResponsive';
 
 interface VideoCallRouteParams {
   consultationId?: number;
-  roomUrl?: string;
-  allowedHost?: string;
+  agoraAppId?: string;
+  agoraToken?: string;
+  channelName?: string;
+  uid?: number;
   petId?: number;
   petName?: string;
 }
 
 export default function VideoCallScreen({ navigation, route }: any) {
-  const { consultationId, roomUrl, allowedHost, petId, petName }: VideoCallRouteParams =
+  const { consultationId, agoraAppId, agoraToken, channelName, uid, petId, petName }: VideoCallRouteParams =
     route?.params || {};
   const { isTablet, width } = useResponsive();
   // Caps the health-history panel to a comfortable width on tablet instead
@@ -36,8 +46,13 @@ export default function VideoCallScreen({ navigation, route }: any) {
   const historyPanelMaxWidth = 480;
   const historyPanelSideInset = isTablet ? Math.max(0, (width - historyPanelMaxWidth) / 2) : 0;
   const hasSentLeaveTelemetry = useRef(false);
+  const engineRef = useRef<IRtcEngine | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [permissionsReady, setPermissionsReady] = useState(Platform.OS !== 'android');
+  const [joined, setJoined] = useState(false);
+  const [remoteUid, setRemoteUid] = useState<number | null>(null);
+  const [micMuted, setMicMuted] = useState(false);
+  const [cameraOff, setCameraOff] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [historyRecords, setHistoryRecords] = useState<HealthRecord[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
@@ -59,7 +74,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
   }, [petId, historyLoaded]);
 
   // Android requires the app to hold CAMERA/RECORD_AUDIO at the OS level before
-  // the WebView's own media-capture grant can do anything useful.
+  // Agora's engine can open either device.
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     (async () => {
@@ -69,7 +84,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
           PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
         ]);
       } catch {
-        // Fall through and let the WebView surface a clear "camera unavailable" state itself
+        // Fall through and let the engine surface a clear error via onError itself
       } finally {
         setPermissionsReady(true);
       }
@@ -99,19 +114,66 @@ export default function VideoCallScreen({ navigation, route }: any) {
     return () => subscription.remove();
   }, [handleLeave]);
 
-  // Domain lock-in: the WebView may only ever navigate within our own Jitsi server.
-  // Anything else (a redirect, an injected link, a compromised script) is blocked outright.
-  const handleShouldStartLoad = useCallback(
-    (request: WebViewNavigation) => {
-      const url = request.url || '';
-      if (url.startsWith('about:blank') || url.startsWith('data:')) return true;
-      if (!allowedHost) return false;
-      return url.startsWith(`https://${allowedHost}/`) || url === `https://${allowedHost}`;
-    },
-    [allowedHost]
-  );
+  // Set up the Agora engine, join the channel, and tear both down on unmount.
+  // The token is already scoped to this exact channelName server-side (see
+  // app/core/agora_token.py), so there's no separate domain/host lock-in needed
+  // the way the old Jitsi WebView required.
+  useEffect(() => {
+    if (!permissionsReady || !agoraAppId || !agoraToken || !channelName || uid == null) return;
 
-  if (!roomUrl || !allowedHost) {
+    const engine = createAgoraRtcEngine();
+    engineRef.current = engine;
+
+    const eventHandler: IRtcEngineEventHandler = {
+      onJoinChannelSuccess: () => setJoined(true),
+      onUserJoined: (_connection, remoteJoinedUid) => setRemoteUid(remoteJoinedUid),
+      onUserOffline: (_connection, remoteLeftUid) => {
+        setRemoteUid((current) => (current === remoteLeftUid ? null : current));
+      },
+      onError: () => setLoadError(true),
+    };
+
+    engine.initialize({
+      appId: agoraAppId,
+      channelProfile: ChannelProfileType.ChannelProfileCommunication,
+    });
+    engine.registerEventHandler(eventHandler);
+    engine.enableVideo();
+    engine.startPreview();
+    engine.joinChannel(agoraToken, channelName, uid, {
+      channelProfile: ChannelProfileType.ChannelProfileCommunication,
+      clientRoleType: ClientRoleType.ClientRoleBroadcaster,
+      publishMicrophoneTrack: true,
+      publishCameraTrack: true,
+      autoSubscribeAudio: true,
+      autoSubscribeVideo: true,
+    });
+
+    return () => {
+      engine.unregisterEventHandler(eventHandler);
+      engine.leaveChannel();
+      engine.release();
+      engineRef.current = null;
+    };
+  }, [permissionsReady, agoraAppId, agoraToken, channelName, uid]);
+
+  const toggleMic = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const next = !micMuted;
+    engine.muteLocalAudioStream(next);
+    setMicMuted(next);
+  }, [micMuted]);
+
+  const toggleCamera = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const next = !cameraOff;
+    engine.muteLocalVideoStream(next);
+    setCameraOff(next);
+  }, [cameraOff]);
+
+  if (!agoraAppId || !agoraToken || !channelName || uid == null) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.errorContainer}>
@@ -166,37 +228,61 @@ export default function VideoCallScreen({ navigation, route }: any) {
           </Text>
           <TouchableOpacity
             style={styles.errorBackBtn}
-            onPress={() => setLoadError(false)}
+            onPress={handleLeave}
             activeOpacity={0.85}
           >
-            <Text style={styles.errorBackBtnText}>Retry</Text>
+            <Text style={styles.errorBackBtnText}>Go Back</Text>
           </TouchableOpacity>
         </View>
-      ) : !permissionsReady ? (
+      ) : !permissionsReady || !joined ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={COLORS.forestGreen} />
-          <Text style={styles.loaderText}>Requesting camera & microphone access...</Text>
+          <Text style={styles.loaderText}>
+            {!permissionsReady
+              ? 'Requesting camera & microphone access...'
+              : 'Connecting to your veterinary consultation...'}
+          </Text>
         </View>
       ) : (
-        <WebView
-          source={{ uri: roomUrl }}
-          style={styles.webview}
-          javaScriptEnabled
-          domStorageEnabled
-          allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          mediaCapturePermissionGrantType="grantIfSameHostElseDeny"
-          onShouldStartLoadWithRequest={handleShouldStartLoad}
-          onError={() => setLoadError(true)}
-          onHttpError={() => setLoadError(true)}
-          startInLoadingState
-          renderLoading={() => (
-            <View style={styles.loaderContainer}>
+        <View style={styles.videoArea}>
+          {remoteUid != null ? (
+            <RtcSurfaceView
+              style={styles.remoteVideo}
+              canvas={{ uid: remoteUid, sourceType: VideoSourceType.VideoSourceRemote }}
+            />
+          ) : (
+            <View style={styles.waitingContainer}>
               <ActivityIndicator size="large" color={COLORS.forestGreen} />
-              <Text style={styles.loaderText}>Connecting to your veterinary consultation...</Text>
+              <Text style={styles.loaderText}>Waiting for the other participant to join...</Text>
             </View>
           )}
-        />
+
+          {!cameraOff && (
+            <View style={styles.localVideoPip}>
+              <RtcSurfaceView
+                style={styles.localVideoInner}
+                canvas={{ uid: 0, sourceType: VideoSourceType.VideoSourceCamera }}
+              />
+            </View>
+          )}
+
+          <View style={styles.callControls}>
+            <TouchableOpacity
+              style={[styles.controlBtn, micMuted && styles.controlBtnActive]}
+              onPress={toggleMic}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              {micMuted ? <MicOff size={20} color="#FFFFFF" /> : <Mic size={20} color="#FFFFFF" />}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.controlBtn, cameraOff && styles.controlBtnActive]}
+              onPress={toggleCamera}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              {cameraOff ? <VideoOff size={20} color="#FFFFFF" /> : <Video size={20} color="#FFFFFF" />}
+            </TouchableOpacity>
+          </View>
+        </View>
       )}
 
       {/* Pet Health History Panel — an overlay, not a separate screen, so the call stays connected underneath */}
@@ -326,7 +412,47 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   headerSpacer: { width: 36 },
-  webview: { flex: 1, backgroundColor: '#17233D' },
+  videoArea: { flex: 1, backgroundColor: '#17233D' },
+  remoteVideo: { flex: 1, backgroundColor: '#17233D' },
+  waitingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  localVideoPip: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    width: 96,
+    height: 136,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: '#0B1220',
+  },
+  localVideoInner: { flex: 1 },
+  callControls: {
+    position: 'absolute',
+    bottom: 28,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 20,
+  },
+  controlBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  controlBtnActive: {
+    backgroundColor: '#F87171',
+  },
   loaderContainer: {
     flex: 1,
     backgroundColor: '#17233D',

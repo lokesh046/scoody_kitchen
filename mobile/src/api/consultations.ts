@@ -113,9 +113,10 @@ export interface ConsultationBookWithPaymentPayload {
 export interface ConsultationJoinResponse {
   meeting_room_id: string;
   room_name: string;
-  jitsi_token: string;
-  jitsi_app_id: string;
-  jitsi_domain: string;
+  agora_app_id: string;
+  agora_token: string;
+  channel_name: string;
+  uid: number;
   is_moderator: boolean;
   role: string;
   expires_at: string;
@@ -164,7 +165,7 @@ export const bookConsultationWithPayment = async (
   return response.data;
 };
 
-// Request signed Jitsi room token to join call
+// Request a channel-scoped Agora token to join the call
 export const joinConsultation = async (id: number): Promise<ConsultationJoinResponse> => {
   const response = await apiClient.post(`/consultations/${id}/join`);
   return response.data;

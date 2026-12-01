@@ -106,9 +106,10 @@ class ConsultationResponse(BaseModel):
 class ConsultationJoinResponse(BaseModel):
     meeting_room_id: str
     room_name: str
-    jitsi_token: str
-    jitsi_app_id: str | None = None
-    jitsi_domain: str
+    agora_app_id: str
+    agora_token: str
+    channel_name: str
+    uid: int
     is_moderator: bool
     role: str = "participant"
     expires_at: str | None = None

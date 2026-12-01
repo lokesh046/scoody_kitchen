@@ -90,9 +90,6 @@ export interface ConsultationResponse {
   meeting_room_id: string | null;
   started_at?: string | null;
   ended_at?: string | null;
-  jitsi_token?: string | null;
-  jitsi_app_id?: string | null;
-  jitsi_domain?: string | null;
   can_join?: boolean;
   time_until_start_seconds?: number | null;
   time_remaining_seconds?: number | null;

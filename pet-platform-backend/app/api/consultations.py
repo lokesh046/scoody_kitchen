@@ -29,7 +29,7 @@ from app.services.consultation_service import (
     record_participant_leave,
     update_consultation_status,
 )
-from app.core.jitsi import generate_jaas_token
+from app.core.agora_token import generate_agora_token
 
 
 router = APIRouter(
@@ -158,9 +158,7 @@ def get_my_consultation_detail(
     from app.services.consultation_service import calculate_session_timing
     timing = calculate_session_timing(consultation)
 
-    from app.core.config import settings
     response_dict = ConsultationResponse.model_validate(consultation).model_dump()
-    response_dict["jitsi_domain"] = settings.JITSI_DOMAIN
     response_dict["can_join"] = timing["can_join"]
     response_dict["time_until_start_seconds"] = timing["time_until_start_seconds"]
     response_dict["time_remaining_seconds"] = timing["time_remaining_seconds"]
@@ -197,7 +195,7 @@ def join_my_consultation(
     if consultation.status == ConsultationStatus.CONFIRMED:
         update_consultation_status(db, consultation, ConsultationStatus.IN_PROGRESS)
 
-    token, app_id = generate_jaas_token(consultation, current_user)
+    token, channel_name, uid = generate_agora_token(consultation, current_user)
     if not token:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to issue meeting credentials.")
 
@@ -228,9 +226,10 @@ def join_my_consultation(
     return {
         "meeting_room_id": raw_room,
         "room_name": room_name,
-        "jitsi_token": token,
-        "jitsi_app_id": app_id,
-        "jitsi_domain": settings.JITSI_DOMAIN,
+        "agora_app_id": settings.AGORA_APP_ID,
+        "agora_token": token,
+        "channel_name": channel_name,
+        "uid": uid,
         "is_moderator": False,
         "role": "participant",
         "expires_at": latest_join_dt.isoformat(),

@@ -668,32 +668,19 @@ export default function VetScreen({ navigation, route }: any) {
 
 
   // 5. Handle Live Video Call Join
-  // useCallback matters here beyond the usual: this closes over `user`, and
-  // renderConsultationItem below doesn't list it as a dependency, so an
-  // unstable reference would have gone stale instead of just re-rendering —
-  // the card would keep calling whichever version of this existed the last
-  // time joiningId/isReviewsEnabled/vetCardWidth changed.
   const handleJoinVideoRoom = useCallback(async (consultation: Consultation) => {
     try {
       setJoiningId(consultation.id);
       const joinData = await joinConsultation(consultation.id);
 
-      const displayName = encodeURIComponent(
-        `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Pet Parent'
-      );
-
-      const domain = joinData.jitsi_domain || 'meet.lokeshm.me';
-      const room = joinData.room_name;
-      const token = joinData.jitsi_token;
-
-      // Construct secure authenticated Jitsi URL
-      const directRoomUrl = `https://${domain}/${room}?jwt=${token}#config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.disableDeepLinking=true&config.p2p.enabled=true&userInfo.displayName="${displayName}"`;
-
-      // Open the call embedded in-app, locked to our own Jitsi domain
+      // Open the call, passing the Agora credentials straight through —
+      // the token is already scoped to this exact channel server-side.
       navigation.navigate('VideoCall', {
         consultationId: consultation.id,
-        roomUrl: directRoomUrl,
-        allowedHost: domain,
+        agoraAppId: joinData.agora_app_id,
+        agoraToken: joinData.agora_token,
+        channelName: joinData.channel_name,
+        uid: joinData.uid,
         petId: consultation.pet_id,
         petName: consultation.pet?.name,
       });
@@ -706,7 +693,7 @@ export default function VetScreen({ navigation, route }: any) {
     } finally {
       setJoiningId(null);
     }
-  }, [user, navigation]);
+  }, [navigation]);
 
   // 6. Handle Cancellation
   const handleCancelConsultation = useCallback((consultationId: number) => {

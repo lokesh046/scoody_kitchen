@@ -27,7 +27,7 @@ from app.services.consultation_service import (
     record_participant_leave,
     update_consultation_status,
 )
-from app.core.jitsi import generate_jaas_token
+from app.core.agora_token import generate_agora_token
 
 from app.schemas.doctor_availability import (
     BulkScheduleCreate,
@@ -280,9 +280,7 @@ def get_doctor_consultation_detail(
     from app.services.consultation_service import calculate_session_timing
     timing = calculate_session_timing(consultation)
 
-    from app.core.config import settings
     response_dict = ConsultationResponse.model_validate(consultation).model_dump()
-    response_dict["jitsi_domain"] = settings.JITSI_DOMAIN
     response_dict["can_join"] = timing["can_join"]
     response_dict["time_until_start_seconds"] = timing["time_until_start_seconds"]
     response_dict["time_remaining_seconds"] = timing["time_remaining_seconds"]
@@ -323,11 +321,10 @@ def join_doctor_consultation(
     if consultation.status in (ConsultationStatus.CONFIRMED, ConsultationStatus.PENDING):
         update_consultation_status(db, consultation, ConsultationStatus.IN_PROGRESS)
 
-    token, app_id = generate_jaas_token(consultation, current_user)
+    token, channel_name, uid = generate_agora_token(consultation, current_user)
     if not token:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unable to issue meeting credentials.")
 
-    from app.core.config import settings
     raw_room = getattr(consultation, "meeting_room_id", None) or f"consultation-{consultation.id}"
     room_name = raw_room if raw_room.startswith("scooby-") else f"scooby-{raw_room}"
 
@@ -351,12 +348,14 @@ def join_doctor_consultation(
         import logging
         logging.getLogger("app.doctor").warning(f"Failed to record doctor join telemetry: {e}")
 
+    from app.core.config import settings
     return {
         "meeting_room_id": raw_room,
         "room_name": room_name,
-        "jitsi_token": token,
-        "jitsi_app_id": app_id,
-        "jitsi_domain": settings.JITSI_DOMAIN,
+        "agora_app_id": settings.AGORA_APP_ID,
+        "agora_token": token,
+        "channel_name": channel_name,
+        "uid": uid,
         "is_moderator": True,
         "role": "moderator",
         "expires_at": latest_join_dt.isoformat(),
