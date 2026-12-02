@@ -126,13 +126,29 @@ def list_my_consultations(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles(UserRole.CUSTOMER, UserRole.ADMIN, UserRole.DOCTOR)),
 ):
-    return get_customer_consultations(
+    result = get_customer_consultations(
         db=db,
         customer_id=current_user.id,
         page=page,
         limit=limit,
         status_filter=status_filter,
     )
+
+    # Without this, ConsultationResponse's can_join/is_expired just fall back to their
+    # schema defaults (True/False) for every row, so a CONFIRMED appointment whose slot
+    # has long passed still reads as joinable instead of expired.
+    from app.services.consultation_service import calculate_session_timing
+    enriched_items = []
+    for consultation in result["items"]:
+        timing = calculate_session_timing(consultation)
+        item_dict = ConsultationResponse.model_validate(consultation).model_dump()
+        item_dict["can_join"] = timing["can_join"]
+        item_dict["time_until_start_seconds"] = timing["time_until_start_seconds"]
+        item_dict["time_remaining_seconds"] = timing["time_remaining_seconds"]
+        item_dict["is_expired"] = timing["is_expired"]
+        enriched_items.append(item_dict)
+    result["items"] = enriched_items
+    return result
 
 
 @router.get(

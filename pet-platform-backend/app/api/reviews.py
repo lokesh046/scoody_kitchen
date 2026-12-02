@@ -69,11 +69,15 @@ def create_doctor_review(
             detail="You are not authorized to review this consultation",
         )
 
-    # 3. Check status is COMPLETED
-    if consultation.status != ConsultationStatus.COMPLETED:
+    # 3. Check status allows a review (completed, or confirmed/in-progress upcoming calls)
+    if consultation.status not in (
+        ConsultationStatus.COMPLETED,
+        ConsultationStatus.CONFIRMED,
+        ConsultationStatus.IN_PROGRESS,
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You can only review completed consultations",
+            detail="You can only review confirmed or completed consultations",
         )
 
     # 4. Check duplicate review

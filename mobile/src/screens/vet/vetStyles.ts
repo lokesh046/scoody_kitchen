@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { COLORS } from '../../theme/colors';
-import { LEDGER_MONO } from '../../theme/typography';
+import { LEDGER_MONO, FONT_BODY_BOLD, FONT_BODY } from '../../theme/typography';
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FAF7F2' },
@@ -22,42 +22,45 @@ export const styles = StyleSheet.create({
   specialistStatCount: {
     fontSize: 13,
     fontFamily: LEDGER_MONO,
-    fontWeight: '700',
     color: COLORS.textCoffee,
   },
   specialistStatLabel: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
 
-  // Top Segmented Switcher
+  // Top Segmented Switcher — one continuous pill (not two separate buttons)
+  // Same chip styling as the Clinic / Pharmacy toggle on the Nearby Vets
+  // view (NearbyVetsView's categoryChip/categoryRow), so the two sides of
+  // "Locate Your Vet" read as one consistent app, not two different ones.
   segmentContainer: {
-    flexDirection: 'row',
-    padding: 12,
-    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 6,
     backgroundColor: '#FAF7F2',
   },
+  segmentTrack: { flexDirection: 'row', gap: 8 },
   segmentBtn: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
-    backgroundColor: COLORS.card,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: COLORS.cardAlt,
   },
   segmentBtnActive: {
     backgroundColor: COLORS.forestGreen,
     borderColor: COLORS.forestGreen,
   },
   segmentBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  segmentBtnText: { fontSize: 12, fontWeight: '700', color: COLORS.textCoffee },
+  segmentBtnText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   segmentBtnTextActive: { color: '#FFFFFF' },
 
   scrollBody: { padding: 16, paddingBottom: 40, gap: 14 },
-  headerAreaContainer: { paddingHorizontal: 16, paddingTop: 14 },
+  headerAreaContainer: { paddingHorizontal: 16, paddingTop: 6 },
 
   // Filter Chips
   filterChipRow: { flexDirection: 'row', gap: 8, marginBottom: 4, paddingRight: 16 },
@@ -79,7 +82,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#DC2626',
     borderColor: '#DC2626',
   },
-  filterChipText: { fontSize: 11, fontWeight: '700', color: COLORS.textCoffee },
+  filterChipText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   filterChipTextActive: { color: '#FFFFFF' },
 
   // Consultations Cards
@@ -104,8 +107,7 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
   },
   cardIdText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 10, fontFamily: LEDGER_MONO,
     color: COLORS.brandGold,
     letterSpacing: 0.5,
   },
@@ -118,7 +120,7 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
   },
   livePulseDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#2E7D32' },
-  statusBadgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+  statusBadgeText: { fontSize: 10, fontFamily: FONT_BODY_BOLD, letterSpacing: 0.5 },
 
   doctorInfoRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   doctorAvatar: {
@@ -139,23 +141,22 @@ export const styles = StyleSheet.create({
     borderColor: '#C3E6CB',
   },
   doctorTextCol: { flex: 1, gap: 2 },
-  doctorName: { fontSize: 15, fontWeight: '800', color: COLORS.textCoffee },
-  doctorSpec: { fontSize: 12, fontWeight: '600', color: COLORS.brandGold },
+  doctorName: { fontSize: 15, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  doctorSpec: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.brandGold },
   clinicRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  clinicText: { fontSize: 11, color: COLORS.textMuted },
+  clinicText: { fontSize: 11, fontFamily: FONT_BODY, color: COLORS.textMuted },
 
   cardDivider: { height: 1, backgroundColor: COLORS.kraftBorder },
 
   detailsGrid: { flexDirection: 'row', justifyContent: 'space-between' },
   detailItem: { gap: 2, flex: 1 },
   detailLabel: {
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 9, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
     letterSpacing: 0.5,
   },
   detailValueRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  detailValueText: { fontSize: 12, fontWeight: '700', color: COLORS.textCoffee },
+  detailValueText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
 
   reasonBox: {
     backgroundColor: '#FAF9F6',
@@ -165,8 +166,8 @@ export const styles = StyleSheet.create({
     borderLeftColor: COLORS.brandGold,
     gap: 2,
   },
-  reasonLabel: { fontSize: 9, fontWeight: '800', color: COLORS.textMuted },
-  reasonText: { fontSize: 12, fontStyle: 'italic', color: COLORS.textCoffee },
+  reasonLabel: { fontSize: 9, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
+  reasonText: { fontSize: 12, fontFamily: FONT_BODY, fontStyle: 'italic', color: COLORS.textCoffee },
 
   doctorNotesBox: {
     backgroundColor: '#EDF5F0',
@@ -177,8 +178,8 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   notesHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  notesHeaderTitle: { fontSize: 12, fontWeight: '800', color: COLORS.forestGreen },
-  doctorNotesText: { fontSize: 12, color: COLORS.textCoffee, lineHeight: 17 },
+  notesHeaderTitle: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen },
+  doctorNotesText: { fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 17 },
 
   cardActionRow: {
     flexDirection: 'row',
@@ -196,7 +197,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
-  joinCallBtnText: { fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
+  joinCallBtnText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   cancelBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -208,12 +209,16 @@ export const styles = StyleSheet.create({
     borderColor: '#FCA5A5',
     backgroundColor: '#FEF2F2',
   },
-  cancelBtnText: { fontSize: 11, fontWeight: '700', color: '#DC2626' },
+  cancelBtnText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: '#DC2626' },
   completedStamp: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   completedStampText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
+  },
+  missedStamp: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  missedStampText: {
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
+    color: COLORS.textMuted,
   },
   btnDisabled: { opacity: 0.5 },
   leaveReviewBtn: {
@@ -227,11 +232,11 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
     backgroundColor: COLORS.card,
   },
-  leaveReviewBtnText: { fontSize: 11, fontWeight: '700', color: COLORS.textCoffee },
+  leaveReviewBtnText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
 
   // Empty & Loading States
   loadingBox: { padding: 40, alignItems: 'center', gap: 12 },
-  loadingText: { fontSize: 13, color: COLORS.textMuted },
+  loadingText: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textMuted },
   emptyContainer: {
     backgroundColor: COLORS.card,
     borderRadius: 16,
@@ -251,9 +256,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
   },
-  emptyTitle: { fontSize: 16, fontWeight: '800', color: COLORS.textCoffee },
+  emptyTitle: { fontSize: 16, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   emptySub: {
-    fontSize: 12,
+    fontSize: 12, fontFamily: FONT_BODY,
     color: COLORS.textMuted,
     textAlign: 'center',
     lineHeight: 18,
@@ -265,68 +270,94 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
   },
-  bookNowBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
+  bookNowBtnText: { color: '#FFFFFF', fontFamily: FONT_BODY_BOLD, fontSize: 12 },
 
   // Tab 2: Doctors List
   doctorGridRow: { gap: 14 },
   docCard: {
     backgroundColor: COLORS.card,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 20,
+    padding: 18,
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
-    gap: 10,
+    gap: 14,
   },
-  docCardTop: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  docCardTop: { flexDirection: 'row', gap: 14, alignItems: 'center' },
   docImg: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
   },
   docImgFallback: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
     backgroundColor: '#EDF5F0',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#C3E6CB',
   },
-  verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  docCardName: { fontSize: 16, fontWeight: '800', color: COLORS.textCoffee },
-  docCardSpec: { fontSize: 12, fontWeight: '700', color: COLORS.brandGold },
-  docCardQual: { fontSize: 11, color: COLORS.textMuted },
-  docCardExp: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.forestGreen,
-    marginTop: 2,
+  verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1, minWidth: 0 },
+  docNameRatingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
-  docBio: { fontSize: 11, color: COLORS.textMuted, lineHeight: 16 },
+  docCardName: { flexShrink: 1, fontSize: 16, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  docCardSpec: { marginTop: 4, fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.brandGold },
+  docBio: { fontSize: 11, fontFamily: FONT_BODY, color: COLORS.textMuted, lineHeight: 16 },
+
+  // Degree / Experience / City — a single tinted strip instead of scattered
+  // inline text, so the card's key facts read at a glance (image reference).
+  docStatBox: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.cardAlt,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  docStatCol: { flex: 1, gap: 2 },
+  docStatColDivider: {
+    borderLeftWidth: 1,
+    borderLeftColor: COLORS.kraftBorder,
+    paddingLeft: 10,
+    marginLeft: 2,
+  },
+  docStatLabel: {
+    fontSize: 9, fontFamily: FONT_BODY_BOLD,
+    color: COLORS.textMuted,
+    letterSpacing: 0.4,
+  },
+  docStatValue: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+
   docCardBottom: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  feeLabel: { fontSize: 9, fontWeight: '800', color: COLORS.textMuted },
-  feeVal: { fontSize: 18, fontWeight: '900', color: COLORS.forestGreen },
+  feeLabel: { fontSize: 9, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
+  feeVal: { fontSize: 16, fontFamily: LEDGER_MONO, color: COLORS.forestGreen },
+  feeUnit: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   bookDocBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
     backgroundColor: COLORS.forestGreen,
-    paddingHorizontal: 16,
+    paddingHorizontal: 13,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 9,
   },
   bookDocBtnDisabled: {
     backgroundColor: '#9CA3AF',
     opacity: 0.7,
   },
-  bookDocBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
+  bookDocBtnText: { color: '#FFFFFF', fontFamily: FONT_BODY_BOLD, fontSize: 11 },
 
   // ==========================================================
   // Interactive Modal Styles
@@ -350,12 +381,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalSubHeader: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 10, fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     letterSpacing: 0.8,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: COLORS.textCoffee },
+  modalTitle: { fontSize: 18, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   closeBtn: {
     width: 32,
     height: 32,
@@ -378,8 +408,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  reviewModalTitle: { fontSize: 18, fontWeight: '800', color: COLORS.textCoffee },
-  reviewModalSubtitle: { fontSize: 13, color: COLORS.textMuted },
+  reviewModalTitle: { fontSize: 18, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  reviewModalSubtitle: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textMuted },
   reviewStarRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -392,7 +422,7 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
     borderRadius: 12,
     padding: 12,
-    fontSize: 13,
+    fontSize: 13, fontFamily: FONT_BODY,
     color: COLORS.textCoffee,
     minHeight: 90,
     backgroundColor: COLORS.canvas,
@@ -404,7 +434,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  reviewSubmitBtnText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  reviewSubmitBtnText: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
 
   modalDoctorBrief: {
     flexDirection: 'row',
@@ -431,9 +461,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalDocName: { fontSize: 14, fontWeight: '800', color: COLORS.textCoffee },
-  modalDocSpec: { fontSize: 11, color: COLORS.brandGold, fontWeight: '600' },
-  modalDocFee: { fontSize: 11, color: COLORS.forestGreen, fontWeight: '700' },
+  modalDocName: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  modalDocSpec: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.brandGold, },
+  modalDocFee: { fontSize: 11, fontFamily: LEDGER_MONO, color: COLORS.forestGreen, },
 
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -442,21 +472,19 @@ export const styles = StyleSheet.create({
     marginTop: 6,
   },
   modalFieldLabel: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     letterSpacing: 0.5,
   },
   requiredBadge: {
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 9, fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     backgroundColor: '#FAF5EE',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
-  subDateHint: { fontSize: 11, fontWeight: '700', color: COLORS.forestGreen },
+  subDateHint: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen },
 
   // Pet Selector
   noPetsWarning: {
@@ -467,7 +495,7 @@ export const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
   },
-  noPetsText: { fontSize: 11, color: '#92400E', flex: 1 },
+  noPetsText: { fontSize: 11, fontFamily: FONT_BODY, color: '#92400E', flex: 1 },
   petsScroll: { flexDirection: 'row' },
   petCard: {
     flexDirection: 'row',
@@ -501,9 +529,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   petAvatarBoxSelected: { backgroundColor: '#2E7D32' },
-  petNameText: { fontSize: 13, fontWeight: '800', color: COLORS.textCoffee },
+  petNameText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   petNameTextSelected: { color: '#FFFFFF' },
-  petBreedText: { fontSize: 10, color: COLORS.textMuted },
+  petBreedText: { fontSize: 10, fontFamily: FONT_BODY, color: COLORS.textMuted },
   petBreedTextSelected: { color: '#E5E7EB' },
 
   // 14-Day Calendar Strip
@@ -524,11 +552,11 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.forestGreen,
     borderColor: COLORS.forestGreen,
   },
-  dateDayName: { fontSize: 9, fontWeight: '800', color: COLORS.textMuted },
+  dateDayName: { fontSize: 9, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   dateDayNameSelected: { color: '#E5E7EB' },
-  dateNumber: { fontSize: 17, fontWeight: '900', color: COLORS.textCoffee },
+  dateNumber: { fontSize: 17, fontFamily: LEDGER_MONO, color: COLORS.textCoffee },
   dateNumberSelected: { color: '#FFFFFF' },
-  dateMonth: { fontSize: 9, fontWeight: '800', color: COLORS.brandGold },
+  dateMonth: { fontSize: 9, fontFamily: FONT_BODY_BOLD, color: COLORS.brandGold },
   dateMonthSelected: { color: '#FFDD43' },
   dateDotActive: {
     width: 4,
@@ -559,8 +587,7 @@ export const styles = StyleSheet.create({
     marginTop: 1,
   },
   dateOffBadge: {
-    fontSize: 7,
-    fontWeight: '800',
+    fontSize: 7, fontFamily: FONT_BODY_BOLD,
     color: '#9CA3AF',
     marginTop: 1,
   },
@@ -577,16 +604,14 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   scheduleSummaryText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     flex: 1,
   },
 
   // Time Slots
   selectedTimeBadge: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
     backgroundColor: '#EDF5F0',
     paddingHorizontal: 8,
@@ -603,7 +628,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
   },
-  slotLoadingText: { fontSize: 12, color: COLORS.textMuted },
+  slotLoadingText: { fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textMuted },
   noDoctorSlotsCard: {
     alignItems: 'center',
     backgroundColor: '#FAF5EE',
@@ -615,12 +640,11 @@ export const styles = StyleSheet.create({
     marginVertical: 4,
   },
   noDoctorSlotsTitle: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   noDoctorSlotsSub: {
-    fontSize: 11,
+    fontSize: 11, fontFamily: FONT_BODY,
     color: COLORS.textMuted,
     textAlign: 'center',
     lineHeight: 16,
@@ -633,12 +657,12 @@ export const styles = StyleSheet.create({
     padding: 6,
     borderRadius: 6,
   },
-  slotsSourceText: { fontSize: 10, color: COLORS.forestGreen, fontWeight: '600' },
+  slotsSourceText: { fontSize: 10, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen, },
 
   // Slot Groups by Time of Day
   slotPeriodGroup: { gap: 6, marginTop: 4 },
   slotPeriodHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  slotPeriodTitle: { fontSize: 11, fontWeight: '800', color: COLORS.textCoffee },
+  slotPeriodTitle: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   slotsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -666,7 +690,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6',
     borderColor: '#E5E7EB',
   },
-  timeSlotText: { fontSize: 11, fontWeight: '700', color: COLORS.textCoffee },
+  timeSlotText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   timeSlotTextSelected: { color: '#FFFFFF' },
   timeSlotTextDisabled: { color: '#9CA3AF' },
 
@@ -681,7 +705,7 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
     marginRight: 6,
   },
-  quickSymptomText: { fontSize: 11, fontWeight: '600', color: COLORS.textCoffee },
+  quickSymptomText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
 
   reasonInput: {
     backgroundColor: COLORS.canvas,
@@ -689,7 +713,7 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
     borderRadius: 12,
     padding: 12,
-    fontSize: 13,
+    fontSize: 13, fontFamily: FONT_BODY,
     color: COLORS.textCoffee,
     textAlignVertical: 'top',
     minHeight: 70,
@@ -709,9 +733,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  summaryLabel: { fontSize: 10, fontWeight: '800', color: COLORS.textMuted },
-  summaryValue: { fontSize: 12, fontWeight: '800', color: COLORS.textCoffee },
-  summaryFee: { fontSize: 16, fontWeight: '900', color: COLORS.forestGreen },
+  summaryLabel: { fontSize: 10, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
+  summaryValue: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  summaryFee: { fontSize: 16, fontFamily: LEDGER_MONO, color: COLORS.forestGreen },
 
   confirmBookBtn: {
     flexDirection: 'row',
@@ -723,17 +747,11 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     marginTop: 4,
   },
-  confirmBookBtnText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  confirmBookBtnText: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
 
   // ==========================================================
   // Doctor Profile Modal & Card Action Styles
   // ==========================================================
-  docCardStatsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 3,
-  },
   ratingBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -744,8 +762,7 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
   },
   ratingBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 10, fontFamily: FONT_BODY_BOLD,
     color: '#92400E',
   },
   docCardActionsRow: {
@@ -765,11 +782,11 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
   },
   viewProfileOutlineBtnText: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
 
+  directorySheetHeader: { paddingHorizontal: 20, paddingBottom: 12 },
   profileModalSheet: {
     backgroundColor: COLORS.card,
     borderTopLeftRadius: 28,
@@ -822,14 +839,12 @@ export const styles = StyleSheet.create({
     marginBottom: 12,
   },
   profileHeroName: {
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: 20, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     textAlign: 'center',
   },
   profileHeroSpec: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     marginTop: 2,
     textAlign: 'center',
@@ -853,23 +868,21 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
   },
   profileHighlightPillText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   profileSection: {
-    marginBottom: 16,
+    marginBottom: 24,
   },
   profileSectionTitle: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 15, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
     letterSpacing: 0.8,
     marginBottom: 8,
   },
   profileBioText: {
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 15, fontFamily: FONT_BODY,
+    lineHeight: 23,
     color: COLORS.textCoffee,
     backgroundColor: COLORS.canvas,
     padding: 14,
@@ -890,14 +903,12 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   profileInfoLabel: {
-    fontSize: 10,
+    fontSize: 10, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
-    fontWeight: '700',
     textTransform: 'uppercase',
   },
   profileInfoValue: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     marginTop: 1,
   },
@@ -917,19 +928,16 @@ export const styles = StyleSheet.create({
     borderColor: '#C3E6CB',
   },
   profileScheduleTitle: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   profileScheduleSub: {
-    fontSize: 12,
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
-    fontWeight: '600',
     marginTop: 2,
   },
   reviewsCountBadge: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   noReviewsBox: {
@@ -941,7 +949,7 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
   },
   noReviewsText: {
-    fontSize: 12,
+    fontSize: 12, fontFamily: FONT_BODY,
     color: COLORS.textMuted,
   },
   reviewCard: {
@@ -971,17 +979,15 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   reviewerAvatarText: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   reviewerName: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   reviewDate: {
-    fontSize: 9,
+    fontSize: 9, fontFamily: FONT_BODY,
     color: COLORS.textMuted,
   },
   reviewStarsRow: {
@@ -989,7 +995,7 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   reviewComment: {
-    fontSize: 12,
+    fontSize: 12, fontFamily: FONT_BODY,
     color: COLORS.textCoffee,
     marginTop: 6,
     lineHeight: 17,
@@ -1016,20 +1022,22 @@ export const styles = StyleSheet.create({
   },
   profileBookBtnText: {
     color: '#FFFFFF',
-    fontWeight: '900',
-    fontSize: 13,
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
   },
 
-  // Search & Dynamic Live Filters
+  // Search & Dynamic Live Filters — no horizontal padding here: this sits
+  // inside headerAreaContainer, which already insets 16px, same as the
+  // segment switcher and the My Consultations filter-chip row above it.
+  // Double-padding this on top of that was what threw the two rows' left/
+  // right edges out of alignment with each other.
   searchSection: {
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 4,
+    paddingTop: 6,
+    paddingBottom: 2,
   },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   searchBarContainer: {
     flex: 1,
@@ -1038,15 +1046,14 @@ export const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
-    borderRadius: 14,
+    borderRadius: 21,
     paddingHorizontal: 14,
-    height: 46,
-    gap: 10,
+    height: 42,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     paddingVertical: 0,
   },
@@ -1056,83 +1063,47 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.canvas,
   },
   filterTriggerBtn: {
-    flexDirection: 'row',
+    width: 42,
+    height: 42,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
-    height: 46,
-    paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: 21,
   },
   filterTriggerBtnActive: {
     backgroundColor: COLORS.forestGreen,
     borderColor: COLORS.forestGreen,
   },
   filterTriggerBtnText: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   filterTriggerBtnTextActive: {
     color: '#FFFFFF',
   },
   filterBadge: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#FFFFFF',
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 3,
+    borderRadius: 8,
+    backgroundColor: COLORS.brandGold,
+    borderWidth: 1.5,
+    borderColor: '#FAF7F2',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 2,
   },
   filterBadgeText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: COLORS.forestGreen,
-  },
-
-  dropdownTriggersStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingTop: 10,
-    paddingBottom: 4,
-  },
-  dropdownTriggerPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: COLORS.kraftBorder,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    maxWidth: 200,
-  },
-  dropdownTriggerPillActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
-  },
-  dropdownTriggerPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.textCoffee,
-  },
-  dropdownTriggerPillTextActive: {
+    fontSize: 9, fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
-    fontWeight: '800',
-  },
-  feeSymbol: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: COLORS.forestGreen,
   },
 
   activeFiltersRow: {
-    paddingTop: 8,
+    paddingTop: 5,
   },
   activeChipsWrap: {
     flexDirection: 'row',
@@ -1151,8 +1122,7 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
   },
   activeFilterChipText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   clearAllFiltersBtn: {
@@ -1160,8 +1130,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   clearAllFiltersText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     textDecorationLine: 'underline',
   },
@@ -1170,19 +1139,17 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 10,
-    paddingBottom: 6,
+    paddingTop: 4,
+    paddingBottom: 2,
     paddingHorizontal: 2,
   },
   searchSummaryText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
     letterSpacing: 0.3,
   },
   resetFiltersText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     textDecorationLine: 'underline',
   },
@@ -1206,8 +1173,7 @@ export const styles = StyleSheet.create({
   },
   resetSearchBtnText: {
     color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
   },
 
   // Dynamic Filter Modal Bottom Sheet
@@ -1220,8 +1186,7 @@ export const styles = StyleSheet.create({
     paddingTop: 16,
   },
   filterResetModalText: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     paddingHorizontal: 6,
   },
@@ -1250,13 +1215,11 @@ export const styles = StyleSheet.create({
     borderColor: '#C3E6CB',
   },
   filterSegmentTabText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
   },
   filterSegmentTabTextActive: {
     color: COLORS.forestGreen,
-    fontWeight: '800',
   },
   filterSegmentDot: {
     width: 6,
@@ -1265,8 +1228,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.forestGreen,
   },
   filterSegmentPriceSymbol: {
-    fontSize: 13,
-    fontWeight: '900',
+    fontSize: 13, fontFamily: LEDGER_MONO,
     color: COLORS.textMuted,
   },
 
@@ -1279,14 +1241,12 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   filterSectionTitle: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 11, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     letterSpacing: 0.8,
   },
   filterSectionCountBadge: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 10, fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
     backgroundColor: '#EDF5F0',
     paddingHorizontal: 8,
@@ -1294,7 +1254,7 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
   },
   filterSectionHint: {
-    fontSize: 12,
+    fontSize: 12, fontFamily: FONT_BODY,
     color: COLORS.textMuted,
     marginTop: 4,
     marginBottom: 12,
@@ -1325,17 +1285,14 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.forestGreen,
   },
   filterChoicePillText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 12, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   filterChoicePillTextActive: {
     color: '#FFFFFF',
-    fontWeight: '800',
   },
   filterCurrentLimitBadge: {
-    fontSize: 11,
-    fontWeight: '900',
+    fontSize: 11, fontFamily: LEDGER_MONO,
     color: COLORS.forestGreen,
     backgroundColor: '#EDF5F0',
     paddingHorizontal: 8,
@@ -1355,12 +1312,14 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
   },
   filterFooterCountText: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     marginTop: 2,
   },
   filterApplyBtn: {
+    flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -1371,8 +1330,7 @@ export const styles = StyleSheet.create({
   },
   filterApplyBtnText: {
     color: '#FFFFFF',
-    fontWeight: '900',
-    fontSize: 13,
+    fontSize: 13, fontFamily: FONT_BODY_BOLD,
   },
 });
 

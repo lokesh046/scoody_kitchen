@@ -173,7 +173,7 @@ def test_reviews_system_lifecycle(db_session):
             json={"rating": 5, "comment": "Great vet!"},
         )
         assert res_review_pending.status_code == 400
-        assert "only review completed" in res_review_pending.json()["detail"].lower()
+        assert "only review confirmed or completed" in res_review_pending.json()["detail"].lower()
 
         # Update consultation to COMPLETED
         consultation.status = ConsultationStatus.COMPLETED

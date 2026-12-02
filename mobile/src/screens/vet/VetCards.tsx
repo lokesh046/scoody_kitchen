@@ -7,13 +7,12 @@ import {
   ShieldCheck,
   Clock,
   CheckCircle2,
+  XCircle,
   FileText,
   X,
   PawPrint,
   Building2,
   Star,
-  Info,
-  ChevronRight,
 } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
 import { Doctor } from '../../types';
@@ -41,7 +40,6 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
   reviewsEnabled,
   cardWidth,
 }: ConsultationCardItemProps) {
-  const statusInfo = getStatusBadge(consultation.status);
   const doc = consultation.doctor;
   const pet = consultation.pet;
   const docImg = getDoctorImageUrl(doc);
@@ -49,6 +47,12 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
     consultation.status === 'confirmed' || consultation.status === 'in_progress';
   const isCompleted = consultation.status === 'completed';
   const isPending = consultation.status === 'pending';
+  // The slot's end + grace period has passed server-side (calculate_session_timing)
+  // but no one joined before it expired, so the booking never flipped to COMPLETED.
+  const isMissed = isCallActive && consultation.is_expired === true;
+  const statusInfo = isMissed
+    ? { bg: '#F3F4F6', text: COLORS.textMuted, label: 'MISSED' }
+    : getStatusBadge(consultation.status);
 
   const scheduledDateStr = useMemo(
     () => formatDate(consultation.scheduled_at),
@@ -75,7 +79,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
           <Text style={styles.cardIdText}>APPT #{consultation.id}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: statusInfo.bg }]}>
-          {isCallActive && <View style={styles.livePulseDot} />}
+          {isCallActive && !isMissed && <View style={styles.livePulseDot} />}
           <Text style={[styles.statusBadgeText, { color: statusInfo.text }]}>
             {statusInfo.label}
           </Text>
@@ -158,7 +162,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
 
       {/* Action Buttons */}
       <View style={styles.cardActionRow}>
-        {isCallActive && (
+        {isCallActive && !isMissed && (
           <TouchableOpacity
             style={[styles.joinCallBtn, isJoining && styles.btnDisabled]}
             onPress={handleJoin}
@@ -175,6 +179,13 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
           </TouchableOpacity>
         )}
 
+        {isMissed && (
+          <View style={styles.missedStamp}>
+            <XCircle size={14} color={COLORS.textMuted} />
+            <Text style={styles.missedStampText}>Missed — Call Not Joined</Text>
+          </View>
+        )}
+
         {isPending && (
           <TouchableOpacity style={styles.cancelBtn} onPress={handleCancel}>
             <X size={14} color="#DC2626" />
@@ -189,7 +200,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
           </View>
         )}
 
-        {isCompleted && reviewsEnabled && (
+        {(isCompleted || (isCallActive && !isMissed)) && reviewsEnabled && (
           <TouchableOpacity style={styles.leaveReviewBtn} onPress={handleReview}>
             <Star size={14} color={COLORS.brandGold} />
             <Text style={styles.leaveReviewBtnText}>Leave a Review</Text>
@@ -231,7 +242,7 @@ export const DoctorDirectoryCard = memo(function DoctorDirectoryCard({
 
   return (
     <View style={[styles.docCard, cardWidth ? { width: cardWidth } : null]}>
-      <TouchableOpacity activeOpacity={0.85} onPress={handleProfilePress}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`View profile for ${docName}`} activeOpacity={0.85} onPress={handleProfilePress}>
         <View style={styles.docCardTop}>
           {docImg ? (
             <Image source={{ uri: docImg }} style={styles.docImg} />
@@ -241,18 +252,11 @@ export const DoctorDirectoryCard = memo(function DoctorDirectoryCard({
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <View style={styles.verifiedRow}>
-              <Text style={styles.docCardName}>{docName}</Text>
-              <ShieldCheck size={14} color={COLORS.forestGreen} />
-            </View>
-            <Text style={styles.docCardSpec}>{doc.specialization}</Text>
-            {doc.qualification && (
-              <Text style={styles.docCardQual}>{doc.qualification}</Text>
-            )}
-            <View style={styles.docCardStatsRow}>
-              {doc.experience_years ? (
-                <Text style={styles.docCardExp}>{doc.experience_years} yrs exp</Text>
-              ) : null}
+            <View style={styles.docNameRatingRow}>
+              <View style={styles.verifiedRow}>
+                <Text style={styles.docCardName} numberOfLines={1}>{docName}</Text>
+                {doc.is_verified && <ShieldCheck size={16} color={COLORS.forestGreen} />}
+              </View>
               {doc.average_rating ? (
                 <View style={styles.ratingBadge}>
                   <Star size={10} color="#D97706" fill="#D97706" />
@@ -262,16 +266,37 @@ export const DoctorDirectoryCard = memo(function DoctorDirectoryCard({
                 </View>
               ) : null}
             </View>
+            <Text style={styles.docCardSpec} numberOfLines={1}>
+              {doc.specialization}
+            </Text>
           </View>
-          <ChevronRight size={18} color={COLORS.textMuted} />
         </View>
-
-        {doc.bio && (
-          <Text style={styles.docBio} numberOfLines={2}>
-            {doc.bio}
-          </Text>
-        )}
       </TouchableOpacity>
+
+      {/* Degree / Experience / City — one glance, instead of hunting
+          through separate lines of text. */}
+      <View style={styles.docStatBox}>
+        <View style={styles.docStatCol}>
+          <Text style={styles.docStatLabel}>DEGREE</Text>
+          <Text style={styles.docStatValue} numberOfLines={1}>
+            {doc.qualification || '—'}
+          </Text>
+        </View>
+        <View style={[styles.docStatCol, styles.docStatColDivider]}>
+          <Text style={styles.docStatLabel}>EXPERIENCE</Text>
+          <Text style={styles.docStatValue}>
+            {doc.experience_years ? `${doc.experience_years} yrs` : '—'}
+          </Text>
+        </View>
+        <View style={[styles.docStatCol, styles.docStatColDivider]}>
+          <Text style={styles.docStatLabel}>CITY</Text>
+          <Text style={styles.docStatValue} numberOfLines={1}>
+            {doc.clinic?.city
+              ? doc.clinic.city.charAt(0).toUpperCase() + doc.clinic.city.slice(1).toLowerCase()
+              : '—'}
+          </Text>
+        </View>
+      </View>
 
       <View style={styles.cardDivider} />
 
@@ -280,18 +305,11 @@ export const DoctorDirectoryCard = memo(function DoctorDirectoryCard({
           <Text style={styles.feeLabel}>CONSULTATION FEE</Text>
           <Text style={styles.feeVal}>
             ₹{Number(doc.consultation_fee).toFixed(0)}
+            <Text style={styles.feeUnit}> / video consult</Text>
           </Text>
         </View>
 
         <View style={styles.docCardActionsRow}>
-          <TouchableOpacity
-            style={styles.viewProfileOutlineBtn}
-            onPress={handleProfilePress}
-          >
-            <Info size={13} color={COLORS.forestGreen} />
-            <Text style={styles.viewProfileOutlineBtnText}>Profile</Text>
-          </TouchableOpacity>
-
           <TouchableOpacity
             style={[styles.bookDocBtn, !doc.is_available && styles.bookDocBtnDisabled]}
             disabled={!doc.is_available}
@@ -299,7 +317,7 @@ export const DoctorDirectoryCard = memo(function DoctorDirectoryCard({
           >
             <Video size={14} color="#FFFFFF" />
             <Text style={styles.bookDocBtnText}>
-              {doc.is_available ? 'Book' : 'Away'}
+              {doc.is_available ? 'Book consult' : 'Away'}
             </Text>
           </TouchableOpacity>
         </View>
