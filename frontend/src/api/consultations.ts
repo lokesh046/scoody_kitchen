@@ -88,9 +88,6 @@ export interface ConsultationResponse {
   meeting_room_id: string | null;
   started_at?: string | null;
   ended_at?: string | null;
-  jitsi_token?: string | null;
-  jitsi_app_id?: string | null;
-  jitsi_domain?: string | null;
   can_join?: boolean;
   time_until_start_seconds?: number | null;
   time_remaining_seconds?: number | null;
@@ -314,9 +311,10 @@ export const fetchConsultationById = async (consultationId: number): Promise<Con
 export interface ConsultationJoinResponse {
   meeting_room_id: string;
   room_name: string;
-  jitsi_token: string;
-  jitsi_app_id?: string | null;
-  jitsi_domain: string;
+  agora_app_id: string;
+  agora_token: string;
+  channel_name: string;
+  uid: number;
   is_moderator: boolean;
   role: string;
   expires_at?: string | null;

@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import AgoraRTC, {
+  type IAgoraRTCClient,
+  type ICameraVideoTrack,
+  type IMicrophoneAudioTrack,
+} from 'agora-rtc-sdk-ng';
 import { useAuthStore } from '../../store/auth';
 import { fetchConsultationById, joinConsultation, leaveConsultation, type ConsultationJoinResponse } from '../../api/consultations';
 import { formatNaiveDateTime, getNaiveDate } from '../../utils/date';
@@ -10,16 +15,10 @@ import { updateConsultationStatus, getDoctorConsultationById, getPetHealthRecord
 import { createHealthRecord } from '../../api/pets';
 import { Eyebrow } from '../../components/Eyebrow';
 import { FeaturePrivacyNote } from '../../components/FeaturePrivacyNote';
-import { 
-  Loader2, ShieldAlert, Clock, CheckCircle, 
-  ArrowLeft, FileText, Star, Video
+import {
+  Loader2, ShieldAlert, Clock, CheckCircle,
+  ArrowLeft, FileText, Star, Mic, MicOff, Video, VideoOff, PhoneOff
 } from 'lucide-react';
-
-declare global {
-  interface Window {
-    JitsiMeetExternalAPI: any;
-  }
-}
 
 export const VideoCallPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -51,11 +50,19 @@ export const VideoCallPage: React.FC = () => {
     setConnectionLogs((prev) => [...prev.slice(-40), logLine]);
   };
 
-  // Script load & Jitsi API reference
-  const [isScriptLoaded, setIsScriptLoaded] = useState(false);
-  const jitsiContainerRef = useRef<HTMLDivElement>(null);
+  // Agora engine refs -- a client + local tracks persist across the component's
+  // lifetime once joined, not stored in React state (nothing here should trigger
+  // a re-render on its own; remoteUid/webrtcStatus below are what the UI reacts to).
+  const agoraClientRef = useRef<IAgoraRTCClient | null>(null);
+  const localAudioTrackRef = useRef<IMicrophoneAudioTrack | null>(null);
+  const localVideoTrackRef = useRef<ICameraVideoTrack | null>(null);
+  const localVideoContainerRef = useRef<HTMLDivElement>(null);
+  const remoteVideoContainerRef = useRef<HTMLDivElement>(null);
   const isInitializedRef = useRef(false);
-  const [jitsiApi, setJitsiApi] = useState<any>(null);
+  const [remoteUid, setRemoteUid] = useState<string | number | null>(null);
+  const [isCallJoined, setIsCallJoined] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
+  const [cameraOff, setCameraOff] = useState(false);
 
   // Review popup for customer
   const [showReviewModal, setShowReviewModal] = useState(false);
@@ -84,24 +91,6 @@ export const VideoCallPage: React.FC = () => {
     enabled: consultationId > 0 && !!user,
   });
 
-  const apiRef = useRef<any>(null);
-
-  const activeDomain = joinCredentials?.jitsi_domain || consultation?.jitsi_domain || 'meet.lokeshm.me';
-  const isJaaS = activeDomain === '8x8.vc';
-  const activeRoomName = joinCredentials?.room_name || (
-    consultation?.meeting_room_id 
-      ? (consultation.meeting_room_id.startsWith('scooby-') ? consultation.meeting_room_id : `scooby-${consultation.meeting_room_id}`)
-      : (consultation ? `scooby-consultation-${consultation.id}` : '')
-  );
-  const finalRoomName = (isJaaS && joinCredentials?.jitsi_app_id) ? `${joinCredentials.jitsi_app_id}/${activeRoomName}` : activeRoomName;
-  const userName = isDoctor 
-    ? `Dr. ${user?.first_name || ''} ${user?.last_name || ''}`.trim() 
-    : `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
-  
-  const directRoomUrl = consultation && joinCredentials
-    ? `https://${activeDomain}/${finalRoomName}${joinCredentials.jitsi_token ? `?jwt=${joinCredentials.jitsi_token}` : ''}#config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.disableDeepLinking=true&config.p2p.enabled=true&userInfo.displayName=${encodeURIComponent(userName)}` 
-    : '';
-
   const hasAccess = Boolean(
     consultation && (
       isAdmin ||
@@ -124,51 +113,6 @@ export const VideoCallPage: React.FC = () => {
         : fetchPetHealthRecords(consultation!.pet_id),
     enabled: !!consultation?.pet_id && hasAccess,
   });
-
-  // Load Jitsi Meet External Script
-  useEffect(() => {
-    if (!consultation) return;
-    if (typeof (window as any).JitsiMeetExternalAPI === 'function') {
-      setIsScriptLoaded(true);
-      return;
-    }
-
-    const activeDomain = joinCredentials?.jitsi_domain || consultation?.jitsi_domain || 'meet.lokeshm.me';
-    const isJaaS = activeDomain === '8x8.vc';
-    const scriptSrc = isJaaS ? 'https://8x8.vc/external_api.js' : `https://${activeDomain}/external_api.js`;
-    
-    const scriptId = 'jitsi-meet-script';
-    let script = document.getElementById(scriptId) as HTMLScriptElement;
-    
-    if (!script) {
-      script = document.createElement('script');
-      script.id = scriptId;
-      script.src = scriptSrc;
-      script.async = true;
-      script.onload = () => setIsScriptLoaded(true);
-      script.onerror = () => {
-        console.error('Failed to load Jitsi external_api.js from', scriptSrc);
-      };
-      document.body.appendChild(script);
-    } else {
-      if (script.src !== scriptSrc) {
-        script.remove();
-        const newScript = document.createElement('script');
-        newScript.id = scriptId;
-        newScript.src = scriptSrc;
-        newScript.async = true;
-        newScript.onload = () => setIsScriptLoaded(true);
-        newScript.onerror = () => {
-          console.error('Failed to load Jitsi external_api.js from', scriptSrc);
-        };
-        document.body.appendChild(newScript);
-      } else if (typeof (window as any).JitsiMeetExternalAPI === 'function') {
-        setIsScriptLoaded(true);
-      } else {
-        script.addEventListener('load', () => setIsScriptLoaded(true));
-      }
-    }
-  }, [consultation?.jitsi_domain, consultation?.jitsi_token, joinCredentials?.jitsi_domain]);
 
   // Waiting room countdown effect (synced with authoritative server calculation)
   useEffect(() => {
@@ -234,15 +178,53 @@ export const VideoCallPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [consultation?.scheduled_at, consultation?.time_remaining_seconds, consultation?.duration_minutes, consultation?.status]);
 
+  // Tears down the local Agora client + tracks. Safe to call more than once
+  // (e.g. from the "End Call" button and again from unmount cleanup).
+  const leaveCallCleanup = async () => {
+    try {
+      localAudioTrackRef.current?.close();
+      localVideoTrackRef.current?.close();
+    } catch (e) {
+      console.warn('Error closing local Agora tracks:', e);
+    }
+    localAudioTrackRef.current = null;
+    localVideoTrackRef.current = null;
+    if (agoraClientRef.current) {
+      try {
+        await agoraClientRef.current.leave();
+      } catch (e) {
+        console.warn('Error leaving Agora channel:', e);
+      }
+      agoraClientRef.current.removeAllListeners();
+      agoraClientRef.current = null;
+    }
+    setIsCallJoined(false);
+    setRemoteUid(null);
+  };
+
+  // Full "end call" flow: leave the channel, send leave telemetry, and
+  // navigate away -- mirrors what Jitsi's own readyToClose/videoConferenceLeft
+  // events used to trigger automatically; Agora's bare SDK has no built-in
+  // call UI, so this is wired to our own "End Call" button instead.
+  const endCall = () => {
+    addLog('[TELEMETRY] Video conference session ended.');
+    leaveCallCleanup();
+    if (consultation?.id) {
+      leaveConsultation(consultation.id, isDoctor).catch(() => {});
+    }
+    if (isDoctor) {
+      navigate('/doctor');
+    } else {
+      setShowReviewModal(true);
+    }
+  };
+
   // Auto-detect Completion (For Customer)
   useEffect(() => {
     if (consultation && !isDoctor && consultation.status.toUpperCase() === 'COMPLETED' && !showReviewModal) {
-      if (jitsiApi || apiRef.current) {
-        (jitsiApi || apiRef.current).executeCommand('hangup');
-      }
-      setShowReviewModal(true);
+      endCall();
     }
-  }, [consultation, isDoctor, jitsiApi, showReviewModal]);
+  }, [consultation, isDoctor, showReviewModal]);
 
   // Fetch short-lived meeting credentials via POST /join when allowed
   useEffect(() => {
@@ -257,7 +239,7 @@ export const VideoCallPage: React.FC = () => {
 
     joinConsultation(consultation.id, isDoctor)
       .then((data) => {
-        addLog(`[STEP 2] Token generated! Room: ${data.room_name}, Domain: ${data.jitsi_domain}, Moderator: ${data.is_moderator}`);
+        addLog(`[STEP 2] Token generated! Channel: ${data.channel_name}, UID: ${data.uid}, Moderator: ${data.is_moderator}`);
         setJoinCredentials(data);
         setWebrtcStatus('ready');
       })
@@ -272,160 +254,92 @@ export const VideoCallPage: React.FC = () => {
       });
   }, [consultation?.id, consultation?.can_join, hasAccess, isDoctor, joinCredentials, isJoining]);
 
-  // Initialize Jitsi Conference Frame with fresh credentials
+  // Join the Agora channel with fresh credentials. The token is already scoped
+  // to this exact channel_name server-side (see app/core/agora_token.py), so
+  // there's no separate domain/host lock-in needed the way the old Jitsi
+  // iframe required.
   useEffect(() => {
-    if (!isScriptLoaded || !consultation || !hasAccess || !joinCredentials || !jitsiContainerRef.current) return;
+    if (!consultation || !hasAccess || !joinCredentials) return;
     const statusUpper = consultation.status.toUpperCase();
     if (statusUpper === 'CANCELLED' || statusUpper === 'COMPLETED') return;
-    if (apiRef.current) return; // Already initialized
+    if (agoraClientRef.current) return; // Already joined
 
-    const domain = joinCredentials.jitsi_domain || 'meet.lokeshm.me';
-    const isJaaSMeeting = domain === '8x8.vc';
-    const roomName = (isJaaSMeeting && joinCredentials.jitsi_app_id) 
-      ? `${joinCredentials.jitsi_app_id}/${joinCredentials.room_name}` 
-      : joinCredentials.room_name;
+    let cancelled = false;
+    addLog(`[STEP 3] Joining Agora channel: ${joinCredentials.channel_name} (UID: ${joinCredentials.uid})...`);
 
-    addLog(`[STEP 3] Initializing Jitsi container for room: ${roomName} (Domain: ${domain})...`);
+    const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+    agoraClientRef.current = client;
 
-    const configOverwrite: any = {
-      hosts: {
-        domain: domain,
-        muc: `conference.${domain}`,
-        focus: `focus.${domain}`
-      },
-      focusUserJid: `focus@auth.${domain}`,
-      startWithAudioMuted: false,
-      startWithVideoMuted: false,
-      prejoinPageEnabled: false,
-      prejoinConfig: {
-        enabled: false
-      },
-      disableDeepLinking: true,
-      enableClosePage: false,
-      enableWelcomePage: false,
-      p2p: {
-        enabled: true,
-        useStunTurn: true
-      },
-      bosh: `https://${domain}/http-bind`,
-      websocket: `wss://${domain}/xmpp-websocket`,
-      logoClickUrl: window.location.origin + '/consultations/app',
-      logoImageUrl: '',
-      toolbarButtons: [
-        'microphone', 'camera', 'closedcaptions', 'desktop', 'embedmeeting', 'fullscreen',
-        'fodeviceselection', 'hangup', 'profile', 'chat', 'settings', 'videoquality',
-        'tileview', 'select-background', 'participants-pane'
-      ]
-    };
-
-    // Create container and config options
-    const options: any = {
-      roomName: roomName,
-      width: '100%',
-      height: '100%',
-      parentNode: jitsiContainerRef.current,
-      userInfo: {
-        displayName: isDoctor 
-          ? `Dr. ${user?.first_name || ''} ${user?.last_name || ''}`.trim() 
-          : `${user?.first_name || ''} ${user?.last_name || ''}`.trim(),
-        email: user?.email
-      },
-      jwt: joinCredentials.jitsi_token,
-      configOverwrite,
-      interfaceConfigOverwrite: {
-        SHOW_JITSI_WATERMARK: false,
-        SHOW_WATERMARK_FOR_GUESTS: false,
-        DEFAULT_BACKGROUND: '#121c17',
-        DEFAULT_LOCAL_DISPLAY_NAME: 'Me'
-      }
-    };
-
-    // Clean up any existing instance before mounting a new one
-    if (apiRef.current) {
+    client.on('user-published', async (remoteUser, mediaType) => {
       try {
-        apiRef.current.executeCommand('hangup');
-        apiRef.current.dispose();
+        await client.subscribe(remoteUser, mediaType);
       } catch (e) {
-        console.warn('Error disposing existing jitsi instance:', e);
-      }
-      apiRef.current = null;
-    }
-
-    if (jitsiContainerRef.current) {
-      jitsiContainerRef.current.innerHTML = '';
-    }
-
-    try {
-      if (typeof (window as any).JitsiMeetExternalAPI !== 'function') {
-        addLog('[WARN] JitsiMeetExternalAPI script not ready yet, retrying...');
+        addLog(`[ERROR] Failed to subscribe to remote ${mediaType} track: ${e}`);
         return;
       }
+      if (mediaType === 'video' && remoteVideoContainerRef.current) {
+        remoteUser.videoTrack?.play(remoteVideoContainerRef.current);
+      }
+      if (mediaType === 'audio') {
+        remoteUser.audioTrack?.play();
+      }
+      addLog(`[TELEMETRY] Remote participant published ${mediaType}: UID ${remoteUser.uid}`);
+      setRemoteUid(remoteUser.uid);
+      setWebrtcStatus('connected');
+      setJoinError(null);
+    });
 
-      addLog(`[STEP 4] Mounting Jitsi Meet External API frame on ${domain}...`);
-      const api = new (window as any).JitsiMeetExternalAPI(domain, options);
-      apiRef.current = api;
-      setJitsiApi(api);
+    client.on('user-unpublished', (remoteUser) => {
+      addLog(`[TELEMETRY] Remote participant unpublished: UID ${remoteUser.uid}`);
+    });
 
-      // Telemetry Events
-      api.addEventListener('videoConferenceJoined', () => {
-        addLog('[STEP 5] WebRTC Conference joined successfully! Audio/Video active.');
-        setWebrtcStatus('connected');
-        setJoinError(null);
-      });
+    client.on('user-left', (remoteUser) => {
+      addLog(`[TELEMETRY] Participant left: UID ${remoteUser.uid}`);
+      setRemoteUid((current) => (current === remoteUser.uid ? null : current));
+    });
 
-      api.addEventListener('participantJoined', (p: any) => {
-        addLog(`[TELEMETRY] Participant joined: ${p.displayName || p.id}`);
-      });
+    (async () => {
+      try {
+        await client.join(joinCredentials.agora_app_id, joinCredentials.channel_name, joinCredentials.agora_token, joinCredentials.uid);
+        if (cancelled) return;
 
-      api.addEventListener('participantLeft', (p: any) => {
-        addLog(`[TELEMETRY] Participant left: ${p.displayName || p.id}`);
-      });
-
-      api.addEventListener('cameraError', (e: any) => {
-        addLog(`[HARDWARE ERROR] Camera failure: ${e.message || JSON.stringify(e)}`);
-      });
-
-      api.addEventListener('micError', (e: any) => {
-        addLog(`[HARDWARE ERROR] Mic failure: ${e.message || JSON.stringify(e)}`);
-      });
-
-      const handleCallEnded = () => {
-        addLog('[TELEMETRY] Video conference session ended.');
-        if (consultation?.id) {
-          leaveConsultation(consultation.id, isDoctor).catch(() => {});
+        const [audioTrack, videoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+        if (cancelled) {
+          audioTrack.close();
+          videoTrack.close();
+          return;
         }
-        if (isDoctor) {
-          navigate('/doctor');
-        } else {
-          setShowReviewModal(true);
+        localAudioTrackRef.current = audioTrack;
+        localVideoTrackRef.current = videoTrack;
+        if (localVideoContainerRef.current) {
+          videoTrack.play(localVideoContainerRef.current);
         }
-      };
 
-      api.addEventListener('videoConferenceLeft', handleCallEnded);
-      api.addEventListener('readyToClose', handleCallEnded);
-    } catch (err: any) {
-      const msg = err.message || 'Failed to instantiate Jitsi Meet External API';
-      addLog(`[ERROR] Frame init failed: ${msg}`);
-      setJoinError(msg);
-      setWebrtcStatus('error');
-    }
-  }, [isScriptLoaded, consultation, hasAccess, joinCredentials, isDoctor, user, navigate]);
+        await client.publish([audioTrack, videoTrack]);
+        addLog('[STEP 4] Local audio/video published. Waiting for the other participant...');
+        setIsCallJoined(true);
+      } catch (err: any) {
+        if (cancelled) return;
+        const msg = err?.message || 'Failed to join the Agora video channel';
+        addLog(`[ERROR] Agora join failed: ${msg}`);
+        setJoinError(msg);
+        setWebrtcStatus('error');
+      }
+    })();
 
-  // Clean up Jitsi API and send leave telemetry on component unmount / tab close
+    return () => {
+      cancelled = true;
+    };
+  }, [consultation, hasAccess, joinCredentials]);
+
+  // Clean up the Agora client/tracks and send leave telemetry on component
+  // unmount / tab close
   useEffect(() => {
     const handleLeaveAndDispose = () => {
       if (consultationId) {
         leaveConsultation(consultationId, isDoctor).catch(() => {});
       }
-      if (apiRef.current) {
-        try {
-          apiRef.current.executeCommand('hangup');
-          apiRef.current.dispose();
-        } catch (e) {
-          console.warn('Error disposing jitsi api on unload:', e);
-        }
-        apiRef.current = null;
-      }
+      leaveCallCleanup();
     };
 
     window.addEventListener('beforeunload', handleLeaveAndDispose);
@@ -466,12 +380,7 @@ export const VideoCallPage: React.FC = () => {
       await updateConsultationStatus(consultation.id, 'completed');
       
       alert('Ledger session saved and marked as COMPLETED.');
-      
-      if (jitsiApi) {
-        jitsiApi.executeCommand('hangup');
-      } else {
-        navigate('/doctor');
-      }
+      endCall();
     } catch (err: any) {
       alert(`Failed to save clinical notes: ${err.response?.data?.detail || err.message}`);
     } finally {
@@ -709,7 +618,7 @@ export const VideoCallPage: React.FC = () => {
       {/* Main Workspace Frame (WebRTC Grid + Control Bar + Sidebar) */}
       <div className="flex-grow flex flex-col md:flex-row overflow-hidden relative">
         
-        {/* Left Side: WebRTC Jitsi Window */}
+        {/* Left Side: WebRTC Video Window */}
         <div className="flex-grow bg-[#121c17] relative flex flex-col items-center justify-center p-2">
           
           {/* Diagnostic Overlay when an error occurs or while loading */}
@@ -751,41 +660,72 @@ export const VideoCallPage: React.FC = () => {
             </div>
           )}
 
-          {!jitsiApi && !joinError && (
+          {!isCallJoined && !joinError && (
             <div className="absolute inset-0 flex items-center justify-center flex-col space-y-4 bg-[#121c17] z-10 p-6 text-center">
               <Loader2 className="w-8 h-8 text-turmeric animate-spin" />
               <p className="font-mono text-xs uppercase tracking-wider text-paperLight opacity-80">
-                Connecting to video room ({activeDomain})...
+                Connecting to video room...
               </p>
 
               {/* Progress Stepper Bar */}
               <div className="w-full max-w-xs bg-paper/10 rounded-full h-1.5 overflow-hidden">
                 <div className="bg-turmeric h-full animate-pulse w-3/4"></div>
               </div>
-              
-              {directRoomUrl && (
-                <div className="mt-3 p-4 bg-paper bg-opacity-10 rounded-sm border border-cardboard border-opacity-30 max-w-sm space-y-3">
-                  <p className="text-xs font-body text-paperLight opacity-90 leading-relaxed">
-                    On mobile phones or strict corporate firewalls, launch the direct room link below:
-                  </p>
-                  <a
-                    href={directRoomUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center space-x-2 bg-emerald-700 hover:bg-emerald-800 text-white font-body font-bold text-xs uppercase py-3 px-5 rounded-sm tracking-wide transition-colors shadow-lg w-full"
-                  >
-                    <Video className="w-4 h-4" />
-                    <span>Launch Consultation Call Room 🎥</span>
-                  </a>
-                </div>
-              )}
             </div>
           )}
-          <div 
-            ref={jitsiContainerRef} 
-            className="w-full h-full rounded-sm overflow-hidden" 
-            style={{ minHeight: '300px' }}
+
+          {/* Remote participant's video fills the window; a waiting message shows
+              until they join */}
+          <div ref={remoteVideoContainerRef} className="w-full h-full rounded-sm overflow-hidden" style={{ minHeight: '300px' }} />
+          {isCallJoined && remoteUid === null && (
+            <div className="absolute inset-0 flex items-center justify-center flex-col space-y-3 bg-[#121c17] z-10 p-6 text-center pointer-events-none">
+              <Loader2 className="w-6 h-6 text-turmeric animate-spin" />
+              <p className="font-mono text-xs uppercase tracking-wider text-paperLight opacity-80">
+                Waiting for the other participant to join...
+              </p>
+            </div>
+          )}
+
+          {/* Local preview, picture-in-picture in the corner */}
+          <div
+            ref={localVideoContainerRef}
+            className="absolute top-4 right-4 w-32 h-44 md:w-40 md:h-52 rounded-sm overflow-hidden border-2 border-paperLight/30 bg-black z-10"
           />
+
+          {/* Call controls */}
+          {isCallJoined && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center space-x-3 z-20">
+              <button
+                onClick={() => {
+                  const next = !micMuted;
+                  localAudioTrackRef.current?.setMuted(next);
+                  setMicMuted(next);
+                }}
+                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${micMuted ? 'bg-paprika text-white' : 'bg-paper/20 text-paperLight hover:bg-paper/30'}`}
+                title={micMuted ? 'Unmute microphone' : 'Mute microphone'}
+              >
+                {micMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={() => {
+                  const next = !cameraOff;
+                  localVideoTrackRef.current?.setMuted(next);
+                  setCameraOff(next);
+                }}
+                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${cameraOff ? 'bg-paprika text-white' : 'bg-paper/20 text-paperLight hover:bg-paper/30'}`}
+                title={cameraOff ? 'Turn camera on' : 'Turn camera off'}
+              >
+                {cameraOff ? <VideoOff className="w-4 h-4" /> : <Video className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={endCall}
+                className="w-11 h-11 rounded-full flex items-center justify-center bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
+                title="End call"
+              >
+                <PhoneOff className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
           {/* Live Debug Telemetry Drawer */}
           {showDebugDrawer && (
