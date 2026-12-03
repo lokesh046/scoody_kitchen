@@ -101,7 +101,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardIdBadge: {
-    backgroundColor: '#FAF5EE',
+    backgroundColor: COLORS.cardAlt,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
   },
-  livePulseDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#2E7D32' },
+  livePulseDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.successGreen },
   statusBadgeText: { fontSize: 10, fontFamily: FONT_BODY_BOLD, letterSpacing: 0.5 },
 
   doctorInfoRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
@@ -134,11 +134,11 @@ export const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#EDF5F0',
+    backgroundColor: COLORS.sageTintBg,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#C3E6CB',
+    borderColor: COLORS.sageTintBorder,
   },
   doctorTextCol: { flex: 1, gap: 2 },
   doctorName: { fontSize: 15, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
@@ -159,7 +159,7 @@ export const styles = StyleSheet.create({
   detailValueText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
 
   reasonBox: {
-    backgroundColor: '#FAF9F6',
+    backgroundColor: COLORS.cardAlt,
     padding: 10,
     borderRadius: 8,
     borderLeftWidth: 3,
@@ -170,11 +170,11 @@ export const styles = StyleSheet.create({
   reasonText: { fontSize: 12, fontFamily: FONT_BODY, fontStyle: 'italic', color: COLORS.textCoffee },
 
   doctorNotesBox: {
-    backgroundColor: '#EDF5F0',
+    backgroundColor: COLORS.sageTintBg,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#C3E6CB',
+    borderColor: COLORS.sageTintBorder,
     gap: 6,
   },
   notesHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -197,7 +197,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
-  joinCallBtnText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
+  joinCallBtnText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textWhite },
   cancelBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -206,10 +206,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
+    borderColor: COLORS.accentRedTintBorder,
+    backgroundColor: COLORS.accentRedTintBg,
   },
-  cancelBtnText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: '#DC2626' },
+  cancelBtnText: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.accentRedTintText },
   completedStamp: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   completedStampText: {
     fontSize: 12, fontFamily: FONT_BODY_BOLD,

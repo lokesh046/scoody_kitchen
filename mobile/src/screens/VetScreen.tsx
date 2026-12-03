@@ -23,7 +23,6 @@ import {
   MapPin,
   Search,
   SlidersHorizontal,
-  ChevronDown,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { FONT_BODY_BOLD } from '../theme/typography';
@@ -98,7 +97,7 @@ export default function VetScreen({ navigation, route }: any) {
     if (viewMode !== 'nearby') setNearbyCompact(false);
     return () => animation.stop();
   }, [nearbyCompact, viewMode, nearbyChrome]);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('QUEUE');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('DOCTORS');
   const [consultationFilter, setConsultationFilter] = useState<ConsultationFilter>('ALL');
 
   // Consultations State — seeded from the app-boot prefetch (see
@@ -123,6 +122,47 @@ export default function VetScreen({ navigation, route }: any) {
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('ALL');
   const [selectedCity, setSelectedCity] = useState<string>('ALL');
   const [maxPriceLimit, setMaxPriceLimit] = useState<number | null>(null);
+
+  // Collapsing search/filter header — floats as an overlay above the doctor/
+  // consultation list; slides up and out of the way on scroll-down (the list
+  // reclaims that space since it was never shrinking the list's own layout,
+  // just a fixed top inset) and slides back down on scroll-up. Pure transform
+  // + opacity, driven on the native thread, so it never fights the list's own
+  // layout (a height/layout-based collapse caused a scroll-feedback flicker).
+  const [headerMeasuredHeight, setHeaderMeasuredHeight] = useState(0);
+  const headerScrollY = useRef(new Animated.Value(0)).current;
+  const headerDiffClamp = useRef(Animated.diffClamp(headerScrollY, 0, 500)).current;
+  const headerTranslateY = headerMeasuredHeight
+    ? headerDiffClamp.interpolate({
+        inputRange: [0, headerMeasuredHeight],
+        outputRange: [0, -headerMeasuredHeight],
+        extrapolate: 'clamp',
+      })
+    : 0;
+  const headerOpacity = headerMeasuredHeight
+    ? headerDiffClamp.interpolate({
+        inputRange: [0, headerMeasuredHeight * 0.6, headerMeasuredHeight],
+        outputRange: [1, 0, 0],
+        extrapolate: 'clamp',
+      })
+    : 1;
+  const handleListScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: headerScrollY } } }],
+    // Must stay JS-driven (not native): the filter/search-change effect below
+    // calls headerScrollY.setValue() directly, which native-driven Animated
+    // values forbid at runtime ("animation node has been moved to native").
+    { useNativeDriver: false }
+  );
+  // Reappear whenever the tab or an active filter changes, so the
+  // just-applied filter/search state is visible instead of staying hidden.
+  useEffect(() => {
+    headerScrollY.setValue(0);
+  }, [activeTab, consultationFilter, searchQuery, selectedSpecialization, selectedCity, maxPriceLimit, headerScrollY]);
+  // Each tab's header has a different natural height — remeasure on switch
+  // rather than reusing the other tab's stale value.
+  useEffect(() => {
+    setHeaderMeasuredHeight(0);
+  }, [activeTab]);
 
   // Dynamic Filter Modal State
   const [isFilterModalOpen, setIsFilterModalOpen] = useState<boolean>(false);
@@ -186,25 +226,6 @@ export default function VetScreen({ navigation, route }: any) {
     if (maxPriceLimit !== null) count++;
     return count;
   }, [selectedSpecialization, selectedCity, maxPriceLimit]);
-
-  // Live preview counter in filter modal
-  const modalPreviewCount = useMemo(() => {
-    let list = allDoctors;
-    if (tempSpec !== 'ALL') {
-      list = list.filter((d) =>
-        d.specialization?.toLowerCase().includes(tempSpec.toLowerCase())
-      );
-    }
-    if (tempCity !== 'ALL') {
-      list = list.filter(
-        (d) => d.clinic?.city?.toLowerCase() === tempCity.toLowerCase()
-      );
-    }
-    if (tempPriceLimit !== null && tempPriceLimit > 0) {
-      list = list.filter((d) => Number(d.consultation_fee) <= tempPriceLimit);
-    }
-    return list.length;
-  }, [allDoctors, tempSpec, tempCity, tempPriceLimit]);
 
   const openFilterModal = (section: 'SPECIALIZATION' | 'CITY' | 'PRICE' = 'SPECIALIZATION') => {
     setTempSpec(selectedSpecialization);
@@ -388,8 +409,26 @@ export default function VetScreen({ navigation, route }: any) {
   );
 
   // Debounced live search & dynamic filter trigger
+  const prevActiveTabRef = useRef(activeTab);
   useEffect(() => {
+    const previousTab = prevActiveTabRef.current;
+    prevActiveTabRef.current = activeTab;
+
     if (activeTab !== 'DOCTORS') return;
+
+    // Merely switching back into this tab (not an actual search/filter change) with no
+    // filters applied and a list already loaded by loadDoctorsAndPets() shouldn't re-hit
+    // the /doctors endpoint — only fetch when something the user did could change the result.
+    const justSwitchedToDoctors = previousTab !== 'DOCTORS';
+    const noFiltersApplied =
+      !searchQuery.trim() &&
+      (!selectedSpecialization || selectedSpecialization === 'ALL') &&
+      (!selectedCity || selectedCity === 'ALL') &&
+      (maxPriceLimit === null || maxPriceLimit === undefined);
+    if (justSwitchedToDoctors && noFiltersApplied && allDoctors.length > 0) {
+      return;
+    }
+
     const timer = setTimeout(() => {
       loadDoctorsList(searchQuery, selectedSpecialization, selectedCity, maxPriceLimit);
     }, 280);
@@ -401,6 +440,7 @@ export default function VetScreen({ navigation, route }: any) {
     maxPriceLimit,
     activeTab,
     loadDoctorsList,
+    allDoctors.length,
   ]);
 
   // Load Master Doctors & Verified Pets
@@ -1098,29 +1138,11 @@ export default function VetScreen({ navigation, route }: any) {
         />
       ) : (
       <>
-      {/* 2. Top Segmented Switcher */}
+      {/* 2. Top Segmented Switcher — one continuous pill, not two separate
+           buttons; tapping either half just moves the fill across. */}
       <ResponsiveContainer>
         <View style={styles.segmentContainer}>
-          <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === 'QUEUE' && styles.segmentBtnActive]}
-            onPress={() => setActiveTab('QUEUE')}
-          >
-            <View style={styles.segmentBtnInner}>
-              <CalendarIcon
-                size={15}
-                color={activeTab === 'QUEUE' ? '#FFFFFF' : COLORS.textCoffee}
-              />
-              <Text
-                style={[
-                  styles.segmentBtnText,
-                  activeTab === 'QUEUE' && styles.segmentBtnTextActive,
-                ]}
-              >
-                My Consultations ({consultations.length})
-              </Text>
-            </View>
-          </TouchableOpacity>
-
+        <View style={styles.segmentTrack}>
           <TouchableOpacity
             style={[styles.segmentBtn, activeTab === 'DOCTORS' && styles.segmentBtnActive]}
             onPress={() => setActiveTab('DOCTORS')}
@@ -1128,7 +1150,7 @@ export default function VetScreen({ navigation, route }: any) {
             <View style={styles.segmentBtnInner}>
               <Stethoscope
                 size={15}
-                color={activeTab === 'DOCTORS' ? '#FFFFFF' : COLORS.textCoffee}
+                color={activeTab === 'DOCTORS' ? '#FFFFFF' : COLORS.textMuted}
               />
               <Text
                 style={[
@@ -1140,11 +1162,48 @@ export default function VetScreen({ navigation, route }: any) {
               </Text>
             </View>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.segmentBtn, activeTab === 'QUEUE' && styles.segmentBtnActive]}
+            onPress={() => setActiveTab('QUEUE')}
+          >
+            <View style={styles.segmentBtnInner}>
+              <CalendarIcon
+                size={15}
+                color={activeTab === 'QUEUE' ? '#FFFFFF' : COLORS.textMuted}
+              />
+              <Text
+                style={[
+                  styles.segmentBtnText,
+                  activeTab === 'QUEUE' && styles.segmentBtnTextActive,
+                ]}
+              >
+                My Consultations ({consultations.length})
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
         </View>
       </ResponsiveContainer>
 
-      {/* 3. Tab-Specific Header (filter chips or search/filter bar) */}
+      {/* 3. Tab-Specific Header (filter chips or search/filter bar), floating
+           above the list — slides away on scroll-down and back on scroll-up,
+           so the doctor/consultation cards get the full screen while scrolling. */}
+      <View style={{ flex: 1 }}>
       {activeTab === 'QUEUE' ? (
+        <Animated.View
+          onLayout={(e) => setHeaderMeasuredHeight(e.nativeEvent.layout.height)}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 5,
+            backgroundColor: '#FAF7F2',
+            opacity: headerOpacity,
+            transform: [{ translateY: headerTranslateY }],
+          }}
+        >
         <ResponsiveContainer style={styles.headerAreaContainer}>
           <ScrollView
             horizontal
@@ -1220,7 +1279,21 @@ export default function VetScreen({ navigation, route }: any) {
             </TouchableOpacity>
           </ScrollView>
         </ResponsiveContainer>
+        </Animated.View>
       ) : (
+        <Animated.View
+          onLayout={(e) => setHeaderMeasuredHeight(e.nativeEvent.layout.height)}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 5,
+            backgroundColor: '#FAF7F2',
+            opacity: headerOpacity,
+            transform: [{ translateY: headerTranslateY }],
+          }}
+        >
         <ResponsiveContainer style={styles.headerAreaContainer}>
           {/* Search Bar & Filter Action Row */}
             <View style={styles.searchSection}>
@@ -1248,26 +1321,19 @@ export default function VetScreen({ navigation, route }: any) {
                   )}
                 </View>
 
-                {/* Filter Trigger Button */}
+                {/* Single filter trigger — opens one modal with Specialty /
+                    City / Fee Limit as switchable tabs inside it, instead of
+                    three separate pills eating header space. */}
                 <TouchableOpacity
-                  style={[
-                    styles.filterTriggerBtn,
-                    activeFilterCount > 0 && styles.filterTriggerBtnActive,
-                  ]}
+                  style={[styles.filterTriggerBtn, activeFilterCount > 0 && styles.filterTriggerBtnActive]}
                   onPress={() => openFilterModal('SPECIALIZATION')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Filter specialists"
                 >
                   <SlidersHorizontal
                     size={16}
                     color={activeFilterCount > 0 ? '#FFFFFF' : COLORS.forestGreen}
                   />
-                  <Text
-                    style={[
-                      styles.filterTriggerBtnText,
-                      activeFilterCount > 0 && styles.filterTriggerBtnTextActive,
-                    ]}
-                  >
-                    Filters
-                  </Text>
                   {activeFilterCount > 0 && (
                     <View style={styles.filterBadge}>
                       <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
@@ -1276,162 +1342,6 @@ export default function VetScreen({ navigation, route }: any) {
                 </TouchableOpacity>
               </View>
 
-              {/* Dynamic Quick Dropdown Trigger Pills (Zero Hardcoding) */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.dropdownTriggersStrip}
-              >
-                {/* 1. Specialty Dropdown Trigger */}
-                <TouchableOpacity
-                  style={[
-                    styles.dropdownTriggerPill,
-                    selectedSpecialization !== 'ALL' && styles.dropdownTriggerPillActive,
-                  ]}
-                  onPress={() => openFilterModal('SPECIALIZATION')}
-                >
-                  <Stethoscope
-                    size={13}
-                    color={
-                      selectedSpecialization !== 'ALL' ? '#FFFFFF' : COLORS.forestGreen
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.dropdownTriggerPillText,
-                      selectedSpecialization !== 'ALL' &&
-                        styles.dropdownTriggerPillTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {selectedSpecialization === 'ALL'
-                      ? 'Specialty'
-                      : selectedSpecialization}
-                  </Text>
-                  <ChevronDown
-                    size={13}
-                    color={
-                      selectedSpecialization !== 'ALL' ? '#FFFFFF' : COLORS.textMuted
-                    }
-                  />
-                </TouchableOpacity>
-
-                {/* 2. City Dropdown Trigger (Only Available Doctors in City) */}
-                <TouchableOpacity
-                  style={[
-                    styles.dropdownTriggerPill,
-                    selectedCity !== 'ALL' && styles.dropdownTriggerPillActive,
-                  ]}
-                  onPress={() => openFilterModal('CITY')}
-                >
-                  <MapPin
-                    size={13}
-                    color={selectedCity !== 'ALL' ? '#FFFFFF' : COLORS.brandGold}
-                  />
-                  <Text
-                    style={[
-                      styles.dropdownTriggerPillText,
-                      selectedCity !== 'ALL' && styles.dropdownTriggerPillTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {selectedCity === 'ALL'
-                      ? 'City'
-                      : dynamicCities.find((c) => c.key === selectedCity)?.display ||
-                        selectedCity}
-                  </Text>
-                  <ChevronDown
-                    size={13}
-                    color={selectedCity !== 'ALL' ? '#FFFFFF' : COLORS.textMuted}
-                  />
-                </TouchableOpacity>
-
-                {/* 3. Price Limit Dropdown Trigger */}
-                <TouchableOpacity
-                  style={[
-                    styles.dropdownTriggerPill,
-                    maxPriceLimit !== null && styles.dropdownTriggerPillActive,
-                  ]}
-                  onPress={() => openFilterModal('PRICE')}
-                >
-                  <Text
-                    style={[
-                      styles.feeSymbol,
-                      maxPriceLimit !== null && styles.dropdownTriggerPillTextActive,
-                    ]}
-                  >
-                    ₹
-                  </Text>
-                  <Text
-                    style={[
-                      styles.dropdownTriggerPillText,
-                      maxPriceLimit !== null && styles.dropdownTriggerPillTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {maxPriceLimit === null ? 'Fee Limit' : `≤ ₹${maxPriceLimit}`}
-                  </Text>
-                  <ChevronDown
-                    size={13}
-                    color={maxPriceLimit !== null ? '#FFFFFF' : COLORS.textMuted}
-                  />
-                </TouchableOpacity>
-              </ScrollView>
-
-              {/* Active Filter Chips with Quick Dismiss */}
-              {activeFilterCount > 0 && (
-                <View style={styles.activeFiltersRow}>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                    <View style={styles.activeChipsWrap}>
-                      {selectedSpecialization !== 'ALL' && (
-                        <TouchableOpacity
-                          style={styles.activeFilterChip}
-                          onPress={() => setSelectedSpecialization('ALL')}
-                        >
-                          <Text style={styles.activeFilterChipText}>
-                            {selectedSpecialization}
-                          </Text>
-                          <X size={12} color={COLORS.forestGreen} />
-                        </TouchableOpacity>
-                      )}
-
-                      {selectedCity !== 'ALL' && (
-                        <TouchableOpacity
-                          style={styles.activeFilterChip}
-                          onPress={() => setSelectedCity('ALL')}
-                        >
-                          <MapPin size={12} color={COLORS.forestGreen} />
-                          <Text style={styles.activeFilterChipText}>
-                            {dynamicCities.find((c) => c.key === selectedCity)
-                              ?.display || selectedCity}
-                          </Text>
-                          <X size={12} color={COLORS.forestGreen} />
-                        </TouchableOpacity>
-                      )}
-
-                      {maxPriceLimit !== null && (
-                        <TouchableOpacity
-                          style={styles.activeFilterChip}
-                          onPress={() => setMaxPriceLimit(null)}
-                        >
-                          <Text style={styles.activeFilterChipText}>
-                            ≤ ₹{maxPriceLimit}
-                          </Text>
-                          <X size={12} color={COLORS.forestGreen} />
-                        </TouchableOpacity>
-                      )}
-
-                      <TouchableOpacity
-                        style={styles.clearAllFiltersBtn}
-                        onPress={resetAllFilters}
-                      >
-                        <Text style={styles.clearAllFiltersText}>Clear all</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </ScrollView>
-                </View>
-              )}
-
               {/* Results Count Summary */}
               <View style={styles.searchSummaryRow}>
                 <Text style={styles.searchSummaryText}>
@@ -1439,7 +1349,7 @@ export default function VetScreen({ navigation, route }: any) {
                     ? 'Searching specialists...'
                     : `${doctors.length} ${
                         doctors.length === 1 ? 'specialist' : 'specialists'
-                      } available${
+                      } found${
                         selectedCity !== 'ALL'
                           ? ` in ${
                               dynamicCities.find((c) => c.key === selectedCity)
@@ -1456,6 +1366,7 @@ export default function VetScreen({ navigation, route }: any) {
               </View>
             </View>
         </ResponsiveContainer>
+        </Animated.View>
       )}
 
       {/* Virtualized List — only the cards actually on screen get built */}
@@ -1470,12 +1381,15 @@ export default function VetScreen({ navigation, route }: any) {
           ListEmptyComponent={renderQueueEmpty}
           contentContainerStyle={[
             styles.scrollBody,
+            { paddingTop: 16 + headerMeasuredHeight },
             isTablet && { maxWidth: 1040, width: '100%', alignSelf: 'center' },
           ]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
           }
+          onScroll={handleListScroll}
+          scrollEventThrottle={16}
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={7}
@@ -1492,18 +1406,22 @@ export default function VetScreen({ navigation, route }: any) {
           ListEmptyComponent={renderDoctorsEmpty}
           contentContainerStyle={[
             styles.scrollBody,
+            { paddingTop: 16 + headerMeasuredHeight },
             isTablet && { maxWidth: 1040, width: '100%', alignSelf: 'center' },
           ]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
           }
+          onScroll={handleListScroll}
+          scrollEventThrottle={16}
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={7}
           removeClippedSubviews={Platform.OS === 'android'}
         />
       )}
+      </View>
       </>
       )}
 
@@ -1568,7 +1486,6 @@ export default function VetScreen({ navigation, route }: any) {
         dynamicCities={dynamicCities}
         dynamicPriceStats={dynamicPriceStats}
         allDoctorsCount={allDoctors.length}
-        modalPreviewCount={modalPreviewCount}
         onApply={applyFilters}
       />
 

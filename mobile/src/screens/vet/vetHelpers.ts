@@ -20,18 +20,18 @@ export const getStatusBadge = (status: string) => {
   const s = (status || '').toLowerCase();
   if (s === 'confirmed' || s === 'in_progress') {
     return {
-      bg: '#EDF5F0',
+      bg: COLORS.sageTintBadgeBg,
       text: COLORS.forestGreen,
       label: s === 'in_progress' ? 'LIVE NOW' : 'CONFIRMED',
     };
   }
   if (s === 'completed') {
-    return { bg: '#F3F4F6', text: '#4B5563', label: 'COMPLETED' };
+    return { bg: COLORS.cardAlt, text: COLORS.textMuted, label: 'COMPLETED' };
   }
   if (s === 'cancelled') {
-    return { bg: '#FEE2E2', text: '#DC2626', label: 'CANCELLED' };
+    return { bg: COLORS.accentRedTintBg, text: COLORS.accentRedTintText, label: 'CANCELLED' };
   }
-  return { bg: '#FAF5EE', text: '#B45309', label: 'PENDING' };
+  return { bg: COLORS.cardAlt, text: COLORS.brandGold, label: 'PENDING' };
 };
 
 export const formatDate = (isoStr: string) => {

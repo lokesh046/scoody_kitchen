@@ -51,7 +51,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
   // but no one joined before it expired, so the booking never flipped to COMPLETED.
   const isMissed = isCallActive && consultation.is_expired === true;
   const statusInfo = isMissed
-    ? { bg: '#F3F4F6', text: COLORS.textMuted, label: 'MISSED' }
+    ? { bg: COLORS.cardAlt, text: COLORS.textMuted, label: 'MISSED' }
     : getStatusBadge(consultation.status);
 
   const scheduledDateStr = useMemo(
@@ -169,10 +169,10 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
             disabled={isJoining}
           >
             {isJoining ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={COLORS.textWhite} />
             ) : (
               <>
-                <Video size={16} color="#FFFFFF" />
+                <Video size={16} color={COLORS.textWhite} />
                 <Text style={styles.joinCallBtnText}>Join Live Video Call</Text>
               </>
             )}
@@ -188,7 +188,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
 
         {isPending && (
           <TouchableOpacity style={styles.cancelBtn} onPress={handleCancel}>
-            <X size={14} color="#DC2626" />
+            <X size={14} color={COLORS.accentRedTintText} />
             <Text style={styles.cancelBtnText}>Cancel Booking</Text>
           </TouchableOpacity>
         )}
