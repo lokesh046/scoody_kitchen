@@ -6,7 +6,7 @@ import base64
 import httpx
 import numpy as np
 import onnxruntime as ort
-from PIL import Image
+from PIL import Image, ImageOps
 from dotenv import load_dotenv
 
 from app.schemas import ClassificationResponse, BreedMatch, CareInsights
@@ -27,6 +27,14 @@ HOSTINGER_AI_ROUTER_BASE_URL = os.getenv("HOSTINGER_AI_ROUTER_BASE_URL", "https:
 HOSTINGER_AI_ROUTER_VISION_MODEL = os.getenv("HOSTINGER_AI_ROUTER_VISION_MODEL", "gemini-3.1-flash-lite")
 ROUTER_TIMEOUT_SECONDS = float(os.getenv("VISION_ROUTER_TIMEOUT", "10"))
 GOOGLE_TIMEOUT_SECONDS = float(os.getenv("VISION_GOOGLE_TIMEOUT", "12"))
+
+# Breed classification doesn't benefit from resolution beyond this — the model reads the
+# same primary/top_matches breed either way, so there's nothing bought by sending a full
+# 4000px camera photo. Capping the longest side here (then re-encoding as JPEG) cuts the
+# base64 payload sent to the vision API by several times on typical modern phone photos,
+# directly cutting prompt tokens, cost, and upload/inference latency per scan.
+VISION_MAX_DIMENSION = int(os.getenv("VISION_MAX_DIMENSION", "1024"))
+VISION_JPEG_QUALITY = int(os.getenv("VISION_JPEG_QUALITY", "85"))
 
 
 class PetVisionPipeline:
@@ -60,6 +68,31 @@ class PetVisionPipeline:
         arr = (arr - mean) / std
         arr = arr.transpose(2, 0, 1)
         return np.expand_dims(arr, axis=0).astype(np.float32)
+
+    @staticmethod
+    def _downscale_for_vision_api(image_bytes: bytes) -> tuple[bytes, str]:
+        """Shrinks the photo to VISION_MAX_DIMENSION on its longest side and
+        re-encodes as JPEG before it's sent to any vision API. Falls back to
+        the original bytes/mime if the image can't be decoded here, so a
+        weird file still reaches the API exactly as it would have before —
+        just without the size win."""
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as img:
+                # Respect EXIF rotation (common on phone photos) before measuring
+                # dimensions, or a tall portrait shot could get wrongly resized
+                # against its long landscape-oriented pixel axis.
+                img = ImageOps.exif_transpose(img).convert("RGB")
+                longest_side = max(img.size)
+                if longest_side > VISION_MAX_DIMENSION:
+                    scale = VISION_MAX_DIMENSION / longest_side
+                    new_size = (round(img.width * scale), round(img.height * scale))
+                    img = img.resize(new_size, Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", quality=VISION_JPEG_QUALITY)
+                return buf.getvalue(), "image/jpeg"
+        except Exception as e:
+            print(f"⚠️ Vision downscale skipped (using original image): {type(e).__name__}: {e}")
+            return image_bytes, "image/jpeg"
 
     def _build_prompt(self) -> str:
         """The breed-identification prompt, tuned for Indian and Western breeds."""
@@ -227,7 +260,12 @@ class PetVisionPipeline:
             return None
 
         start_time = time.perf_counter()
-        b64_img = base64.b64encode(image_bytes).decode("utf-8")
+        downscaled_bytes, mime_type = self._downscale_for_vision_api(image_bytes)
+        print(
+            f"🐾 Vision image downscaled: {len(image_bytes)} -> {len(downscaled_bytes)} bytes "
+            f"before base64 encoding"
+        )
+        b64_img = base64.b64encode(downscaled_bytes).decode("utf-8")
         prompt = self._build_prompt()
         for name, call in tiers:
             try:
