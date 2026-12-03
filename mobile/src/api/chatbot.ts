@@ -79,11 +79,22 @@ export const streamChatMessage = (
   let isDone = false;
   let hasReceivedTokens = false;
 
+  // The caller's "stop" button calls this returned function directly (see
+  // ChatbotScreen's stopStreamFn) — aborting the XHR alone left the caller
+  // with no signal that the stream had ended, since React Native's XHR
+  // fires neither onload nor onerror for a manual abort() and nothing here
+  // listened for onabort either. That stranded the UI's placeholder message
+  // in its "still streaming" state forever (stuck typing indicator) even
+  // though the request itself had correctly stopped. Calling onDone() here
+  // finalizes the message with whatever content streamed in before the
+  // user stopped it, same as "stop generating" in any other AI chat UI.
   const cleanup = () => {
+    if (isDone) return;
     isDone = true;
     try {
       xhr.abort();
     } catch {}
+    onDone();
   };
 
   xhr.open('POST', `${CHATBOT_URL}/chat/stream`);
