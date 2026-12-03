@@ -3,6 +3,7 @@ import { Animated, Text, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY_BOLD } from '../theme/typography';
 import { useNetworkStore } from '../store/networkStore';
 
 // The banner's real height (status-bar inset + content) varies by device —
@@ -65,6 +66,6 @@ const styles = StyleSheet.create({
   text: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
   },
 });

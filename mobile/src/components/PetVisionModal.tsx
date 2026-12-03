@@ -43,6 +43,7 @@ import * as Sharing from 'expo-sharing';
 import { useNavigation } from '@react-navigation/native';
 import { Sentry, isSentryEnabled } from '../services/sentry';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY_BOLD } from '../theme/typography';
 import { classifyPetPhoto, ClassificationResponse, BreedHeritage } from '../api/vision';
 import PassportContent, { PassportFormat } from './PassportContent';
 import { FeaturePrivacyNote } from './FeaturePrivacyNote';
@@ -748,7 +749,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   headerSub: {
@@ -859,7 +860,7 @@ const styles = StyleSheet.create({
   },
   viewfinderInstruction: {
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     textAlign: 'center',
   },
@@ -894,7 +895,7 @@ const styles = StyleSheet.create({
   },
   primaryCameraBtnText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   secondaryCameraBtn: {
@@ -904,7 +905,7 @@ const styles = StyleSheet.create({
   },
   secondaryCameraBtnText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
 
@@ -921,7 +922,7 @@ const styles = StyleSheet.create({
   },
   scanningBannerTitle: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   scanningBannerSub: {
@@ -943,7 +944,7 @@ const styles = StyleSheet.create({
   },
   errorCardTitle: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.accentRed,
   },
   errorCardText: {
@@ -982,7 +983,7 @@ const styles = StyleSheet.create({
   },
   speciesBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     letterSpacing: 0.5,
   },
@@ -997,12 +998,12 @@ const styles = StyleSheet.create({
   },
   confidencePillText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   breedName: {
     fontSize: 22,
-    fontWeight: '900',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   topMatchesRow: {
@@ -1031,7 +1032,7 @@ const styles = StyleSheet.create({
   },
   otherMatchPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
 
@@ -1051,7 +1052,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   blueprintGrid: {
@@ -1068,13 +1069,13 @@ const styles = StyleSheet.create({
   },
   blueprintItemLabel: {
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
     textTransform: 'uppercase',
   },
   blueprintItemValue: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     marginTop: 2,
   },
@@ -1087,7 +1088,7 @@ const styles = StyleSheet.create({
   },
   nutritionFocusLabel: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
     textTransform: 'uppercase',
   },
@@ -1102,7 +1103,7 @@ const styles = StyleSheet.create({
   },
   recipeRecLabel: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
   },
   recipeRecBadge: {
@@ -1119,7 +1120,7 @@ const styles = StyleSheet.create({
   },
   recipeRecText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
 
@@ -1142,12 +1143,12 @@ const styles = StyleSheet.create({
   },
   skillLabel: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   skillScore: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
   },
   skillBarBg: {
@@ -1173,7 +1174,7 @@ const styles = StyleSheet.create({
   },
   heritageSub: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
   },
   heritageStory: {
@@ -1215,7 +1216,7 @@ const styles = StyleSheet.create({
   },
   formatToggleText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
   },
   formatToggleTextActive: {
@@ -1235,7 +1236,7 @@ const styles = StyleSheet.create({
   },
   exportPassportBtnText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   offscreenCaptureHost: {
@@ -1262,7 +1263,7 @@ const styles = StyleSheet.create({
   },
   applyBtnText: {
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
 
@@ -1278,7 +1279,7 @@ const styles = StyleSheet.create({
   },
   infoSectionHeading: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     marginBottom: 4,
   },
@@ -1301,7 +1302,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   infoPointLabel: {
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
 });

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { COLORS } from '../../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import {
   saveVaccinationHistory, type HistoryAnswer, type HistoryAnswerKind, type PickedPhoto, type VaccineStatusItem,
 } from '../../api/vaccinations';
@@ -106,23 +107,23 @@ export default function VaccinationHistoryModal({ visible, petId, petName, dob, 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
   header: { paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: COLORS.forestDark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: COLORS.textWhite, fontSize: 18, fontWeight: '800', flex: 1 },
+  title: { color: COLORS.textWhite, fontSize: 18, fontFamily: FONT_BODY_BOLD, flex: 1 },
   closeBtn: { minHeight: 44, justifyContent: 'center', paddingLeft: 12 },
-  closeText: { color: COLORS.textWhite, fontWeight: '700' },
+  closeText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
   body: { padding: 16, gap: 12, paddingBottom: 32 },
-  intro: { color: COLORS.textMuted, fontSize: 13, lineHeight: 19 },
-  sub: { color: COLORS.textMuted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', marginTop: 4 },
+  intro: { color: COLORS.textMuted, fontSize: 13, fontFamily: FONT_BODY, lineHeight: 19 },
+  sub: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT_BODY_BOLD, textTransform: 'uppercase', marginTop: 4 },
   row: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 12 },
-  vName: { color: COLORS.textCoffee, fontWeight: '700', fontSize: 14, marginBottom: 8 },
-  req: { color: COLORS.accentRed }, opt: { color: COLORS.textMuted, fontWeight: '400', fontSize: 12 },
+  vName: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 14, marginBottom: 8 },
+  req: { color: COLORS.accentRed }, opt: { color: COLORS.textMuted, fontFamily: FONT_BODY, fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: COLORS.kraftBorder, justifyContent: 'center', backgroundColor: COLORS.card },
   chipOn: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
-  chipText: { color: COLORS.textCoffee, fontSize: 13 }, chipTextOn: { color: COLORS.textWhite, fontWeight: '700' },
-  input: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, color: COLORS.textCoffee, backgroundColor: COLORS.card },
-  error: { color: COLORS.accentRed, fontWeight: '600' },
+  chipText: { color: COLORS.textCoffee, fontFamily: FONT_BODY, fontSize: 13 }, chipTextOn: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
+  input: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY, backgroundColor: COLORS.card },
+  error: { color: COLORS.accentRed, fontFamily: FONT_BODY_BOLD },
   footer: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.kraftBorder, gap: 8 },
-  hint: { color: COLORS.textMuted, fontSize: 12, textAlign: 'center' },
+  hint: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, textAlign: 'center' },
   save: { minHeight: 50, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' },
-  saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontWeight: '800', fontSize: 15 },
+  saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 15 },
 });

@@ -12,6 +12,7 @@ import {
 import { WebView } from 'react-native-webview';
 import { X, ShieldCheck, Sparkles, Info } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 import { useResponsive } from '../hooks/useResponsive';
 
 interface RazorpayModalProps {
@@ -288,7 +289,7 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.kraftBorder,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 14, fontWeight: '800', color: COLORS.textCoffee },
+  headerTitle: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   closeBtn: { padding: 4 },
   testBanner: {
     backgroundColor: '#FAF5EE',
@@ -306,27 +307,29 @@ const styles = StyleSheet.create({
   },
   testBannerTitle: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     letterSpacing: 0.8,
     color: '#8A6A1C',
   },
   testBannerItem: {
     fontSize: 11.5,
+    fontFamily: FONT_BODY,
     color: COLORS.textCoffee,
     lineHeight: 16,
   },
   testBannerNote: {
     fontSize: 10.5,
+    fontFamily: FONT_BODY,
     color: '#8A5A1C',
     lineHeight: 14,
     marginTop: 2,
   },
   bold: {
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   successTag: {
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   webView: { flex: 1 },
@@ -337,5 +340,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 12,
   },
-  loaderText: { fontSize: 13, fontWeight: '600', color: COLORS.textMuted },
+  loaderText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
 });

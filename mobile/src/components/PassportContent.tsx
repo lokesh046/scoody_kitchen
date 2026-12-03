@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { ShieldCheck, Globe2, Award, Dna, Flame, Sparkles, Heart, Eye, Waves } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD, FONT_DISPLAY, LEDGER_MONO } from '../theme/typography';
 import { BreedHeritage } from '../api/vision';
 
 export type PassportFormat = 'card' | 'story';
@@ -200,24 +201,24 @@ const styles = StyleSheet.create({
   },
   headerEyebrow: {
     fontSize: 8.5,
-    fontWeight: '800',
+    fontFamily: LEDGER_MONO,
     color: COLORS.brandGold,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   headerTitle: {
     fontSize: 15,
-    fontWeight: '900',
+    fontFamily: FONT_DISPLAY,
     color: COLORS.textCoffee,
     textTransform: 'uppercase',
     marginTop: 2,
   },
   headerTitleStory: { fontSize: 18 },
   codeBox: { alignItems: 'flex-end' },
-  codeLabel: { fontSize: 7.5, color: COLORS.textMuted, textTransform: 'uppercase' },
+  codeLabel: { fontSize: 7.5, fontFamily: LEDGER_MONO, color: COLORS.textMuted, textTransform: 'uppercase' },
   codeValue: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: LEDGER_MONO,
     color: COLORS.textCoffee,
     backgroundColor: COLORS.card,
     borderWidth: 1,
@@ -257,9 +258,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 3,
   },
-  stampText: { fontSize: 7, fontWeight: '900', color: COLORS.textCoffee, textTransform: 'uppercase' },
-  petName: { fontSize: 12, fontWeight: '800', color: COLORS.textCoffee, marginTop: 8, textTransform: 'uppercase', textAlign: 'center' },
-  breedLabel: { fontSize: 10, fontWeight: '800', color: COLORS.brandGold, textTransform: 'uppercase', marginTop: 2, textAlign: 'center' },
+  stampText: { fontSize: 7, fontFamily: LEDGER_MONO, color: COLORS.textCoffee, textTransform: 'uppercase' },
+  petName: { fontSize: 12, fontFamily: FONT_DISPLAY, color: COLORS.textCoffee, marginTop: 8, textTransform: 'uppercase', textAlign: 'center' },
+  breedLabel: { fontSize: 10, fontFamily: LEDGER_MONO, color: COLORS.brandGold, textTransform: 'uppercase', marginTop: 2, textAlign: 'center' },
 
   infoCol: { flex: 1, gap: 8 },
   infoColStory: { width: '100%', flex: undefined },
@@ -271,9 +272,9 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   infoCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 3 },
-  infoCardLabel: { fontSize: 8, fontWeight: '800', color: COLORS.textMuted, textTransform: 'uppercase' },
-  infoCardValue: { fontSize: 11, fontWeight: '800', color: COLORS.textCoffee, textTransform: 'uppercase' },
-  infoCardSub: { fontSize: 8.5, color: COLORS.textMuted, marginTop: 1 },
+  infoCardLabel: { fontSize: 8, fontFamily: LEDGER_MONO, color: COLORS.textMuted, textTransform: 'uppercase' },
+  infoCardValue: { fontSize: 11, fontFamily: FONT_DISPLAY, color: COLORS.textCoffee, textTransform: 'uppercase' },
+  infoCardSub: { fontSize: 8.5, fontFamily: LEDGER_MONO, color: COLORS.textMuted, marginTop: 1 },
 
   storyCard: {
     backgroundColor: COLORS.card,
@@ -283,7 +284,7 @@ const styles = StyleSheet.create({
     padding: 8,
     flex: 1,
   },
-  storyText: { fontSize: 9.5, color: COLORS.textCoffee, lineHeight: 13, marginTop: 2 },
+  storyText: { fontSize: 9.5, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 13, marginTop: 2 },
 
   skillsSection: {
     backgroundColor: COLORS.textCoffee,
@@ -293,20 +294,20 @@ const styles = StyleSheet.create({
   },
   skillsHeading: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: FONT_DISPLAY,
     color: COLORS.brandGold,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
   skillRow: { gap: 3 },
   skillLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  skillLabel: { flex: 1, fontSize: 9.5, fontWeight: '700', color: '#FFFFFF' },
-  skillScore: { fontSize: 9.5, fontWeight: '800', color: COLORS.brandGold },
+  skillLabel: { flex: 1, fontSize: 9.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
+  skillScore: { fontSize: 9.5, fontFamily: LEDGER_MONO, color: COLORS.brandGold },
   skillBarBg: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' },
   skillBarFill: { height: '100%', borderRadius: 3 },
 
   iconsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },
-  iconsLabel: { fontSize: 8.5, fontWeight: '800', color: COLORS.textMuted, textTransform: 'uppercase' },
+  iconsLabel: { fontSize: 8.5, fontFamily: LEDGER_MONO, color: COLORS.textMuted, textTransform: 'uppercase' },
   iconChip: {
     backgroundColor: COLORS.card,
     borderWidth: 1,
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 4,
   },
-  iconChipText: { fontSize: 8.5, color: COLORS.textCoffee },
+  iconChipText: { fontSize: 8.5, fontFamily: LEDGER_MONO, color: COLORS.textCoffee },
 
   textLg: { fontSize: 12 },
 });

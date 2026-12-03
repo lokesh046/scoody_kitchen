@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 import { requestAccountDeletion } from '../api/auth';
 import { ModalKeyboardAvoider } from './ModalKeyboardAvoider';
 
@@ -145,9 +146,9 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: COLORS.canvas, borderTopLeftRadius: 22, borderTopRightRadius: 22 },
   body: { padding: 22, gap: 10 },
   close: { position: 'absolute', top: 16, right: 16, zIndex: 2 },
-  title: { fontSize: 19, fontWeight: '800', color: COLORS.textCoffee, marginTop: 4 },
-  p: { fontSize: 13.5, lineHeight: 20, color: COLORS.textMuted },
-  label: { fontSize: 12, fontWeight: '800', color: COLORS.textCoffee, marginTop: 6, letterSpacing: 0.3 },
+  title: { fontSize: 19, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee, marginTop: 4 },
+  p: { fontSize: 13.5, fontFamily: FONT_BODY, lineHeight: 20, color: COLORS.textMuted },
+  label: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee, marginTop: 6, letterSpacing: 0.3 },
   input: {
     borderWidth: 1.5,
     borderColor: COLORS.kraftBorder,
@@ -156,19 +157,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
+    fontFamily: FONT_BODY,
     color: COLORS.textCoffee,
     letterSpacing: 1,
   },
   errorBox: { backgroundColor: COLORS.accentRedTintBg, borderColor: COLORS.accentRedTintBorder, borderWidth: 1, borderRadius: 12, padding: 12, gap: 6 },
-  errorText: { fontSize: 13, color: COLORS.accentRedTintText, lineHeight: 19 },
+  errorText: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.accentRedTintText, lineHeight: 19 },
   errorAction: { alignSelf: 'flex-start' },
-  errorActionText: { fontSize: 13, fontWeight: '800', color: COLORS.accentRedTintText, textDecorationLine: 'underline' },
+  errorActionText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.accentRedTintText, textDecorationLine: 'underline' },
   dangerBtn: { backgroundColor: COLORS.accentRed, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 6, minHeight: 50, justifyContent: 'center' },
   primaryBtn: { backgroundColor: COLORS.forestGreen, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 6 },
-  primaryText: { fontSize: 14.5, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.3 },
+  primaryText: { fontSize: 14.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF', letterSpacing: 0.3 },
   btnDisabled: { opacity: 0.45 },
   cancelBtn: { alignItems: 'center', paddingVertical: 10 },
-  cancelText: { fontSize: 13.5, fontWeight: '700', color: COLORS.textMuted },
+  cancelText: { fontSize: 13.5, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
 });
 
 export default DeleteAccountModal;

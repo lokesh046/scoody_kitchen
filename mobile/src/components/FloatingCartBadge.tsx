@@ -10,6 +10,7 @@ import {
 import { ShoppingCart } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useCartStore } from '../store/cartStore';
+import { LEDGER_MONO } from '../theme/typography';
 
 interface FloatingCartBadgeProps {
   onPress?: () => void;
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   badgeText: {
     color: '#FFFFFF',
     fontSize: 10.5,
-    fontWeight: '900',
+    fontFamily: LEDGER_MONO,
     textAlign: 'center',
     includeFontPadding: false,
   },

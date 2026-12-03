@@ -22,6 +22,7 @@ import {
 } from 'react-native-agora';
 import { X, Video, AlertCircle, FileText, Stethoscope, Clock, MicOff, Mic, VideoOff } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY_BOLD } from '../theme/typography';
 import { leaveConsultation } from '../api/consultations';
 import { fetchPetHealthRecords, HealthRecord } from '../api/pets';
 import { useResponsive } from '../hooks/useResponsive';
@@ -408,7 +409,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   headerSpacer: { width: 36 },
@@ -462,7 +463,7 @@ const styles = StyleSheet.create({
   },
   loaderText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
     color: '#D4E2D8',
     paddingHorizontal: 32,
     textAlign: 'center',
@@ -476,7 +477,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
     marginTop: 4,
   },
@@ -499,7 +500,7 @@ const styles = StyleSheet.create({
   errorBackBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
   },
   historyPanel: {
     position: 'absolute',
@@ -534,7 +535,7 @@ const styles = StyleSheet.create({
   },
   historyHeaderTitle: {
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   historyCloseBtn: {
@@ -583,7 +584,7 @@ const styles = StyleSheet.create({
   },
   historyRecordTitle: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
     flexShrink: 1,
     marginRight: 8,
@@ -600,7 +601,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   historyRecordLabel: {
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   historyFooterNote: {

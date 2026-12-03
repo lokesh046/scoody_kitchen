@@ -1405,8 +1405,8 @@ export const petCardStyles = StyleSheet.create({
     backgroundColor: COLORS.brandGold,
     borderColor: '#FFFFFF',
   },
-  petSelectorInitial: { fontSize: 12, fontWeight: '800', color: COLORS.brandGold, fontFamily: FONT_BODY_BOLD },
-  petSelectorName: { fontSize: 13, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
+  petSelectorInitial: { fontSize: 12, color: COLORS.brandGold, fontFamily: FONT_BODY_BOLD },
+  petSelectorName: { fontSize: 13, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   petSelectorNameActive: { color: '#FFFFFF' },
 
   // EXACT CARD STYLES AS USER SCREENSHOT
@@ -1475,14 +1475,12 @@ export const petCardStyles = StyleSheet.create({
   },
   profileIdLabel: {
     fontSize: 10,
-    fontWeight: '800',
     color: '#4C7C59',
     fontFamily: LEDGER_MONO,
     letterSpacing: 0.8,
   },
   petDisplayName: {
     fontSize: 22,
-    fontWeight: '900',
     color: COLORS.textCoffee,
     letterSpacing: -0.3,
     fontFamily: FONT_DISPLAY,
@@ -1555,7 +1553,6 @@ export const petCardStyles = StyleSheet.create({
   },
   medicalFileBtnText: {
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     letterSpacing: 0.8,
     fontFamily: LEDGER_MONO,
@@ -1581,7 +1578,6 @@ export const petCardStyles = StyleSheet.create({
   targetDivider: { width: 1, height: 26, backgroundColor: '#EFE6D7' },
   targetValue: {
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: LEDGER_MONO,
   },
@@ -1604,17 +1600,17 @@ export const petCardStyles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
   },
-  recordTypeText: { fontSize: 9, fontWeight: '800', fontFamily: FONT_BODY_BOLD },
+  recordTypeText: { fontSize: 9, fontFamily: FONT_BODY_BOLD },
   recordDateRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   recordDateText: {
     fontSize: 11,
     color: COLORS.textLight,
     fontFamily: LEDGER_MONO,
   },
-  recordTitle: { fontSize: 14, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
+  recordTitle: { fontSize: 14, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
   recordDoctor: { fontSize: 11, color: COLORS.textMuted, fontStyle: 'italic', fontFamily: FONT_BODY },
   recordDetailRow: { flexDirection: 'row', gap: 6 },
-  recordDetailLabel: { fontSize: 11, fontWeight: '700', color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
+  recordDetailLabel: { fontSize: 11, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   recordDetailValue: { fontSize: 11, color: COLORS.textMuted, flex: 1, fontFamily: FONT_BODY },
   recordNotesBox: {
     backgroundColor: '#FAF5EE',
@@ -1625,7 +1621,7 @@ export const petCardStyles = StyleSheet.create({
   },
   recordNotesText: { fontSize: 11, color: COLORS.textMuted, lineHeight: 15, fontFamily: FONT_BODY },
   followUpRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  followUpText: { fontSize: 11, fontWeight: '700', color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD },
+  followUpText: { fontSize: 11, color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD },
 
   // Modal Styles
   modalOverlay: {
@@ -1865,7 +1861,6 @@ export const petCardStyles = StyleSheet.create({
   },
   celebrationTitle: {
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     textAlign: 'center',
     fontFamily: FONT_DISPLAY,
@@ -1887,7 +1882,7 @@ export const petCardStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  celebrationDoneBtnText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  celebrationDoneBtnText: { fontSize: 14, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
 
   /* Delete Pet Confirmation — same overlay/card conventions as the
      celebration modal above, so the screen's one destructive action reads
@@ -1927,7 +1922,6 @@ export const petCardStyles = StyleSheet.create({
   },
   deleteModalTitle: {
     fontSize: 17,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     textAlign: 'center',
     fontFamily: FONT_DISPLAY,
@@ -1943,7 +1937,6 @@ export const petCardStyles = StyleSheet.create({
   deleteModalFieldGroup: { width: '100%', gap: 5, marginTop: 16 },
   deleteModalFieldLabel: {
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.textMuted,
     letterSpacing: 0.6,
     fontFamily: LEDGER_MONO,
@@ -1961,7 +1954,6 @@ export const petCardStyles = StyleSheet.create({
   deleteModalInput: {
     fontSize: 13,
     color: COLORS.textCoffee,
-    fontWeight: '600',
     fontFamily: FONT_BODY_BOLD,
   },
   deleteModalBtnRow: {
@@ -1979,7 +1971,7 @@ export const petCardStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deleteModalCancelText: { fontSize: 13.5, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
+  deleteModalCancelText: { fontSize: 13.5, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   deleteModalConfirmBtn: {
     flex: 1.3,
     height: 46,
@@ -1996,5 +1988,5 @@ export const petCardStyles = StyleSheet.create({
   deleteModalConfirmBtnDisabled: {
     backgroundColor: COLORS.kraftBorder,
   },
-  deleteModalConfirmText: { fontSize: 13.5, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  deleteModalConfirmText: { fontSize: 13.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
 });

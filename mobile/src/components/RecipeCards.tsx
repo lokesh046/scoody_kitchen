@@ -25,7 +25,10 @@ export const DEFAULT_DOG_IMAGES = [
   'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&q=80&w=600',
 ];
 
-const LEDGER_MONO = Platform.OS === 'ios' ? 'Courier' : 'monospace';
+// Matches the shared Ledger Monospace token (theme/typography.ts) rather than
+// the OS system monospace — prices/ratings here must look the same as the
+// Courier Prime used for prices and datestamps on every other screen.
+const LEDGER_MONO = 'CourierPrime_400Regular';
 
 function formatPrice(price: number | string): string {
   const n = typeof price === 'string' ? parseFloat(price) : price;
@@ -380,7 +383,7 @@ export const recipeCardStyles = StyleSheet.create({
   stockBadgeLow: { backgroundColor: COLORS.accentRed },
   stockBadgeOut: { backgroundColor: COLORS.textLight },
   stockDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#FFFFFF' },
-  stockBadgeText: { fontSize: 9, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  stockBadgeText: { fontSize: 9, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
   categoryTag: {
     position: 'absolute',
     top: 10,
@@ -393,7 +396,6 @@ export const recipeCardStyles = StyleSheet.create({
   },
   categoryTagText: {
     fontSize: 9,
-    fontWeight: '800',
     letterSpacing: 0.3,
     textTransform: 'uppercase',
     color: '#FFFFFF',
@@ -409,7 +411,7 @@ export const recipeCardStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.kraftBorder,
   },
-  priceText: { fontSize: 16, fontWeight: '800', color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
+  priceText: { fontSize: 16, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
   unitText: { fontSize: 10.5, color: COLORS.textMuted, fontFamily: FONT_BODY },
   addBtn: {
     width: '100%',
@@ -422,10 +424,10 @@ export const recipeCardStyles = StyleSheet.create({
     backgroundColor: COLORS.forestGreen,
     borderRadius: 20,
   },
-  addBtnText: { fontSize: 12.5, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  addBtnText: { fontSize: 12.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
   addBtnSuccess: { backgroundColor: COLORS.successGreen },
   addBtnDisabled: { backgroundColor: COLORS.kraftBorder, paddingHorizontal: 12 },
-  addBtnDisabledText: { fontSize: 11.5, fontWeight: '800', color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
+  addBtnDisabledText: { fontSize: 11.5, color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
 
   /* Recipe Card In-Place Quantity Stepper */
   cardStepperWrapper: {
@@ -454,7 +456,6 @@ export const recipeCardStyles = StyleSheet.create({
   },
   cardStepperQty: {
     fontSize: 13,
-    fontWeight: '900',
     color: '#FFFFFF',
     minWidth: 22,
     textAlign: 'center',
@@ -503,7 +504,6 @@ export const recipeCardStyles = StyleSheet.create({
   },
   recipeReviewBadgeText: {
     fontSize: 8.5,
-    fontWeight: '800',
     color: '#047857',
     fontFamily: FONT_BODY_BOLD,
   },
@@ -537,13 +537,11 @@ export const recipeCardStyles = StyleSheet.create({
   },
   recipeReviewAuthorName: {
     fontSize: 11.5,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_BODY_BOLD,
   },
   recipeReviewRecipeTag: {
     fontSize: 8.5,
-    fontWeight: '700',
     color: '#0D9488',
     letterSpacing: 0.4,
     textTransform: 'uppercase',

@@ -32,7 +32,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { COLORS } from '../theme/colors';
-import { FONT_HEADING_SCRIPT, FONT_DISPLAY } from '../theme/typography';
+import { FONT_HEADING_SCRIPT, FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 import { UserProfile } from '../store/authStore';
 import { updateUserProfile, uploadAvatarImage } from '../api/auth';
 import { useResponsive } from '../hooks/useResponsive';
@@ -898,17 +898,17 @@ export const profileCardStyles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 1.2,
     color: 'rgba(249,246,240,0.55)',
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
-  detailValue: { flex: 1, fontSize: 13.5, color: '#F9F6F0', textAlign: 'right' },
+  detailValue: { flex: 1, fontSize: 13.5, color: '#F9F6F0', textAlign: 'right', fontFamily: FONT_BODY },
   detailValueMuted: { color: 'rgba(249,246,240,0.5)' },
-  detailAction: { fontSize: 12.5, fontWeight: '800', color: '#D09E6B', letterSpacing: 0.3, textDecorationLine: 'underline' },
-  userEmail: { fontSize: 13, color: 'rgba(249,246,240,0.7)', marginTop: 2 },
+  detailAction: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: '#D09E6B', letterSpacing: 0.3, textDecorationLine: 'underline' },
+  userEmail: { fontSize: 13, color: 'rgba(249,246,240,0.7)', marginTop: 2, fontFamily: FONT_BODY },
   guestPromptBox: {
     marginTop: 6,
     paddingHorizontal: 12,
   },
-  guestPromptText: { fontSize: 12, color: 'rgba(249,246,240,0.75)', textAlign: 'center', lineHeight: 17 },
+  guestPromptText: { fontSize: 12, color: 'rgba(249,246,240,0.75)', textAlign: 'center', lineHeight: 17, fontFamily: FONT_BODY },
   signInCtaBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -927,7 +927,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   signInCtaBtnText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   phoneLabelRow: {
@@ -949,12 +949,12 @@ export const profileCardStyles = StyleSheet.create({
   },
   phoneVerifiedTagText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#047857',
   },
   phoneUnverifiedTagText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#D97706',
   },
   phoneInputRow: {
@@ -976,7 +976,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   changePhoneBtnText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   phoneActionsRow: {
@@ -993,7 +993,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   cancelChangePhoneBtnText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
   },
   verifyPhoneBtn: {
@@ -1007,7 +1007,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   verifyPhoneBtnText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   editProfileBtn: {
@@ -1024,7 +1024,7 @@ export const profileCardStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D09E6B',
   },
-  editProfileBtnText: { fontSize: 13, fontWeight: '800', color: '#D09E6B', letterSpacing: 0.3 },
+  editProfileBtnText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: '#D09E6B', letterSpacing: 0.3 },
   statsCard: {
     flexDirection: 'row',
     backgroundColor: COLORS.card,
@@ -1045,7 +1045,7 @@ export const profileCardStyles = StyleSheet.create({
   statIcon: { width: 32, height: 32, marginBottom: 2 },
   statDivider: { width: 1, height: 54, backgroundColor: COLORS.kraftBorder },
   statNumber: { fontSize: 20, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
-  statLabel: { fontSize: 10.5, color: COLORS.textMuted, marginTop: 1 },
+  statLabel: { fontSize: 10.5, color: COLORS.textMuted, marginTop: 1, fontFamily: FONT_BODY },
   menuCard: {
     backgroundColor: COLORS.card,
     borderRadius: 22,
@@ -1103,7 +1103,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   menuSoonPillText: {
     fontSize: 8.5,
-    fontWeight: '800',
+    fontFamily: LEDGER_MONO,
     color: COLORS.textLight,
     letterSpacing: 0.4,
   },
@@ -1111,6 +1111,7 @@ export const profileCardStyles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.textMuted,
     marginTop: 2,
+    fontFamily: FONT_BODY,
   },
   menuItemRight: {
     flexDirection: 'row',
@@ -1127,9 +1128,8 @@ export const profileCardStyles = StyleSheet.create({
   },
   menuBadgeText: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.forestGreen,
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   menuUnreadBadge: {
     minWidth: 20,
@@ -1142,9 +1142,8 @@ export const profileCardStyles = StyleSheet.create({
   },
   menuUnreadBadgeText: {
     fontSize: 10.5,
-    fontWeight: '800',
     color: '#FFFFFF',
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   menuDivider: {
     height: 1,
@@ -1162,8 +1161,8 @@ export const profileCardStyles = StyleSheet.create({
     borderColor: 'rgba(208,158,107,0.45)',
   },
   infoIcon: { width: 56, height: 56 },
-  infoTitle: { fontSize: 13, fontWeight: '800', color: COLORS.textCoffee },
-  infoBody: { fontSize: 11, color: COLORS.textMuted, lineHeight: 16, marginTop: 2 },
+  infoTitle: { fontSize: 13, fontFamily: FONT_DISPLAY_SEMIBOLD, color: COLORS.textCoffee },
+  infoBody: { fontSize: 11, color: COLORS.textMuted, lineHeight: 16, marginTop: 2, fontFamily: FONT_BODY },
 
   // Modal Styles
   modalOverlay: {
@@ -1192,13 +1191,14 @@ export const profileCardStyles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   modalSubtitle: {
     fontSize: 11,
     color: COLORS.textMuted,
     marginTop: 2,
+    fontFamily: FONT_BODY,
   },
   modalCloseBtn: {
     width: 32,
@@ -1253,7 +1253,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   avatarActionText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.forestGreen,
   },
   alertErrorBox: {
@@ -1270,7 +1270,7 @@ export const profileCardStyles = StyleSheet.create({
     fontSize: 11,
     color: '#991B1B',
     flex: 1,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
   alertSuccessBox: {
     flexDirection: 'row',
@@ -1286,14 +1286,14 @@ export const profileCardStyles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.forestGreen,
     flex: 1,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
   fieldGroup: {
     gap: 5,
   },
   fieldLabel: {
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textMuted,
     letterSpacing: 0.8,
   },
@@ -1313,7 +1313,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   phoneDigitCount: {
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
   },
   countryCodeBadge: {
     backgroundColor: '#FAF5EE',
@@ -1325,14 +1325,14 @@ export const profileCardStyles = StyleSheet.create({
   },
   countryCodeText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   textInput: {
     flex: 1,
     fontSize: 13,
     color: COLORS.textCoffee,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
     height: '100%',
   },
   inputDisabled: {
@@ -1342,17 +1342,18 @@ export const profileCardStyles = StyleSheet.create({
   disabledEmailText: {
     fontSize: 12,
     color: COLORS.textMuted,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
   fieldHelper: {
     fontSize: 10,
     color: COLORS.textLight,
     marginTop: 2,
     paddingLeft: 2,
+    fontFamily: FONT_BODY,
   },
   fieldHelperWarning: {
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#D97706',
     marginTop: 2,
     paddingLeft: 2,
@@ -1374,7 +1375,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   saveButtonText: {
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   buttonDisabled: {

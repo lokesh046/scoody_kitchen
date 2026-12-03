@@ -808,7 +808,6 @@ const styles = StyleSheet.create({
   },
   rosterCountText: {
     fontSize: 11,
-    fontWeight: '700',
     fontFamily: LEDGER_MONO,
     color: COLORS.textMuted,
   },
@@ -844,7 +843,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  errorText: { fontSize: 13, color: '#991B1B', textAlign: 'center', fontWeight: '600', fontFamily: FONT_BODY_BOLD },
+  errorText: { fontSize: 13, color: '#991B1B', textAlign: 'center', fontFamily: FONT_BODY_BOLD },
   retryBtn: {
     backgroundColor: '#991B1B',
     paddingHorizontal: 16,
@@ -855,7 +854,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 6,
   },
-  retryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12, fontFamily: FONT_BODY_BOLD },
+  retryBtnText: { color: '#FFFFFF', fontSize: 12, fontFamily: FONT_BODY_BOLD },
   emptyContainer: {
     backgroundColor: COLORS.card,
     borderRadius: 20,
@@ -876,7 +875,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: COLORS.brandGold,
   },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
+  emptyTitle: { fontSize: 18, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
   emptySub: { fontSize: 12, color: COLORS.textMuted, textAlign: 'center', lineHeight: 18, fontFamily: FONT_BODY },
   primaryAddBtn: {
     flexDirection: 'row',
@@ -890,7 +889,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginTop: 8,
   },
-  primaryAddBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800', fontFamily: FONT_BODY_BOLD },
+  primaryAddBtnText: { color: '#FFFFFF', fontSize: 13, fontFamily: FONT_BODY_BOLD },
 
   // Companion Selector Chips
   petSelectorRow: { gap: 10, paddingBottom: 2 },
@@ -925,7 +924,6 @@ const styles = StyleSheet.create({
   aiConsultTitle: {
     marginBottom: 2,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_DISPLAY_SEMIBOLD,
   },
@@ -961,7 +959,6 @@ const styles = StyleSheet.create({
   },
   recordsCountText: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: LEDGER_MONO,
   },
@@ -982,7 +979,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  emptyRecordsTitle: { fontSize: 14, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
+  emptyRecordsTitle: { fontSize: 14, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
   emptyRecordsSub: { fontSize: 11, color: COLORS.textMuted, textAlign: 'center', lineHeight: 16, fontFamily: FONT_BODY },
   bookConsultBtn: {
     flexDirection: 'row',
@@ -996,7 +993,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: 6,
   },
-  bookConsultBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', fontFamily: FONT_BODY_BOLD },
+  bookConsultBtnText: { color: '#FFFFFF', fontSize: 12, fontFamily: FONT_BODY_BOLD },
   recordsList: { gap: 10 },
 
   /* AI Vision Scanner Integration Styles */
@@ -1031,7 +1028,6 @@ const styles = StyleSheet.create({
   },
   visionBannerTitle: {
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_DISPLAY_SEMIBOLD,
   },

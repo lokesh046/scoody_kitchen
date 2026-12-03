@@ -22,6 +22,7 @@ import {
 } from 'lucide-react-native';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 import { sendWhatsAppOtp, verifyWhatsAppOtp } from '../api/auth';
 import { UserProfile } from '../store/authStore';
 import { useResponsive } from '../hooks/useResponsive';
@@ -430,14 +431,13 @@ const styles = StyleSheet.create({
   },
   tagBadgeText: {
     fontSize: 9,
-    fontWeight: '800',
     color: '#C2410C',
     letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   title: {
     fontSize: 18,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#2C1810',
   },
   closeBtn: {
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#B91C1C',
     flex: 1,
   },
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
     color: '#0F766E',
     flex: 1,
   },
@@ -489,19 +489,18 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 12.5,
+    fontFamily: FONT_BODY,
     color: '#2C1810',
     lineHeight: 18,
   },
   phoneHighlight: {
-    fontWeight: '800',
     color: '#2C1810',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   carrierNote: {
     fontSize: 9.5,
     color: '#0D9488',
-    fontWeight: '700',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   actionColumn: {
     gap: 10,
@@ -516,7 +515,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
     letterSpacing: 0.3,
   },
@@ -536,19 +535,17 @@ const styles = StyleSheet.create({
   },
   sandboxBtnText: {
     fontSize: 10.5,
-    fontWeight: '700',
     color: '#715D52',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   inputGroup: {
     gap: 6,
   },
   inputLabel: {
     fontSize: 9.5,
-    fontWeight: '800',
     color: '#C2410C',
     letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   otpInput: {
     backgroundColor: '#FFFFFF',
@@ -558,23 +555,22 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     fontSize: 22,
-    fontWeight: '800',
     color: '#2C1810',
     textAlign: 'center',
     letterSpacing: 8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   codeSubNote: {
     fontSize: 11.5,
+    fontFamily: FONT_BODY,
     color: '#715D52',
     lineHeight: 16,
   },
   attemptsText: {
     fontSize: 9,
-    fontWeight: '800',
     color: '#C2410C',
     letterSpacing: 0.6,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   otpActionRow: {
     flexDirection: 'row',
@@ -593,7 +589,7 @@ const styles = StyleSheet.create({
   },
   resendBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#2C1810',
   },
   resendBtnDisabled: {
@@ -608,7 +604,7 @@ const styles = StyleSheet.create({
   },
   resendBtnTextDisabled: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#A8998C',
   },
   verifyBtn: {
@@ -633,9 +629,8 @@ const styles = StyleSheet.create({
   },
   footerNoteText: {
     fontSize: 8.5,
-    fontWeight: '700',
     color: '#A8998C',
     letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
 });

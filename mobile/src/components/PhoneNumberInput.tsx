@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronDown, Search, X } from 'lucide-react-native';
+import { FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 import { COUNTRIES, type Country } from '../constants/countries';
 import { getCountry } from '../utils/phone';
 
@@ -157,9 +158,8 @@ const styles = StyleSheet.create({
   flag: { fontSize: 16, lineHeight: 18 },
   dialCode: {
     fontSize: 13,
-    fontWeight: '700',
     color: '#2C1810',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   input: {
     flex: 1,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     fontSize: 14,
     color: '#2C1810',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   modalSafeArea: { flex: 1, backgroundColor: '#FAF7F2' },
   modalHeader: {
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#EBE0D0',
   },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: '#2C1810' },
+  modalTitle: { fontSize: 16, fontFamily: FONT_BODY_BOLD, color: '#2C1810' },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
-  searchInput: { flex: 1, fontSize: 13, color: '#2C1810' },
+  searchInput: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: '#2C1810' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -206,11 +206,10 @@ const styles = StyleSheet.create({
   },
   rowSelected: { backgroundColor: '#F3EFE9' },
   rowFlag: { fontSize: 18 },
-  rowName: { flex: 1, fontSize: 13, color: '#2C1810' },
+  rowName: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: '#2C1810' },
   rowDial: {
     fontSize: 12,
-    fontWeight: '700',
     color: '#715D52',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
 });

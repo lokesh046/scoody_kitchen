@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { COLORS } from '../../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../../theme/typography';
 
 export const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const fromIso = (s: string): Date | null => {
@@ -53,13 +54,13 @@ export default function DateField({ value, onChange, minDate, label = 'Date give
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 12, color: COLORS.textCoffee, marginBottom: 6, fontWeight: '600' },
+  label: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee, marginBottom: 6 },
   req: { color: COLORS.accentRed },
   field: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: COLORS.card },
-  value: { color: COLORS.textCoffee, fontSize: 14 },
-  placeholder: { color: COLORS.textLight, fontSize: 14 },
+  value: { color: COLORS.textCoffee, fontSize: 14, fontFamily: LEDGER_MONO },
+  placeholder: { color: COLORS.textLight, fontSize: 14, fontFamily: FONT_BODY },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: COLORS.card, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
   done: { minHeight: 48, backgroundColor: COLORS.forestGreen, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  doneText: { color: COLORS.textWhite, fontWeight: '700' },
+  doneText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
 });

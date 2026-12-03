@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Image, Linking, Modal, ScrollView, StyleSheet
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { COLORS } from '../../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import { useVetAccess } from '../../hooks/useFeatureFlag';
 import {
   addVaccination, deleteVaccination, fetchVaccinationCardHtml, fetchVaccinations,
@@ -92,7 +93,7 @@ export default function VaccinationsModal({ visible, petId, petName, dob, onClos
               {needsVet.length > 0 && (
                 <View style={styles.vetCard} accessibilityRole="alert">
                   <Text style={styles.vetText}>
-                    <Text style={{ fontWeight: '800' }}>{needMessage.lead}</Text> {needMessage.rest}
+                    <Text style={{ fontFamily: FONT_BODY_BOLD }}>{needMessage.lead}</Text> {needMessage.rest}
                   </Text>
                   {vet.gps === 'on' ? (
                     <TouchableOpacity style={styles.vetBtn} onPress={onFindVet} accessibilityRole="button" accessibilityLabel="Find a vet near me">
@@ -237,33 +238,33 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
   header: { paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: COLORS.forestDark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headIcon: { width: 34, height: 34, marginRight: 10 },
-  title: { color: COLORS.textWhite, fontSize: 18, fontWeight: '800', flex: 1 },
-  closeBtn: { minHeight: 44, justifyContent: 'center', paddingLeft: 12 }, closeText: { color: COLORS.textWhite, fontWeight: '700' },
+  title: { color: COLORS.textWhite, fontSize: 18, fontFamily: FONT_BODY_BOLD, flex: 1 },
+  closeBtn: { minHeight: 44, justifyContent: 'center', paddingLeft: 12 }, closeText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
   body: { padding: 16, gap: 12, paddingBottom: 40 },
-  soon: { borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 16, backgroundColor: COLORS.cardAlt }, soonText: { color: COLORS.textCoffee, fontSize: 14 },
+  soon: { borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 16, backgroundColor: COLORS.cardAlt }, soonText: { color: COLORS.textCoffee, fontSize: 14, fontFamily: FONT_BODY },
   vetCard: { backgroundColor: COLORS.accentRedTintBg, borderWidth: 1, borderColor: COLORS.accentRedTintBorder, borderRadius: 8, padding: 12, gap: 10 },
-  vetText: { color: COLORS.accentRedTintText, fontSize: 13, lineHeight: 19 },
+  vetText: { color: COLORS.accentRedTintText, fontSize: 13, fontFamily: FONT_BODY, lineHeight: 19 },
   vetBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  vetBtnOff: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder }, vetBtnText: { color: COLORS.textWhite, fontWeight: '800', fontSize: 13 },
+  vetBtnOff: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder }, vetBtnText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   histBanner: { backgroundColor: '#FFF6E0', borderWidth: 1, borderColor: '#EBCB7A', borderRadius: 8, padding: 12, gap: 10 },
-  histText: { color: '#6B4A00', fontSize: 13, lineHeight: 19 },
-  histBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' }, histBtnText: { color: COLORS.textWhite, fontWeight: '800', fontSize: 13 },
+  histText: { color: '#6B4A00', fontSize: 13, fontFamily: FONT_BODY, lineHeight: 19 },
+  histBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' }, histBtnText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   vCard: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 12 },
   vTop: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  vName: { color: COLORS.textCoffee, fontWeight: '800', fontSize: 14 },
+  vName: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 14 },
   badges: { flexDirection: 'row', gap: 6, marginVertical: 6, flexWrap: 'wrap' },
-  badge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 }, badgeText: { fontSize: 11, fontWeight: '800' },
-  muted: { color: COLORS.textMuted, fontSize: 12, lineHeight: 17 }, desc: { color: COLORS.textMuted, fontSize: 12, marginTop: 4, opacity: 0.85 },
-  addBtn: { minHeight: 44, minWidth: 76, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, addText: { color: COLORS.textCoffee, fontWeight: '700', fontSize: 12 },
+  badge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 }, badgeText: { fontSize: 11, fontFamily: FONT_BODY_BOLD },
+  muted: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, lineHeight: 17 }, desc: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, marginTop: 4, opacity: 0.85 },
+  addBtn: { minHeight: 44, minWidth: 76, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, addText: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   form: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.kraftBorder, gap: 10 },
-  input: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, color: COLORS.textCoffee, backgroundColor: COLORS.card },
-  save: { minHeight: 48, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' }, saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontWeight: '800' },
-  hint: { color: COLORS.textMuted, fontSize: 12, textAlign: 'center' }, error: { color: COLORS.accentRed, fontSize: 12, fontWeight: '600' },
+  input: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY, backgroundColor: COLORS.card },
+  save: { minHeight: 48, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' }, saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
+  hint: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, textAlign: 'center' }, error: { color: COLORS.accentRed, fontSize: 12, fontFamily: FONT_BODY_BOLD },
   recHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 8 },
-  sectionTitle: { color: COLORS.textCoffee, fontWeight: '800', fontSize: 13, textTransform: 'uppercase', flex: 1 },
-  cardBtn: { minHeight: 44, minWidth: 120, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, cardBtnText: { color: COLORS.forestGreen, fontWeight: '800', fontSize: 12 },
+  sectionTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13, textTransform: 'uppercase', flex: 1 },
+  cardBtn: { minHeight: 44, minWidth: 120, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, cardBtnText: { color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   record: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 10 },
-  recThumb: { width: 48, height: 48, borderRadius: 4 }, recTitle: { color: COLORS.textCoffee, fontWeight: '700', fontSize: 13 },
-  delBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }, delText: { color: COLORS.accentRed, fontWeight: '700', fontSize: 12 },
-  disclaimer: { color: COLORS.textMuted, fontSize: 11, lineHeight: 16, marginTop: 8 },
+  recThumb: { width: 48, height: 48, borderRadius: 4 }, recTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
+  delBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }, delText: { color: COLORS.accentRed, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
+  disclaimer: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT_BODY, lineHeight: 16, marginTop: 8 },
 });

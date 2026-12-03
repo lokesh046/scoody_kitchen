@@ -30,6 +30,7 @@ import {
   markAllNotificationsAsRead,
 } from '../api/notifications';
 import { useResponsive } from '../hooks/useResponsive';
+import { FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 
 interface NotificationModalProps {
   visible: boolean;
@@ -439,14 +440,13 @@ const styles = StyleSheet.create({
   },
   headerBadgeText: {
     fontSize: 9,
-    fontWeight: '800',
     color: '#0D9488',
     letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#2C1810',
   },
   headerActions: {
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   },
   markAllText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#00B67A',
   },
   closeBtn: {
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#715D52',
   },
   tabTextActive: {
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
     color: '#715D52',
   },
   emptyContainer: {
@@ -537,11 +537,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#2C1810',
   },
   emptySubtitle: {
     fontSize: 12,
+    fontFamily: FONT_BODY,
     color: '#715D52',
     textAlign: 'center',
     lineHeight: 18,
@@ -591,14 +592,12 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: '#2C1810',
     flex: 1,
     paddingRight: 6,
   },
-  cardTitleBold: {
-    fontWeight: '900',
-  },
+  cardTitleBold: {},
   timeWrap: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -606,10 +605,12 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 10,
+    fontFamily: FONT_BODY,
     color: '#8C7E74',
   },
   cardMessage: {
     fontSize: 11.5,
+    fontFamily: FONT_BODY,
     color: '#5C4A42',
     lineHeight: 16,
   },
@@ -621,7 +622,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#0D9488',
     letterSpacing: 0.3,
   },
@@ -643,9 +644,8 @@ const styles = StyleSheet.create({
   },
   footerBarText: {
     fontSize: 9,
-    fontWeight: '700',
     color: '#A8998C',
     letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
 });

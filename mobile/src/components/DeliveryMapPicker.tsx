@@ -11,6 +11,7 @@ import {
 import { WebView } from 'react-native-webview';
 import { Navigation, MapPin, Compass } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 
 interface DeliveryMapPickerProps {
   latitude: number;
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textCoffee,
   },
   locateBtn: {
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   },
   locateBtnText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_BODY_BOLD,
     color: '#FFFFFF',
   },
   subtext: {
@@ -255,9 +256,8 @@ const styles = StyleSheet.create({
   },
   presetLabel: {
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.textMuted,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: LEDGER_MONO,
   },
   presetPill: {
     backgroundColor: '#FAF4EB',
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   presetPillText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.brandGold,
   },
   mapFrame: {

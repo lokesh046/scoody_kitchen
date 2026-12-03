@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { COLORS } from '../../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import { fetchVaccineGuide, type GuideStatus, type VaccineGuide as Guide, type VaccineStatusItem } from '../../api/vaccinations';
 import { prettyDate } from './DateField';
 
@@ -186,29 +187,29 @@ export default function VaccineGuide({ petId, petName, refreshKey, vaccines, onU
 
 const styles = StyleSheet.create({
   box: { backgroundColor: COLORS.cardAlt, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 12, gap: 10, marginTop: 8 },
-  title: { color: COLORS.textCoffee, fontWeight: '800', fontSize: 15 },
-  sub: { color: COLORS.textMuted, fontSize: 12, lineHeight: 17, marginTop: -6 },
+  title: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 15 },
+  sub: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, lineHeight: 17, marginTop: -6 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tab: { minHeight: 40, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: COLORS.kraftBorder, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
-  tabText: { color: COLORS.textCoffee, fontWeight: '700', fontSize: 12 }, tabTextOn: { color: COLORS.textWhite },
-  muted: { color: COLORS.textMuted, fontSize: 12, lineHeight: 17 },
-  note: { color: COLORS.textMuted, fontSize: 11, lineHeight: 16, opacity: 0.85 },
+  tabText: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 12 }, tabTextOn: { color: COLORS.textWhite },
+  muted: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, lineHeight: 17 },
+  note: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT_BODY, lineHeight: 16, opacity: 0.85 },
   row: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 10 },
-  rowTitle: { color: COLORS.textCoffee, fontWeight: '800', fontSize: 13 },
-  badge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 }, badgeText: { fontSize: 10, fontWeight: '800' },
+  rowTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
+  badge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 }, badgeText: { fontSize: 10, fontFamily: FONT_BODY_BOLD },
   tlRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   tlDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' },
-  tlDotText: { color: COLORS.forestGreen, fontWeight: '800', fontSize: 12 },
+  tlDotText: { color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   schedCard: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 10, gap: 2 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   swatch: { width: 12, height: 12, borderRadius: 3, borderWidth: 1 },
   schedTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   about: { borderTopWidth: 1, borderTopColor: COLORS.kraftBorder, paddingTop: 10, gap: 6 },
-  aboutTitle: { color: COLORS.textCoffee, fontWeight: '800', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.4 },
-  bold: { fontWeight: '800', color: COLORS.textCoffee },
+  aboutTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.4 },
+  bold: { fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   link: { minHeight: 36, justifyContent: 'center', marginLeft: 8 },
-  linkText: { color: COLORS.forestGreen, textDecorationLine: 'underline', fontSize: 12 },
-  age: { color: COLORS.textMuted, fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
+  linkText: { color: COLORS.forestGreen, fontFamily: FONT_BODY, textDecorationLine: 'underline', fontSize: 12 },
+  age: { color: COLORS.textMuted, fontSize: 10, fontFamily: FONT_BODY_BOLD, textTransform: 'uppercase', letterSpacing: 0.4 },
 });

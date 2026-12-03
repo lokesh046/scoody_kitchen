@@ -72,7 +72,10 @@ const DEFAULT_DOG_IMAGES = [
   'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&q=80&w=600',
 ];
 
-const LEDGER_MONO = Platform.OS === 'ios' ? 'Courier' : 'monospace';
+// Matches the shared Ledger Monospace token (theme/typography.ts) rather than
+// the OS system monospace — prices/ratings here must look the same as the
+// Courier Prime used for prices and datestamps on every other screen.
+const LEDGER_MONO = 'CourierPrime_400Regular';
 
 function formatPrice(price: number | string): string {
   const n = typeof price === 'string' ? parseFloat(price) : price;
@@ -1388,7 +1391,7 @@ export default function KitchenScreen({ navigation, route }: any) {
                       </Text>
                       {inspectReviewModal.is_verified_buyer && (
                         <View style={styles.headerQuotaPillAvailable}>
-                          <Text style={{ fontSize: 9, fontWeight: '800', color: '#00B67A' }}>Verified</Text>
+                          <Text style={{ fontSize: 9, fontFamily: FONT_BODY_BOLD, color: '#00B67A' }}>Verified</Text>
                         </View>
                       )}
                     </View>
@@ -1577,7 +1580,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitial: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  avatarInitial: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   scrollBody: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, gap: 14 },
   recipeRow: { gap: 14 },
   headerAreaContainer: { paddingTop: 8 },
@@ -1660,7 +1663,7 @@ const styles = StyleSheet.create({
   errorContainer: { alignItems: 'center', padding: 30, gap: 10 },
   errorText: { fontSize: 13, color: '#991B1B', textAlign: 'center', fontFamily: FONT_BODY },
   retryBtn: { backgroundColor: COLORS.forestGreen, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
-  retryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+  retryBtnText: { color: '#FFFFFF', fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   /* Notebook Grid Product Tile */
   /* Product card: torn-edge photo block on top, content block below — each
      its own section — with a floating (elevated) ambient drop shadow. Sits
@@ -1699,7 +1702,7 @@ const styles = StyleSheet.create({
   stockBadgeLow: { backgroundColor: COLORS.accentRed },
   stockBadgeOut: { backgroundColor: COLORS.textLight },
   stockDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#FFFFFF' },
-  stockBadgeText: { fontSize: 9, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  stockBadgeText: { fontSize: 9, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
   categoryTag: {
     position: 'absolute',
     top: 10,
@@ -1712,7 +1715,6 @@ const styles = StyleSheet.create({
   },
   categoryTagText: {
     fontSize: 9,
-    fontWeight: '800',
     letterSpacing: 0.3,
     textTransform: 'uppercase',
     color: '#FFFFFF',
@@ -1728,7 +1730,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.kraftBorder,
   },
-  priceText: { fontSize: 16, fontWeight: '800', color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
+  priceText: { fontSize: 16, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
   unitText: { fontSize: 10.5, color: COLORS.textMuted, fontFamily: FONT_BODY },
   addBtn: {
     width: '100%',
@@ -1741,10 +1743,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.forestGreen,
     borderRadius: 20,
   },
-  addBtnText: { fontSize: 12.5, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  addBtnText: { fontSize: 12.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
   addBtnSuccess: { backgroundColor: COLORS.successGreen },
   addBtnDisabled: { backgroundColor: COLORS.kraftBorder, paddingHorizontal: 12 },
-  addBtnDisabledText: { fontSize: 11.5, fontWeight: '800', color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
+  addBtnDisabledText: { fontSize: 11.5, color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
 
   /* Recipe Card In-Place Quantity Stepper */
   cardStepperWrapper: {
@@ -1773,7 +1775,6 @@ const styles = StyleSheet.create({
   },
   cardStepperQty: {
     fontSize: 13,
-    fontWeight: '900',
     color: '#FFFFFF',
     minWidth: 22,
     textAlign: 'center',
@@ -1798,14 +1799,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.kraftBorder,
   },
-  modalHeaderTitle: { fontSize: 16, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
+  modalHeaderTitle: { fontSize: 16, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
   closeBtn: { padding: 4 },
   modalImage: { width: '100%', height: 180 },
   modalBody: { padding: 20, gap: 14 },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
+  modalTitle: { fontSize: 20, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
   modalCategoryBadge: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.brandGold,
     backgroundColor: '#FAF4EB',
     paddingHorizontal: 8,
@@ -1815,7 +1815,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BODY_BOLD,
   },
   modalDescription: { fontSize: 13, color: COLORS.textMuted, lineHeight: 19, fontFamily: FONT_BODY },
-  sectionHeading: { fontSize: 14, fontWeight: '800', color: COLORS.textCoffee, marginTop: 6, fontFamily: FONT_DISPLAY_SEMIBOLD },
+  sectionHeading: { fontSize: 14, color: COLORS.textCoffee, marginTop: 6, fontFamily: FONT_DISPLAY_SEMIBOLD },
   weightSelector: { flexDirection: 'row', gap: 10 },
   weightPill: {
     flex: 1,
@@ -1827,7 +1827,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
   },
   weightPillActive: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
-  weightText: { fontSize: 12, fontWeight: '700', color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
+  weightText: { fontSize: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   weightTextActive: { color: '#FFFFFF' },
   modalFooter: {
     flexDirection: 'row',
@@ -1838,7 +1838,7 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.kraftBorder,
     backgroundColor: COLORS.card,
   },
-  modalPrice: { fontSize: 20, fontWeight: '800', color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
+  modalPrice: { fontSize: 20, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
   modalWeightLabel: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONT_BODY },
   modalAddBtn: {
     flexDirection: 'row',
@@ -1849,7 +1849,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 14,
   },
-  modalAddText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  modalAddText: { fontSize: 14, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
 
   /* Customer Reviews Section in Recipe Modal */
   reviewsSectionHeader: {
@@ -1876,7 +1876,6 @@ const styles = StyleSheet.create({
   },
   writeReviewTriggerText: {
     fontSize: 11,
-    fontWeight: '800',
     color: '#FFFFFF',
     fontFamily: FONT_BODY_BOLD,
   },
@@ -1925,13 +1924,11 @@ const styles = StyleSheet.create({
   },
   averageRatingScore: {
     fontSize: 26,
-    fontWeight: '900',
     color: COLORS.textCoffee,
     fontFamily: LEDGER_MONO,
   },
   outOfFiveText: {
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.textMuted,
     fontFamily: FONT_BODY_BOLD,
   },
@@ -1961,7 +1958,6 @@ const styles = StyleSheet.create({
   },
   breakdownStarLabel: {
     fontSize: 9,
-    fontWeight: '700',
     color: COLORS.textCoffee,
     width: 18,
     fontFamily: LEDGER_MONO,
@@ -1980,7 +1976,6 @@ const styles = StyleSheet.create({
   },
   breakdownCountText: {
     fontSize: 9,
-    fontWeight: '700',
     color: COLORS.textMuted,
     width: 16,
     textAlign: 'right',
@@ -2033,7 +2028,6 @@ const styles = StyleSheet.create({
   },
   recipeReviewBadgeText: {
     fontSize: 8.5,
-    fontWeight: '800',
     color: '#047857',
     fontFamily: FONT_BODY_BOLD,
   },
@@ -2067,13 +2061,11 @@ const styles = StyleSheet.create({
   },
   recipeReviewAuthorName: {
     fontSize: 11.5,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_BODY_BOLD,
   },
   recipeReviewRecipeTag: {
     fontSize: 8.5,
-    fontWeight: '700',
     color: '#0D9488',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
@@ -2149,7 +2141,6 @@ const styles = StyleSheet.create({
   },
   inspectModalBadgeText: {
     fontSize: 9.5,
-    fontWeight: '800',
     color: '#047857',
     fontFamily: FONT_BODY_BOLD,
   },
@@ -2171,13 +2162,11 @@ const styles = StyleSheet.create({
   },
   inspectAuthorAvatarText: {
     fontSize: 14,
-    fontWeight: '900',
     color: '#92400E',
     fontFamily: FONT_BODY_BOLD,
   },
   inspectAuthorName: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_BODY_BOLD,
   },
@@ -2222,13 +2211,11 @@ const styles = StyleSheet.create({
   },
   writeReviewTitle: {
     fontSize: 17,
-    fontWeight: '900',
     color: COLORS.textCoffee,
     fontFamily: FONT_DISPLAY,
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     marginBottom: 6,
     marginTop: 10,
@@ -2271,7 +2258,6 @@ const styles = StyleSheet.create({
   },
   reviewAttachImageText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.forestGreen,
     fontFamily: FONT_BODY_BOLD,
   },
@@ -2313,7 +2299,6 @@ const styles = StyleSheet.create({
   },
   submitReviewBtnText: {
     fontSize: 13,
-    fontWeight: '800',
     color: '#FFFFFF',
     fontFamily: FONT_BODY_BOLD,
   },
@@ -2337,7 +2322,6 @@ const styles = StyleSheet.create({
   },
   headerQuotaPillText: {
     fontSize: 9,
-    fontWeight: '800',
     fontFamily: FONT_BODY_BOLD,
   },
   headerQuotaTextAvailable: {
@@ -2370,7 +2354,6 @@ const styles = StyleSheet.create({
   },
   quotaBannerTitle: {
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_BODY_BOLD,
   },
@@ -2388,7 +2371,6 @@ const styles = StyleSheet.create({
   },
   quotaBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
     color: '#FFFFFF',
     fontFamily: FONT_BODY_BOLD,
   },

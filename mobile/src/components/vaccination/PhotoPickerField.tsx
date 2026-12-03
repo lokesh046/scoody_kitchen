@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { COLORS } from '../../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import type { PickedPhoto } from '../../api/vaccinations';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -59,14 +60,14 @@ export default function PhotoPickerField({ photo, onChange }: { photo: PickedPho
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 12, color: COLORS.textCoffee, marginBottom: 6, fontWeight: '600' },
+  label: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee, marginBottom: 6 },
   req: { color: COLORS.accentRed },
   row: { flexDirection: 'row', gap: 8 },
   btn: { flex: 1, minHeight: 44, borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.kraftBorder, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.card },
-  btnText: { color: COLORS.textCoffee, fontWeight: '700', fontSize: 13 },
+  btnText: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   preview: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, padding: 8, backgroundColor: COLORS.card },
   thumb: { width: 52, height: 52, borderRadius: 4 },
-  previewText: { flex: 1, color: COLORS.textCoffee, fontSize: 13 },
+  previewText: { flex: 1, color: COLORS.textCoffee, fontSize: 13, fontFamily: FONT_BODY },
   removeBtn: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
-  removeText: { color: COLORS.accentRed, fontWeight: '700', fontSize: 12 },
+  removeText: { color: COLORS.accentRed, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
 });

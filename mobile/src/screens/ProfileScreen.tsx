@@ -17,6 +17,7 @@ import {
   Bug,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { FONT_BODY_BOLD } from '../theme/typography';
 import { ScreenHeader, headerActionStyle, HEADER_GOLD } from '../components/ScreenHeader';
 import { Sentry, isSentryEnabled } from '../services/sentry';
 import { useAuthStore, UserProfile } from '../store/authStore';
@@ -394,9 +395,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginTop: 4,
   },
-  logoutText: { fontSize: 13.5, fontWeight: '800', color: '#B4472F', letterSpacing: 0.3 },
+  logoutText: { fontSize: 13.5, fontFamily: FONT_BODY_BOLD, color: '#B4472F', letterSpacing: 0.3 },
   deleteAccountBtn: { alignItems: 'center', paddingVertical: 14, marginTop: 6 },
-  deleteAccountText: { fontSize: 12.5, fontWeight: '700', color: COLORS.textMuted, textDecorationLine: 'underline' },
+  deleteAccountText: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted, textDecorationLine: 'underline' },
   devTestBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -410,5 +411,5 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginTop: 12,
   },
-  devTestText: { fontSize: 12, fontWeight: '600', color: COLORS.textMuted },
+  devTestText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
 });
