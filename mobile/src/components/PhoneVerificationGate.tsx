@@ -6,11 +6,11 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
+  ScrollView,
   StyleSheet,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ShieldCheck, Clock, CheckCircle2, AlertCircle } from 'lucide-react-native';
+import { Smartphone, MessageSquare, Clock, AlertCircle } from 'lucide-react-native';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import {
   sendWhatsAppOtp,
@@ -24,6 +24,8 @@ import { toE164, isValidForCountry, getCountry } from '../utils/phone';
 
 import { ModalKeyboardAvoider } from './ModalKeyboardAvoider';
 import { useOtpStatus } from '../hooks/useOtpStatus';
+import { COLORS } from '../theme/colors';
+import { FONT_BODY, FONT_BODY_BOLD, FONT_DISPLAY, LEDGER_MONO } from '../theme/typography';
 // Mandatory, non-dismissible phone verification -- shown app-wide whenever
 // a logged-in user's phone isn't verified yet. Google and email sign-in
 // never collect/confirm a phone number themselves, so this is the one
@@ -172,25 +174,35 @@ export function PhoneVerificationGate() {
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => {}}>
-      <ModalKeyboardAvoider style={styles.flexFill}>
-        <View style={styles.overlay}>
-          <SafeAreaView edges={['bottom']} style={styles.card}>
+    <Modal visible animationType="fade" onRequestClose={() => {}}>
+      <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+        <ModalKeyboardAvoider style={styles.flexFill}>
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.header}>
-              <View style={styles.tagBadge}>
-                <ShieldCheck size={11} color="#C2410C" />
-                <Text style={styles.tagBadgeText}>ONE LAST STEP</Text>
+              <View style={styles.stepIcon} accessible={false}>
+                {step === 'phone' ? (
+                  <Smartphone size={24} color={COLORS.sageTintText} />
+                ) : (
+                  <MessageSquare size={24} color={COLORS.sageTintText} />
+                )}
               </View>
-              <Text style={styles.title}>Verify Your Phone Number</Text>
-              <Text style={styles.subtitle}>
-                For order updates, delivery coordination, and account security, please verify your
-                phone number before continuing.
+              <Text accessibilityRole="header" style={styles.title}>
+                {step === 'phone' ? 'Verify your phone number' : 'Enter your verification code'}
               </Text>
+              {step === 'phone' && (
+                <Text style={styles.subtitle}>
+                  Verify your number for order updates, delivery coordination, and account security.
+                </Text>
+              )}
             </View>
 
             {errorMsg && (
-              <View style={styles.errorBanner}>
-                <AlertCircle size={14} color="#B91C1C" />
+              <View style={styles.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                <AlertCircle size={18} color={COLORS.accentRedTintText} />
                 <Text style={styles.errorText}>{errorMsg}</Text>
               </View>
             )}
@@ -198,14 +210,13 @@ export function PhoneVerificationGate() {
             {step === 'phone' ? (
               <View style={styles.body}>
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>PHONE NUMBER</Text>
+                  <Text style={styles.inputLabel}>Phone number</Text>
                   <PhoneNumberInput
                     country={country}
                     onCountryChange={setCountry}
                     nationalNumber={phoneDigits}
                     onNationalNumberChange={setPhoneDigits}
                     placeholder="0000000000"
-                    autoFocus
                   />
                 </View>
 
@@ -213,19 +224,20 @@ export function PhoneVerificationGate() {
                   <View>
                     <Text style={styles.attemptsText}>
                       {otpStatus.attempts_remaining > 0
-                        ? `CODES LEFT THIS HOUR: ${otpStatus.attempts_remaining} OF ${otpStatus.attempts_limit}`
-                        : `NO MORE CODES THIS HOUR. TRY AGAIN IN ABOUT ${Math.max(1, Math.ceil(otpStatus.retry_after_seconds / 60))} MINUTES.`}
+                        ? `Codes left this hour: ${otpStatus.attempts_remaining} OF ${otpStatus.attempts_limit}`
+                        : `No more codes this hour. Try again in about ${Math.max(1, Math.ceil(otpStatus.retry_after_seconds / 60))} minutes.`}
                     </Text>
                     {otpStatus.code_active && (
-                      <TouchableOpacity style={styles.sandboxBtn} onPress={resumeCode} activeOpacity={0.8}>
-                        <Text style={styles.sandboxBtnText}>You already have a code — enter it</Text>
+                      <TouchableOpacity style={styles.secondaryBtn} onPress={resumeCode} activeOpacity={0.8}>
+                        <Text style={styles.secondaryBtnText}>You already have a code — enter it</Text>
                       </TouchableOpacity>
                     )}
                   </View>
                 )}
 
                 <TouchableOpacity
-                  style={[styles.primaryBtn, isLoading && styles.btnDisabled]}
+                  accessibilityRole="button"
+                  style={[styles.primaryBtn, (isLoading || otpStatus?.attempts_remaining === 0) && styles.btnDisabled]}
                   onPress={handleContinueFromPhone}
                   disabled={isLoading || otpStatus?.attempts_remaining === 0}
                   activeOpacity={0.85}
@@ -241,7 +253,8 @@ export function PhoneVerificationGate() {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.sandboxBtn}
+                  accessibilityRole="button"
+                  style={[styles.secondaryBtn, (isLoading || otpStatus?.attempts_remaining === 0) && styles.btnDisabled]}
                   onPress={() => {
                     if (!isValidForCountry(country, phoneDigits)) {
                       setErrorMsg(`Please enter a valid phone number for ${getCountry(country).name}.`);
@@ -252,7 +265,7 @@ export function PhoneVerificationGate() {
                   disabled={isLoading || otpStatus?.attempts_remaining === 0}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.sandboxBtnText}>Can't use WhatsApp? Send via SMS instead</Text>
+                  <Text style={styles.secondaryBtnText}>Send via SMS</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -263,24 +276,26 @@ export function PhoneVerificationGate() {
                 </Text>
 
                 <TouchableOpacity
-                  style={styles.sandboxBtn}
+                  style={styles.secondaryBtn}
                   onPress={handleChangeNumber}
                   disabled={isLoading}
                   activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel="Change the phone number"
                 >
-                  <Text style={styles.sandboxBtnText}>Wrong number? Change number</Text>
+                  <Text style={styles.secondaryBtnText}>Wrong number? Change number</Text>
                 </TouchableOpacity>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>ENTER 6-DIGIT OTP CODE</Text>
+                  <Text style={styles.inputLabel}>6-digit code</Text>
                   <TextInput
                     style={styles.otpInput}
                     value={verificationCode}
                     onChangeText={(val) => setVerificationCode(val.replace(/\D/g, ''))}
                     placeholder="123456"
-                    placeholderTextColor="#A8998C"
+                    placeholderTextColor={COLORS.textLight}
+                    accessibilityLabel="6-digit verification code"
+                    autoComplete="one-time-code"
                     keyboardType="number-pad"
                     maxLength={6}
                     autoFocus
@@ -290,51 +305,48 @@ export function PhoneVerificationGate() {
                 {codesLeft && (
                   <Text style={styles.attemptsText}>
                     {codesLeft.left > 0
-                      ? `CODES LEFT THIS HOUR: ${codesLeft.left} OF ${codesLeft.limit}`
-                      : 'NO MORE CODES THIS HOUR. TRY AGAIN LATER.'}
+                      ? `Codes left this hour: ${codesLeft.left} OF ${codesLeft.limit}`
+                      : 'No more codes this hour. Try again later.'}
                   </Text>
                 )}
 
-                <View style={styles.otpActionRow}>
-                  {cooldownCountdown > 0 ? (
-                    <View style={styles.resendBtnDisabled}>
-                      <Clock size={12} color="#A8998C" />
-                      <Text style={styles.resendBtnTextDisabled}>Resend ({cooldownCountdown}s)</Text>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={[styles.primaryBtn, isLoading && styles.btnDisabled]}
+                  onPress={handleVerifyOtp}
+                  disabled={isLoading}
+                  activeOpacity={0.85}
+                >
+                  {isLoading ? (
+                    <View style={styles.rowCentered}>
+                      <ActivityIndicator size="small" color={COLORS.textWhite} />
+                      <Text style={styles.primaryBtnText}>Verifying...</Text>
                     </View>
                   ) : (
-                    <TouchableOpacity
-                      style={styles.resendBtn}
-                      onPress={() => handleSendOtp(verificationChannel)}
-                      disabled={isLoading || codesLeft?.left === 0}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={styles.resendBtnText}>Resend</Text>
-                    </TouchableOpacity>
+                    <Text style={styles.primaryBtnText}>Verify Code</Text>
                   )}
+                </TouchableOpacity>
 
+                {cooldownCountdown > 0 ? (
+                  <View style={[styles.secondaryBtn, styles.rowCentered]}>
+                    <Clock size={15} color={COLORS.textMuted} />
+                    <Text style={styles.attemptsText}>Resend in {cooldownCountdown}s</Text>
+                  </View>
+                ) : (
                   <TouchableOpacity
-                    style={[styles.verifyBtn, isLoading && styles.btnDisabled]}
-                    onPress={handleVerifyOtp}
-                    disabled={isLoading}
-                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    style={[styles.secondaryBtn, (isLoading || codesLeft?.left === 0) && styles.btnDisabled]}
+                    onPress={() => handleSendOtp(verificationChannel)}
+                    disabled={isLoading || codesLeft?.left === 0}
+                    activeOpacity={0.8}
                   >
-                    {isLoading ? (
-                      <View style={styles.rowCentered}>
-                        <ActivityIndicator size="small" color="#FFFFFF" />
-                        <Text style={styles.primaryBtnText}>Verifying...</Text>
-                      </View>
-                    ) : (
-                      <View style={styles.rowCentered}>
-                        <CheckCircle2 size={15} color="#FFFFFF" />
-                        <Text style={styles.primaryBtnText}>Verify Code</Text>
-                      </View>
-                    )}
+                    <Text style={styles.secondaryBtnText}>Resend code</Text>
                   </TouchableOpacity>
-                </View>
+                )}
 
                 {verificationChannel === 'whatsapp' && (
                   <TouchableOpacity
-                    style={styles.sandboxBtn}
+                    style={styles.secondaryBtn}
                     onPress={() => {
                       setErrorMsg(null);
                       handleSendOtp('sms');
@@ -342,168 +354,122 @@ export function PhoneVerificationGate() {
                     disabled={isLoading}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.sandboxBtnText}>Didn't get it on WhatsApp? Send via SMS instead</Text>
+                    <Text style={styles.secondaryBtnText}>Send via SMS</Text>
                   </TouchableOpacity>
                 )}
               </View>
             )}
 
-            <TouchableOpacity style={styles.signOutBtn} onPress={() => logout()} activeOpacity={0.7}>
-              <Text style={styles.signOutBtnText}>Not now — Sign Out</Text>
+            <TouchableOpacity accessibilityRole="button" style={styles.signOutBtn} onPress={() => logout()} activeOpacity={0.7}>
+              <Text style={styles.signOutBtnText}>Sign out</Text>
             </TouchableOpacity>
-          </SafeAreaView>
-        </View>
-      </ModalKeyboardAvoider>
+          </ScrollView>
+        </ModalKeyboardAvoider>
+      </SafeAreaView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: COLORS.canvas },
   flexFill: { flex: 1 },
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(23, 35, 61, 0.65)',
+  scrollContent: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 24,
+  },
+  header: { gap: 10, marginBottom: 24 },
+  stepIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
     justifyContent: 'center',
-    padding: 18,
+    backgroundColor: COLORS.sageTintBadgeBg,
+    marginBottom: 4,
   },
-  card: {
-    backgroundColor: '#FAF7F2',
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 18,
-    borderWidth: 1,
-    borderColor: '#EBE0D0',
+  title: {
+    fontFamily: FONT_DISPLAY,
+    fontSize: 33,
+    letterSpacing: -0.7,
+    color: COLORS.textCoffee,
+    maxWidth: 360,
   },
-  header: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#EBE0D0',
-    paddingBottom: 14,
-    marginBottom: 16,
-    gap: 4,
-  },
-  tagBadge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  tagBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#C2410C',
-    letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  title: { fontSize: 18, fontWeight: '800', color: '#2C1810' },
-  subtitle: { fontSize: 12, color: '#715D52', lineHeight: 17 },
+  subtitle: { fontFamily: FONT_BODY, fontSize: 15, color: COLORS.textMuted },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    gap: 10,
+    backgroundColor: COLORS.accentRedTintBg,
+    borderColor: COLORS.accentRedTintBorder,
     borderWidth: 1,
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 14,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
   },
-  errorText: { fontSize: 11.5, fontWeight: '700', color: '#B91C1C', flex: 1 },
-  body: { gap: 12 },
-  description: { fontSize: 12.5, color: '#2C1810', lineHeight: 18 },
-  phoneHighlight: {
-    fontWeight: '800',
-    color: '#2C1810',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+  errorText: { fontFamily: FONT_BODY_BOLD, fontSize: 14, color: COLORS.accentRedTintText, flex: 1 },
+  body: {
+    gap: 10,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 16,
+    backgroundColor: COLORS.card,
+    padding: 16,
   },
-  inputGroup: { gap: 6 },
-  inputLabel: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#C2410C',
-    letterSpacing: 0.8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
+  description: { fontFamily: FONT_BODY, fontSize: 15, color: COLORS.textMuted },
+  phoneHighlight: { fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  inputGroup: { gap: 8, marginBottom: 4 },
+  inputLabel: { fontFamily: FONT_BODY_BOLD, fontSize: 15, color: COLORS.textCoffee },
   otpInput: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#EBE0D0',
+    minHeight: 56,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    fontSize: 23,
+    color: COLORS.textCoffee,
+    textAlign: 'center',
+    letterSpacing: 5,
+    fontFamily: LEDGER_MONO,
+  },
+  attemptsText: { fontFamily: FONT_BODY, fontSize: 14, color: COLORS.textMuted },
+  primaryBtn: {
+    minHeight: 52,
+    backgroundColor: COLORS.forestGreen,
     borderRadius: 12,
     paddingVertical: 12,
-    paddingHorizontal: 16,
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#2C1810',
-    textAlign: 'center',
-    letterSpacing: 8,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  attemptsText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#C2410C',
-    letterSpacing: 0.6,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  primaryBtn: {
-    backgroundColor: '#00B67A',
-    borderRadius: 12,
-    paddingVertical: 13,
+    paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryBtnText: { fontSize: 13, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.3 },
+  primaryBtnText: { fontFamily: FONT_BODY_BOLD, fontSize: 15, color: COLORS.textWhite, textAlign: 'center' },
   btnDisabled: { opacity: 0.55 },
-  sandboxBtn: {
+  secondaryBtn: {
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 8,
     paddingVertical: 8,
   },
-  sandboxBtnText: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    color: '#715D52',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+  secondaryBtnText: {
+    fontFamily: FONT_BODY_BOLD,
+    fontSize: 14,
+    color: COLORS.forestDark,
+    textAlign: 'center',
   },
-  otpActionRow: { flexDirection: 'row', gap: 10 },
-  resendBtn: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#EBE0D0',
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resendBtnText: { fontSize: 12, fontWeight: '700', color: '#2C1810' },
-  resendBtnDisabled: {
-    flex: 1,
-    backgroundColor: '#F3EFE9',
-    borderRadius: 12,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  resendBtnTextDisabled: { fontSize: 11, fontWeight: '700', color: '#A8998C' },
-  verifyBtn: {
-    flex: 2,
-    backgroundColor: '#00B67A',
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowCentered: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rowCentered: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   signOutBtn: {
-    borderTopWidth: 1,
-    borderTopColor: '#EBE0D0',
-    paddingTop: 14,
-    marginTop: 16,
-    alignItems: 'center',
+    marginTop: 12,
+    minHeight: 48,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
   },
-  signOutBtnText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#A8998C',
-    letterSpacing: 0.5,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
+  signOutBtnText: { fontFamily: FONT_BODY_BOLD, fontSize: 14, color: COLORS.textMuted },
 });

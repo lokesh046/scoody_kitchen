@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, ScrollView, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { X, ShieldCheck, Stethoscope, Star, Award, Building2, MapPin, Clock, Video } from 'lucide-react-native';
@@ -28,22 +29,22 @@ export function DoctorProfileModal({
   onClose,
   onBook,
 }: DoctorProfileModalProps) {
+  const insets = useSafeAreaInsets();
   const { isTablet, modalOverlayStyle, modalSheetContainerStyle } = useResponsive();
 
   return (
-    <Modal visible={!!doctor} transparent animationType="slide">
+    <Modal visible={!!doctor} onRequestClose={onClose} transparent animationType="slide">
       <View style={isTablet ? modalOverlayStyle : styles.modalOverlay}>
         <View style={[styles.profileModalSheet, isTablet && modalSheetContainerStyle]}>
           {/* Profile Header Bar */}
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, styles.directorySheetHeader]}>
             <View style={styles.profileHeaderBadgeRow}>
               <ShieldCheck size={18} color={COLORS.forestGreen} />
               <View>
-                <Text style={styles.modalSubHeader}>CLINICAL SPECIALIST</Text>
                 <Text style={styles.modalTitle}>Doctor Profile</Text>
               </View>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close profile" onPress={onClose} style={styles.closeBtn}>
               <X size={20} color={COLORS.textCoffee} />
             </TouchableOpacity>
           </View>
@@ -86,7 +87,7 @@ export function DoctorProfileModal({
                         <Text style={styles.profileHighlightPillText}>
                           {doctorDetail?.average_rating
                             ? `${doctorDetail.average_rating.toFixed(1)} (${doctorDetail.review_count || 0})`
-                            : '5.0 Rating'}
+                            : 'No rating yet'}
                         </Text>
                       </View>
 
@@ -99,26 +100,26 @@ export function DoctorProfileModal({
                         </View>
                       ) : null}
 
-                      <View style={styles.profileHighlightPill}>
+                      {(doctorDetail?.is_verified ?? doctor.is_verified) && <View style={styles.profileHighlightPill}>
                         <ShieldCheck size={12} color={COLORS.forestGreen} />
                         <Text style={styles.profileHighlightPillText}>Verified</Text>
-                      </View>
+                      </View>}
                     </View>
                   </View>
 
                   {/* About Doctor (Full Bio) */}
                   <View style={styles.profileSection}>
-                    <Text style={styles.profileSectionTitle}>ABOUT THE SPECIALIST</Text>
+                    <Text style={styles.profileSectionTitle}>About the specialist</Text>
                     <Text style={styles.profileBioText}>
                       {doctorDetail?.bio ||
                         doctor.bio ||
-                        'Dedicated veterinary nutritionist committed to helping pets thrive on wholesome, balanced nutrition.'}
+                        'Biography unavailable.'}
                     </Text>
                   </View>
 
                   {/* Credentials & Expertise */}
                   <View style={styles.profileSection}>
-                    <Text style={styles.profileSectionTitle}>CREDENTIALS & EXPERTISE</Text>
+                    <Text style={styles.profileSectionTitle}>Credentials & expertise</Text>
                     <View style={styles.profileInfoBox}>
                       <View style={styles.profileInfoRow}>
                         <Award size={16} color={COLORS.brandGold} />
@@ -149,7 +150,7 @@ export function DoctorProfileModal({
                   {/* Associated Clinic */}
                   {doctorDetail?.clinic && (
                     <View style={styles.profileSection}>
-                      <Text style={styles.profileSectionTitle}>AFFILIATED CLINIC</Text>
+                      <Text style={styles.profileSectionTitle}>Affiliated clinic</Text>
                       <View style={styles.profileInfoBox}>
                         <View style={styles.profileInfoRow}>
                           <Building2 size={16} color={COLORS.forestGreen} />
@@ -181,13 +182,13 @@ export function DoctorProfileModal({
 
                   {/* Clinical Schedule */}
                   <View style={styles.profileSection}>
-                    <Text style={styles.profileSectionTitle}>CONSULTATION SCHEDULE</Text>
+                    <Text style={styles.profileSectionTitle}>Consultation schedule</Text>
                     <View style={styles.profileScheduleBox}>
                       <Clock size={16} color={COLORS.forestGreen} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.profileScheduleTitle}>Working Hours</Text>
                         <Text style={styles.profileScheduleSub}>
-                          {scheduleSummary || 'Monday to Friday • Official Consultation Hours'}
+                          {scheduleSummary || 'Schedule unavailable'}
                         </Text>
                       </View>
                     </View>
@@ -196,7 +197,7 @@ export function DoctorProfileModal({
                   {/* Patient Reviews */}
                   <View style={styles.profileSection}>
                     <View style={styles.sectionHeaderRow}>
-                      <Text style={styles.profileSectionTitle}>PATIENT REVIEWS</Text>
+                      <Text style={styles.profileSectionTitle}>Patient reviews</Text>
                       <Text style={styles.reviewsCountBadge}>{reviews.length} Verified Reviews</Text>
                     </View>
 
@@ -255,7 +256,7 @@ export function DoctorProfileModal({
 
           {/* Bottom Sticky Action Bar */}
           {doctor && (
-            <View style={styles.profileBottomBar}>
+            <View style={[styles.profileBottomBar, { paddingBottom: Math.max(28, insets.bottom + 16) }]}>
               <View>
                 <Text style={styles.feeLabel}>CONSULTATION FEE</Text>
                 <Text style={styles.feeVal}>₹{Number(doctor.consultation_fee).toFixed(0)}</Text>
