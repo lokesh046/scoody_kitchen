@@ -37,11 +37,19 @@ async function getExpoPushToken(): Promise<string | null> {
     });
   }
 
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-  if (existingStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
+  // Some devices refuse the permission request outright (for example an iPad app running on a Mac). Push is an
+  // enhancement, so treat that like "not allowed" instead of letting the error escape as an unhandled rejection.
+  let finalStatus: string;
+  try {
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    finalStatus = existingStatus;
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+  } catch (err) {
+    console.log('[Push] Could not ask for notification permission:', err);
+    return null;
   }
   if (finalStatus !== 'granted') {
     return null;
