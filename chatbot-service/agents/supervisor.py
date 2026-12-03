@@ -1,6 +1,7 @@
 """Supervisor Router Node - Multi-agent Intent Classification Engine powered by ChatLiteLLM."""
 
 import os
+import re
 from typing import Any
 from intent_classifier.classifier import CONFIDENCE_THRESHOLD, classify as classify_locally
 from intent_classifier.logging_ import log_routing_decision
@@ -8,20 +9,43 @@ from utils.llm_gateway import get_llm_with_fallback
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
+# None of health_agent/commerce_agent/knowledge_agent is a real match for a
+# bare "hi" — the training data has zero greeting examples (confirmed: "hi"
+# scores ~0.41 locally, below CONFIDENCE_THRESHOLD), so it used to fall
+# through to the Gemini tier, which is also forced to pick one of those
+# three. It usually landed on knowledge_agent, whose RAG lookup finds
+# nothing for "hi" and returns its "I don't have specific official
+# information on that topic" fallback — a real answer to a question that
+# was never asked. Caught here, before classify_locally even runs, since
+# it's cheaper than the sklearn call and removes the misroute at its root
+# rather than patching the agent that happened to inherit it.
+_GREETING_RE = re.compile(
+    r"^(hi+|hey+|hello+|yo+|sup|wassup|what'?s up|howdy|namaste|"
+    r"good\s?morning|good\s?afternoon|good\s?evening|good\s?night)"
+    r"(\s?(there|team|guys|everyone))?[\s!.,?]*$"
+)
+
 
 def route_intent(query: str) -> str:
-    """Classify customer intent to route to health_agent, commerce_agent, or knowledge_agent.
+    """Classify customer intent to route to greeting_agent, health_agent,
+    commerce_agent, or knowledge_agent.
 
-    Three tiers, cheapest first: a local scikit-learn classifier (no
-    network call, sub-millisecond) handles the common, clearly-worded
-    cases; only a low-confidence result pays for a Gemini classification
-    call; a plain keyword match is the last-resort fallback if that call
-    also fails. This is what actually removes the "extra Gemini call on
-    every single message" cost the graph used to always pay — see
-    graph/workflow.py's router_node timer.
+    Tiers, cheapest first: a regex greeting check (no model at all) catches
+    plain small talk; then a local scikit-learn classifier (no network
+    call, sub-millisecond) handles the common, clearly-worded real
+    questions; only a low-confidence result pays for a Gemini
+    classification call; a plain keyword match is the last-resort fallback
+    if that call also fails. This is what actually removes the "extra
+    Gemini call on every single message" cost the graph used to always
+    pay — see graph/workflow.py's router_node timer.
     """
     if not query or not query.strip():
         return "knowledge_agent"
+
+    clean_query_for_greeting = query.strip().lower()
+    if _GREETING_RE.match(clean_query_for_greeting):
+        log_routing_decision(query, "greeting_agent", tier="greeting_keyword")
+        return "greeting_agent"
 
     local_label, local_confidence = classify_locally(query)
     if local_label and local_confidence >= CONFIDENCE_THRESHOLD:
