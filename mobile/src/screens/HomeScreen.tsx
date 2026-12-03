@@ -335,19 +335,31 @@ export default function HomeScreen({ navigation }: any) {
       const bannersRequest = fetchActiveBanners().then((activeBanners) => {
         if (!activeBanners?.length) return;
         const mapped: HeroBanner[] = activeBanners.map((b) => {
-          const isConsultation = (b.link_url || '').includes('consult');
+          // The website's home hero has one banner whose Link URL is the literal sentinel
+          // "app-download" -- it opens a "scan this QR to get the app" popup there.
+          // Promoting installing the app from inside the app someone's already using
+          // makes no sense, so this one keeps its image and title but drops the CTA
+          // entirely (no button at all) instead of linking somewhere that doesn't apply.
+          const isAppDownload = b.link_url === 'app-download';
+          const isConsultation = !isAppDownload && (b.link_url || '').includes('consult');
           return {
             id: String(b.id),
             title: b.title || 'Wholesome meals for your dog',
             subtitle:
               b.subtitle ||
               'Small-batch recipes made with care for your dog.',
-            ctaText: isConsultation ? 'Book Consultation' : 'Explore Recipes',
-            targetScreen: isConsultation ? 'Consult' : 'Shop',
+            ...(isAppDownload
+              ? {}
+              : {
+                  ctaText: isConsultation ? 'Book Consultation' : 'Explore Recipes',
+                  targetScreen: isConsultation ? 'Consult' : 'Shop',
+                }),
             bgImage: b.image_url || HERO_BANNERS[0].bgImage,
           };
         });
-        setBanners(mapped);
+        // If the request came back empty, keep the existing (default) banners
+        // instead of blanking the carousel out.
+        if (mapped.length > 0) setBanners(mapped);
       });
 
       const [productsRes, reviewsRes, unreadRes] = await Promise.allSettled([

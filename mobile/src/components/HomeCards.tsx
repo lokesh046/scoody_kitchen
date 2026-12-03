@@ -34,8 +34,10 @@ export interface HeroBanner {
   id: string;
   title: string;
   subtitle: string;
-  ctaText: string;
-  targetScreen: string;
+  // Absent for the website's "app-download" banner -- it shows with its image and
+  // title only, no CTA (its web CTA opens a "scan this QR" popup, meaningless here).
+  ctaText?: string;
+  targetScreen?: string;
   bgImage: string;
 }
 
@@ -135,16 +137,18 @@ export const BannerSlideItem = memo(function BannerSlideItem({
             {title}
           </Text>
 
-          <TouchableOpacity
-            style={homeCardStyles.bannerCtaBtn}
-            onPress={() => onNavigate(item.targetScreen)}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityLabel={item.ctaText}
-          >
-            <Text style={homeCardStyles.bannerCtaText}>{item.ctaText}</Text>
-            <ArrowRight size={15} color="#FFFFFF" strokeWidth={2.4} />
-          </TouchableOpacity>
+          {item.ctaText && item.targetScreen && (
+            <TouchableOpacity
+              style={homeCardStyles.bannerCtaBtn}
+              onPress={() => onNavigate(item.targetScreen!)}
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              accessibilityLabel={item.ctaText}
+            >
+              <Text style={homeCardStyles.bannerCtaText}>{item.ctaText}</Text>
+              <ArrowRight size={15} color="#FFFFFF" strokeWidth={2.4} />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </View>
