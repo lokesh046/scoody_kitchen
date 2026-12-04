@@ -38,7 +38,7 @@ jobs:
       MODE: ff
       TAG: beta
       KEEP_MODIFIED: "chatbot-service/agents/supervisor.py chatbot-service/graph/workflow.py frontend/.env.production frontend/package-lock.json pet-platform-backend/app/services/feature_flag_service.py pet-vision-service/app/services/pipeline.py"
-      KEEP_UNTRACKED: "chatbot-service/agents/greeting_agent.py docker-compose.beta.yml"
+      KEEP_UNTRACKED: "docker-compose.beta.yml"
       COMPOSE_FILE: docker-compose.beta.yml
       BACKEND_SERVICE: backend-beta
       BACKEND_CONTAINER: pet_platform_backend_beta
