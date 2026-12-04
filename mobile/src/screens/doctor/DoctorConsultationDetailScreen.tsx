@@ -149,7 +149,8 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
     `${consultation.customer?.first_name || ''} ${consultation.customer?.last_name || ''}`.trim() ||
     consultation.customer?.email ||
     'Pet Parent';
-  const canJoin = consultation.status === 'CONFIRMED' || consultation.status === 'APPROVED' || consultation.status === 'IN_PROGRESS';
+  const statusLower = (consultation.status || '').toLowerCase();
+  const canJoin = statusLower === 'confirmed' || statusLower === 'approved' || statusLower === 'in_progress';
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -169,7 +170,7 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
-            <Text style={styles.statusLabel}>{consultation.status}</Text>
+            <Text style={styles.statusLabel}>{statusLower.replace('_', ' ').toUpperCase()}</Text>
             <Text style={styles.petName}>{consultation.pet?.name || 'Pet'}</Text>
             <Text style={styles.meta}>
               {consultation.pet?.species || ''} {consultation.pet?.breed ? `(${consultation.pet.breed})` : ''}
@@ -189,7 +190,7 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
             )}
           </View>
 
-          {consultation.status === 'PENDING' && (
+          {statusLower === 'pending' && (
             <View style={styles.actionRow}>
               <TouchableOpacity
                 style={[styles.actionBtn, styles.approveBtn, updatingStatus && styles.btnDisabled]}

@@ -8,12 +8,13 @@ import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../../them
 import { getDoctorConsultations, ConsultationResponse } from '../../api/doctor';
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  PENDING: { bg: '#FFF8E8', text: COLORS.brandGold },
-  APPROVED: { bg: '#EDF5F0', text: COLORS.forestGreen },
-  CONFIRMED: { bg: '#EDF5F0', text: COLORS.forestGreen },
-  IN_PROGRESS: { bg: '#E8F0FE', text: '#1D5FBF' },
-  COMPLETED: { bg: '#F1F1F1', text: COLORS.textMuted },
-  CANCELLED: { bg: '#FDF2F2', text: '#C0392B' },
+  PENDING: { bg: COLORS.cardAlt, text: COLORS.brandGold },
+  APPROVED: { bg: COLORS.sageTintBadgeBg, text: COLORS.forestGreen },
+  CONFIRMED: { bg: COLORS.sageTintBadgeBg, text: COLORS.forestGreen },
+  IN_PROGRESS: { bg: COLORS.sageTintBadgeBg, text: COLORS.navy },
+  COMPLETED: { bg: COLORS.cardAlt, text: COLORS.textMuted },
+  CANCELLED: { bg: COLORS.accentRedTintBg, text: COLORS.accentRedTintText },
+  NO_SHOW: { bg: COLORS.accentRedTintBg, text: COLORS.accentRedTintText },
 };
 
 function formatWhen(iso: string): string {
@@ -64,7 +65,8 @@ export default function DoctorQueueScreen({ navigation }: any) {
 
   const renderItem = useCallback(
     ({ item }: { item: ConsultationResponse }) => {
-      const statusStyle = STATUS_COLORS[item.status] || STATUS_COLORS.PENDING;
+      const statusKey = (item.status || '').toUpperCase();
+      const statusStyle = STATUS_COLORS[statusKey] || STATUS_COLORS.PENDING;
       const customerName =
         `${item.customer?.first_name || ''} ${item.customer?.last_name || ''}`.trim() ||
         item.customer?.email ||
@@ -79,7 +81,7 @@ export default function DoctorQueueScreen({ navigation }: any) {
         >
           <View style={styles.cardTopRow}>
             <View style={[styles.statusPill, { backgroundColor: statusStyle.bg }]}>
-              <Text style={[styles.statusPillText, { color: statusStyle.text }]}>{item.status}</Text>
+              <Text style={[styles.statusPillText, { color: statusStyle.text }]}>{statusKey.replace('_', ' ')}</Text>
             </View>
             <View style={styles.whenRow}>
               <Calendar size={12} color={COLORS.textMuted} />

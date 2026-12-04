@@ -21,10 +21,11 @@ from app.schemas.consultation import (
 # State Machine Transition Rules
 VALID_CONSULTATION_TRANSITIONS: dict[ConsultationStatus, set[ConsultationStatus]] = {
     ConsultationStatus.PENDING: {ConsultationStatus.CONFIRMED, ConsultationStatus.IN_PROGRESS, ConsultationStatus.CANCELLED},
-    ConsultationStatus.CONFIRMED: {ConsultationStatus.IN_PROGRESS, ConsultationStatus.COMPLETED, ConsultationStatus.CANCELLED},
-    ConsultationStatus.IN_PROGRESS: {ConsultationStatus.COMPLETED, ConsultationStatus.CANCELLED},
+    ConsultationStatus.CONFIRMED: {ConsultationStatus.IN_PROGRESS, ConsultationStatus.COMPLETED, ConsultationStatus.CANCELLED, ConsultationStatus.NO_SHOW},
+    ConsultationStatus.IN_PROGRESS: {ConsultationStatus.COMPLETED, ConsultationStatus.CANCELLED, ConsultationStatus.NO_SHOW},
     ConsultationStatus.COMPLETED: set(),
     ConsultationStatus.CANCELLED: set(),
+    ConsultationStatus.NO_SHOW: set(),
 }
 
 WEEKDAY_TO_DAY_OF_WEEK: dict[int, DayOfWeek] = {
@@ -479,6 +480,9 @@ def update_consultation_status(
     consultation: Consultation,
     new_status: ConsultationStatus,
     doctor_notes: str | None = None,
+    customer_message: str | None = None,
+    doctor_message: str | None = None,
+    notification_title: str | None = None,
 ) -> Consultation:
     validate_consultation_transition(consultation.status, new_status)
     old_status = consultation.status
@@ -490,7 +494,7 @@ def update_consultation_status(
     if new_status == ConsultationStatus.IN_PROGRESS and consultation.started_at is None:
         consultation.started_at = now_utc
 
-    if new_status in (ConsultationStatus.COMPLETED, ConsultationStatus.CANCELLED):
+    if new_status in (ConsultationStatus.COMPLETED, ConsultationStatus.CANCELLED, ConsultationStatus.NO_SHOW):
         if consultation.ended_at is None:
             consultation.ended_at = now_utc
 
@@ -551,16 +555,18 @@ def update_consultation_status(
                 customer_name = cust_full if cust_full else "Pet Parent"
 
             # Patient-facing message
-            patient_msg = f"Consultation for {pet_name} with {doctor_name} is now {status_text}."
-            
+            patient_msg = customer_message or f"Consultation for {pet_name} with {doctor_name} is now {status_text}."
+
             # Doctor-facing message
-            doctor_msg = f"Consultation for patient {pet_name} ({customer_name}) is now {status_text}."
+            doctor_msg = doctor_message or f"Consultation for patient {pet_name} ({customer_name}) is now {status_text}."
+
+            title = notification_title or "🩺 Consultation Status Update"
 
             # Notify patient
             create_notification(
                 db=db,
                 user_id=consultation.customer_id,
-                title="🩺 Consultation Status Update",
+                title=title,
                 message=patient_msg,
                 type="CONSULTATION",
                 link="/consultations"
@@ -571,7 +577,7 @@ def update_consultation_status(
                 create_notification(
                     db=db,
                     user_id=consultation.doctor.user_id,
-                    title="🩺 Consultation Status Update",
+                    title=title,
                     message=doctor_msg,
                     type="CONSULTATION",
                     link="/doctor"
@@ -621,23 +627,64 @@ def calculate_session_timing(consultation: Consultation) -> dict:
     }
 
 
+def _attendance_roles(db: Session, consultation_id: int) -> set[str]:
+    """Distinct participant roles ('customer' / 'doctor') that actually joined the room."""
+    rows = db.scalars(
+        select(ConsultationParticipant.role).where(
+            ConsultationParticipant.consultation_id == consultation_id,
+        )
+    ).all()
+    return set(rows)
+
+
+def _display_names(consult: Consultation) -> tuple[str, str, str]:
+    """(doctor_name, customer_name, pet_name) for use in no-show / expiry notification copy."""
+    doctor_name = "Veterinary Specialist"
+    if consult.doctor and consult.doctor.user:
+        doc_user = consult.doctor.user
+        doc_full = f"{doc_user.first_name or ''} {doc_user.last_name or ''}".strip()
+        doctor_name = f"Dr. {doc_full}" if doc_full else "Specialist"
+    elif consult.doctor:
+        doctor_name = f"Specialist #{consult.doctor.id}"
+
+    customer_name = "Pet Parent"
+    if consult.customer:
+        cust_full = f"{consult.customer.first_name or ''} {consult.customer.last_name or ''}".strip()
+        customer_name = cust_full if cust_full else "Pet Parent"
+
+    pet_name = consult.pet.name if consult.pet else "Companion Patient"
+    return doctor_name, customer_name, pet_name
+
+
 def auto_complete_expired_consultations(db: Session) -> list[int]:
     """
-    Finds and completes all active consultations whose session window + grace period has passed.
+    Finds every booking whose scheduled session window + grace period has passed and is still
+    sitting in PENDING, CONFIRMED or IN_PROGRESS, and finalizes it:
+
+    - PENDING (nobody ever confirmed it) -> CANCELLED, both sides notified it expired unconfirmed.
+    - CONFIRMED / IN_PROGRESS, both customer and doctor joined the room -> COMPLETED (unchanged).
+    - CONFIRMED / IN_PROGRESS, one or both sides never joined -> NO_SHOW, with a notification to
+      both the customer and the doctor that names which side missed the meeting.
     """
     now_utc = datetime.now(timezone.utc)
     grace_period = timedelta(minutes=15)
 
-    # Query active consultations
-    active_statuses = [ConsultationStatus.CONFIRMED, ConsultationStatus.IN_PROGRESS]
     stmt = (
         select(Consultation)
-        .options(joinedload(Consultation.doctor))
-        .where(Consultation.status.in_(active_statuses))
+        .options(
+            joinedload(Consultation.doctor),
+            joinedload(Consultation.customer),
+            joinedload(Consultation.pet),
+        )
+        .where(Consultation.status.in_([
+            ConsultationStatus.PENDING,
+            ConsultationStatus.CONFIRMED,
+            ConsultationStatus.IN_PROGRESS,
+        ]))
     )
-    consultations = db.scalars(stmt).all()
+    consultations = db.scalars(stmt).unique().all()
 
-    completed_ids = []
+    finalized_ids = []
     for consult in consultations:
         sched_dt = consult.scheduled_at
         if sched_dt.tzinfo is None:
@@ -648,22 +695,68 @@ def auto_complete_expired_consultations(db: Session) -> list[int]:
         duration = consult.duration_minutes or 30
         hard_cutoff = sched_dt + timedelta(minutes=duration) + grace_period
 
-        if now_utc >= hard_cutoff:
-            try:
+        if now_utc < hard_cutoff:
+            continue
+
+        try:
+            doctor_name, customer_name, pet_name = _display_names(consult)
+
+            if consult.status == ConsultationStatus.PENDING:
+                update_consultation_status(
+                    db=db,
+                    consultation=consult,
+                    new_status=ConsultationStatus.CANCELLED,
+                    doctor_notes=consult.doctor_notes or "Auto-cancelled: booking was never confirmed before the scheduled time passed.",
+                    notification_title="Booking Expired",
+                    customer_message=f"Your consultation request for {pet_name} with {doctor_name} was never confirmed and has expired.",
+                    doctor_message=f"A consultation request from {customer_name} for {pet_name} was never confirmed in time and has expired.",
+                )
+                finalized_ids.append(consult.id)
+                continue
+
+            roles = _attendance_roles(db, consult.id)
+            customer_joined = "customer" in roles
+            doctor_joined = "doctor" in roles
+
+            if customer_joined and doctor_joined:
                 update_consultation_status(
                     db=db,
                     consultation=consult,
                     new_status=ConsultationStatus.COMPLETED,
                     doctor_notes=consult.doctor_notes or "Session auto-completed on schedule expiration.",
                 )
-                completed_ids.append(consult.id)
-            except Exception as e:
-                import logging
-                logging.getLogger("app.consultation").error(
-                    f"Error auto-completing consultation #{consult.id}: {e}", exc_info=True
+            else:
+                if not customer_joined and not doctor_joined:
+                    note = "Marked as a no-show: neither the customer nor the doctor joined the session."
+                    customer_msg = f"You and {doctor_name} both missed the scheduled consultation for {pet_name}. It has been marked as a no-show."
+                    doctor_msg = f"You and {customer_name} both missed the scheduled consultation for {pet_name}. It has been marked as a no-show."
+                elif customer_joined and not doctor_joined:
+                    note = "Marked as a no-show: the doctor did not join the session."
+                    customer_msg = f"{doctor_name} did not join your scheduled consultation for {pet_name}. It has been marked as a no-show."
+                    doctor_msg = f"You missed your scheduled consultation with {customer_name} for {pet_name}. It has been marked as a no-show."
+                else:
+                    note = "Marked as a no-show: the customer did not join the session."
+                    customer_msg = f"You missed your scheduled consultation with {doctor_name} for {pet_name}. It has been marked as a no-show."
+                    doctor_msg = f"{customer_name} did not join the scheduled consultation for {pet_name}."
+
+                update_consultation_status(
+                    db=db,
+                    consultation=consult,
+                    new_status=ConsultationStatus.NO_SHOW,
+                    doctor_notes=note,
+                    notification_title="⚠️ Missed Consultation",
+                    customer_message=customer_msg,
+                    doctor_message=doctor_msg,
                 )
 
-    return completed_ids
+            finalized_ids.append(consult.id)
+        except Exception as e:
+            import logging
+            logging.getLogger("app.consultation").error(
+                f"Error auto-finalizing consultation #{consult.id}: {e}", exc_info=True
+            )
+
+    return finalized_ids
 
 
 def record_participant_join(

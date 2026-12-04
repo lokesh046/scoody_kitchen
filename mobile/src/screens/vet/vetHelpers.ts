@@ -31,6 +31,9 @@ export const getStatusBadge = (status: string) => {
   if (s === 'cancelled') {
     return { bg: COLORS.accentRedTintBg, text: COLORS.accentRedTintText, label: 'CANCELLED' };
   }
+  if (s === 'no_show') {
+    return { bg: COLORS.accentRedTintBg, text: COLORS.accentRedTintText, label: 'NO SHOW' };
+  }
   return { bg: COLORS.cardAlt, text: COLORS.brandGold, label: 'PENDING' };
 };
 

@@ -83,7 +83,7 @@ export interface ConsultationResponse {
   doctor_id: number;
   scheduled_at: string;
   duration_minutes: number;
-  status: 'PENDING' | 'APPROVED' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  status: 'PENDING' | 'APPROVED' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
   reason: string;
   customer_notes: string | null;
   doctor_notes: string | null;

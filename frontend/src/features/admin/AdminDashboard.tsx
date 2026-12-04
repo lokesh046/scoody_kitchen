@@ -319,6 +319,7 @@ export const AdminDashboard: React.FC = () => {
   const pendingConsultationsCount = consultationStatuses['PENDING'] || 0;
   const activeConsultationsCount = (consultationStatuses['IN_PROGRESS'] || 0) + (consultationStatuses['CONFIRMED'] || 0);
   const resolvedConsultationsCount = consultationStatuses['COMPLETED'] || 0;
+  const noShowConsultationsCount = consultationStatuses['NO_SHOW'] || 0;
 
 
 
@@ -1123,6 +1124,9 @@ export const AdminDashboard: React.FC = () => {
 
                     <div className="bg-paper p-3.5 rounded-none border border-cardboard border-dashed font-body text-[11px] text-ink opacity-85 leading-relaxed">
                       💡 **Insight Summary**: Total consultation sessions booked stand at **{adminConsultations.length}**. Currently **{activeConsultationsCount}** consultations are processing in-progress with specialists. Ensure all pending items are assigned quickly.
+                      {noShowConsultationsCount > 0 && (
+                        <> ⚠️ **{noShowConsultationsCount}** booked session{noShowConsultationsCount === 1 ? '' : 's'} expired with the customer and/or doctor never joining the call — filter consultations by status "no_show" to see who missed each one.</>
+                      )}
                     </div>
                   </div>
                 )}

@@ -942,7 +942,7 @@ export default function VetScreen({ navigation, route }: any) {
       const s = (c.status || '').toLowerCase();
       if (s === 'confirmed' || s === 'in_progress' || s === 'pending') act++;
       if (s === 'completed') comp++;
-      if (s === 'cancelled') cancel++;
+      if (s === 'cancelled' || s === 'no_show') cancel++;
     }
     const filtered = consultations.filter((c) => {
       const s = (c.status || '').toLowerCase();
@@ -953,7 +953,7 @@ export default function VetScreen({ navigation, route }: any) {
         return s === 'completed';
       }
       if (consultationFilter === 'CANCELLED') {
-        return s === 'cancelled';
+        return s === 'cancelled' || s === 'no_show';
       }
       return true;
     });
@@ -999,7 +999,7 @@ export default function VetScreen({ navigation, route }: any) {
           {consultationFilter === 'COMPLETED'
             ? 'You have no completed consultation records or past doctor notes yet.'
             : consultationFilter === 'CANCELLED'
-            ? 'You have no cancelled appointments.'
+            ? 'You have no cancelled or missed appointments.'
             : 'You do not have any upcoming video appointments booked.'}
         </Text>
         <TouchableOpacity style={styles.bookNowBtn} onPress={() => setActiveTab('DOCTORS')}>

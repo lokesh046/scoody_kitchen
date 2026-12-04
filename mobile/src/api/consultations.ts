@@ -41,7 +41,8 @@ export type ConsultationStatusType =
   | 'confirmed'
   | 'in_progress'
   | 'completed'
-  | 'cancelled';
+  | 'cancelled'
+  | 'no_show';
 
 export interface Consultation {
   id: number;
