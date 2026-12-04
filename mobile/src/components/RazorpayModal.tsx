@@ -10,7 +10,8 @@ import {
   Alert,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { X, ShieldCheck, Sparkles, Info } from 'lucide-react-native';
+import { X, ShieldCheck } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../theme/colors';
 import { FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 import { useResponsive } from '../hooks/useResponsive';
@@ -47,6 +48,7 @@ export default function RazorpayModal({
   onClose,
 }: RazorpayModalProps) {
   const { isTablet } = useResponsive();
+  const insets = useSafeAreaInsets();
   if (!visible || !razorpayOrderId || !razorpayKeyId) return null;
 
   const amountInPaise = Math.round(amount * 100);
@@ -180,9 +182,9 @@ export default function RazorpayModal({
             onPress={handleDismiss}
           />
         )}
-        <View style={isTablet ? styles.tabletCard : styles.container}>
+        <View style={[isTablet ? styles.tabletCard : styles.container, !isTablet && { paddingBottom: insets.bottom }]}>
           {/* Header */}
-          <View style={styles.header}>
+          <View style={[styles.header, !isTablet && { paddingTop: 14 + insets.top }]}>
             <View style={styles.brandRow}>
               <ShieldCheck size={18} color={COLORS.forestGreen} />
               <Text style={styles.headerTitle}>Razorpay Secure Checkout</Text>
@@ -190,23 +192,6 @@ export default function RazorpayModal({
             <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn}>
             <X size={20} color={COLORS.textCoffee} />
           </TouchableOpacity>
-        </View>
-
-        {/* Test Mode Guidance Banner */}
-        <View style={styles.testBanner}>
-          <View style={styles.testBannerHeader}>
-            <Sparkles size={14} color={COLORS.brandGold} />
-            <Text style={styles.testBannerTitle}>RAZORPAY TEST MODE TIPS</Text>
-          </View>
-          <Text style={styles.testBannerItem}>
-            🌟 <Text style={styles.bold}>Fastest (Netbanking):</Text> Select <Text style={styles.bold}>Netbanking</Text> &rarr; Pick <Text style={styles.bold}>HDFC/SBI</Text> &rarr; Tap <Text style={styles.successTag}>Success</Text>
-          </Text>
-          <Text style={styles.testBannerItem}>
-            💳 <Text style={styles.bold}>Domestic Card:</Text> <Text style={styles.bold}>4718 6091 0820 4366</Text> | Exp: Future | CVV: 123 (Tap <Text style={styles.successTag}>Success</Text>)
-          </Text>
-          <Text style={styles.testBannerNote}>
-            ⚠️ Do not use 4111 1111... (international cards are disabled on this test account). Do not tap GPay in emulator.
-          </Text>
         </View>
 
         {/* WebView */}
@@ -291,47 +276,6 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerTitle: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   closeBtn: { padding: 4 },
-  testBanner: {
-    backgroundColor: '#FAF5EE',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E6DCB8',
-    gap: 4,
-  },
-  testBannerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
-  },
-  testBannerTitle: {
-    fontSize: 11,
-    fontFamily: FONT_BODY_BOLD,
-    letterSpacing: 0.8,
-    color: '#8A6A1C',
-  },
-  testBannerItem: {
-    fontSize: 11.5,
-    fontFamily: FONT_BODY,
-    color: COLORS.textCoffee,
-    lineHeight: 16,
-  },
-  testBannerNote: {
-    fontSize: 10.5,
-    fontFamily: FONT_BODY,
-    color: '#8A5A1C',
-    lineHeight: 14,
-    marginTop: 2,
-  },
-  bold: {
-    fontFamily: FONT_BODY_BOLD,
-    color: COLORS.textCoffee,
-  },
-  successTag: {
-    fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
-  },
   webView: { flex: 1 },
   loaderContainer: {
     ...StyleSheet.absoluteFill,
