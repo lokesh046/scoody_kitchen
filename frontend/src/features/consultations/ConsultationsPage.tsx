@@ -1282,12 +1282,9 @@ export const ConsultationsPage: React.FC = () => {
                             <span className="inline-block font-body text-[9px] uppercase tracking-wider font-bold text-herb bg-herb/10 px-2 py-0.5 rounded-xs mb-1">
                               {d.specialization}
                             </span>
-                            <h3 className="font-display font-black text-lg text-ink truncate">
-                              {doctorName}
+                            <h3 className="font-body font-black text-lg text-ink truncate">
+                              {doctorName} <span className="font-bold text-sm">({d.qualification})</span>
                             </h3>
-                            <p className="font-body font-bold text-sm text-ink truncate">
-                              {d.qualification}
-                            </p>
                           </div>
                         </div>
 
