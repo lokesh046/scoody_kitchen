@@ -741,16 +741,15 @@ export const ConsultationsPage: React.FC = () => {
     </Link>
   );
 
-  const vetsNearMeSection = isGpsEnabled && (
-    <div className="space-y-5">
-      {/* Full-bleed banner: headline + location/consult CTA on the left, brand mascot art bleeding off the right edge. */}
-      <div className="-mx-4 md:-mx-8 relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#fde6d2_91.15%,#fdf7ef_91.15%)]">
-        <div className="relative z-10 px-4 pt-2 pb-8 sm:pl-[4%] sm:pr-[44%] lg:pt-3 lg:pb-10">
-          <div className="min-w-0 space-y-3">
-            {returnHomeLink}
-            <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)] tracking-tight text-ink leading-[1.05]">
-              Find a vet nearby
-            </h1>
+  const vetBanner = (
+    <div className="-mx-4 md:-mx-8 relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#fde6d2_91.15%,#fdf7ef_91.15%)]">
+      <div className="relative z-10 px-4 pt-2 pb-8 sm:pl-[4%] sm:pr-[44%] lg:pt-3 lg:pb-10">
+        <div className="min-w-0 space-y-3">
+          {returnHomeLink}
+          <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)] tracking-tight text-ink leading-[1.05]">
+            {pageMode === 'nearby' ? 'Find a vet nearby' : 'Veterinary consultations'}
+          </h1>
+          {pageMode === 'nearby' ? (
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
@@ -798,17 +797,41 @@ export const ConsultationsPage: React.FC = () => {
                 </button>
               )}
             </div>
-          </div>
+          ) : (
+            <>
+              <p className="text-sm leading-relaxed text-ink sm:text-base">
+                Book a live video consultation with a verified vet or pet nutritionist.
+              </p>
+              {vet.gps !== 'hide' && (
+                <button
+                  type="button"
+                  disabled={!isGpsEnabled}
+                  onClick={() => setPageMode('nearby')}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#123d29] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0c3020] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Compass className="h-4 w-4" />
+                  Find a vet nearby
+                  {!isGpsEnabled && (vet.gps === 'coming_soon' ? ' · Coming soon' : ' · Unavailable')}
+                </button>
+              )}
+            </>
+          )}
         </div>
-        <img
-          src="/images/hero/vet-finder-beagle-tabby.webp"
-          alt=""
-          aria-hidden="true"
-          width={717}
-          height={271}
-          className="pointer-events-none absolute right-0 top-[91.15%] hidden h-auto max-h-full w-auto max-w-[43%] -translate-y-[91.15%] sm:block [mask-image:linear-gradient(to_right,transparent,black_10%)]"
-        />
       </div>
+      <img
+        src="/images/hero/vet-finder-beagle-tabby.webp"
+        alt=""
+        aria-hidden="true"
+        width={717}
+        height={271}
+        className="pointer-events-none absolute right-0 top-[91.15%] hidden h-auto max-h-full w-auto max-w-[43%] -translate-y-[91.15%] sm:block [mask-image:linear-gradient(to_right,transparent,black_10%)]"
+      />
+    </div>
+  );
+
+  const vetsNearMeSection = isGpsEnabled && (
+    <div className="space-y-5">
+      {vetBanner}
 
       {/* Category toggle + radius, in a clean strip right under the banner. */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-cardboard border-opacity-50 pb-4">
@@ -1103,43 +1126,10 @@ export const ConsultationsPage: React.FC = () => {
           </div>
         ) : (
         <>
-        <section className="relative isolate -mx-4 overflow-hidden bg-[#ffdbc6] text-left md:-mx-8">
-          <img
-            src="/images/hero/online-vet-visit.webp"
-            alt=""
-            width={924}
-            height={357}
-            className="absolute inset-y-0 right-0 hidden h-full w-[52%] object-cover object-center [mask-image:linear-gradient(to_right,transparent,black_15%)] md:block"
-          />
-          <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6 md:py-5">
-            <div className="space-y-3 md:w-[47%]">
-              {returnHomeLink}
-              <h1 className="font-serif text-4xl font-bold leading-none tracking-tight text-ink lg:text-6xl">
-                Veterinary consultations
-              </h1>
-              <p className="text-sm leading-relaxed text-ink sm:text-base">
-                Book a live video consultation with a verified vet or pet nutritionist.
-              </p>
-              {vet.gps !== 'hide' && (
-                <button
-                  type="button"
-                  disabled={!isGpsEnabled}
-                  onClick={() => setPageMode('nearby')}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-ink/25 px-4 text-sm font-bold text-ink hover:bg-paper/50 disabled:opacity-60"
-                >
-                  <Compass className="h-4 w-4" />
-                  Find a vet nearby
-                  {!isGpsEnabled && (vet.gps === 'coming_soon' ? ' · Coming soon' : ' · Unavailable')}
-                </button>
-              )}
-            </div>
-          </div>
-          <img src="/images/hero/online-vet-visit.webp" alt="" width={924} height={357}
-            className="block max-h-40 w-full object-cover object-center md:hidden" />
-        </section>
+        <div className="mb-8 text-left">{vetBanner}</div>
 
         {/* Binder Tab Navigation Bar */}
-        <div className="mx-auto max-w-7xl flex border-b border-cardboard mb-6 font-body text-sm font-semibold overflow-x-auto custom-scrollbar">
+        <div className="flex border-b border-cardboard border-opacity-35 mb-8 font-mono text-xs uppercase tracking-wider font-bold overflow-x-auto custom-scrollbar">
           <button
             type="button"
             onClick={() => {
@@ -1148,12 +1138,12 @@ export const ConsultationsPage: React.FC = () => {
             }}
             className={`px-5 py-3.5 border-b-2 transition-all flex items-center space-x-2 shrink-0 cursor-pointer ${
               activeSection === 'directory'
-                ? 'border-[#18452f] text-[#18452f] font-bold'
+                ? 'border-turmeric text-ink bg-paperLight font-black shadow-xs'
                 : 'border-transparent text-ink opacity-60 hover:opacity-100 hover:text-turmeric'
             }`}
           >
             <Stethoscope className="w-4 h-4 text-turmeric" />
-            <span>Find a specialist</span>
+            <span>Specialist Directory</span>
             <span className="text-[10px] bg-cardboard/30 px-1.5 py-0.5 rounded-sm font-mono">{doctors.length}</span>
           </button>
           
@@ -1162,12 +1152,12 @@ export const ConsultationsPage: React.FC = () => {
             onClick={() => setActiveSection('sessions')}
             className={`px-5 py-3.5 border-b-2 transition-all flex items-center space-x-2 shrink-0 cursor-pointer ${
               activeSection === 'sessions'
-                ? 'border-[#18452f] text-[#18452f] font-bold'
+                ? 'border-turmeric text-ink bg-paperLight font-black shadow-xs'
                 : 'border-transparent text-ink opacity-60 hover:opacity-100 hover:text-turmeric'
             }`}
           >
             <CalendarIcon className="w-4 h-4 text-turmeric" />
-            <span>My consultations</span>
+            <span>Session Ledger</span>
             <span className="text-[10px] bg-cardboard/30 px-1.5 py-0.5 rounded-sm font-mono">{consultations.length}</span>
           </button>
 
@@ -1181,12 +1171,12 @@ export const ConsultationsPage: React.FC = () => {
             }}
             className={`px-5 py-3.5 border-b-2 transition-all flex items-center space-x-2 shrink-0 cursor-pointer ${
               activeSection === 'book'
-                ? 'border-[#18452f] text-[#18452f] font-bold'
+                ? 'border-turmeric text-ink bg-paperLight font-black shadow-xs'
                 : 'border-transparent text-ink opacity-60 hover:opacity-100 hover:text-turmeric'
             }`}
           >
             <Clock className="w-4 h-4 text-turmeric" />
-            <span>Schedule appointment</span>
+            <span>Schedule Appointment</span>
           </button>
         </div>
 
@@ -1194,24 +1184,24 @@ export const ConsultationsPage: React.FC = () => {
         {activeSection === 'directory' && (
           <div className="max-w-7xl mx-auto space-y-8 text-left animate-fade-in">
             {/* Search & Filter Toolbar — one scannable row instead of a boxed, labeled form. */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
-              <div className="relative min-w-0 sm:col-span-2 lg:col-span-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative flex-1 min-w-[220px]">
                 <Search className="w-3.5 h-3.5 text-ink/35 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  id="search-directory" aria-label="Search specialists"
+                  id="search-directory"
                   placeholder="Search by name, qualification, or clinic..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 border border-cardboard rounded-sm min-h-11 min-w-0 bg-paperLight font-body text-sm text-ink placeholder-ink/40 focus:outline-none focus:border-turmeric transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink placeholder-ink/40 focus:outline-none focus:border-turmeric transition-colors"
                 />
               </div>
 
               <select
-                id="city-filter" aria-label="Clinic city"
+                id="city-filter"
                 value={selectedCityFilter}
                 onChange={(e) => setSelectedCityFilter(e.target.value)}
-                className="px-4 py-2.5 border border-cardboard rounded-sm min-h-11 min-w-0 bg-paperLight font-body text-sm text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
+                className="px-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
               >
                 <option value="">All Cities ({uniqueCities.length})</option>
                 {uniqueCities.map((city) => (
@@ -1220,10 +1210,10 @@ export const ConsultationsPage: React.FC = () => {
               </select>
 
               <select
-                id="specialization-filter" aria-label="Specialization"
+                id="specialization-filter"
                 value={selectedSpecializationFilter}
                 onChange={(e) => setSelectedSpecializationFilter(e.target.value)}
-                className="px-4 py-2.5 border border-cardboard rounded-sm min-h-11 min-w-0 bg-paperLight font-body text-sm text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
+                className="px-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
               >
                 <option value="">All Specializations ({uniqueSpecializations.length})</option>
                 {uniqueSpecializations.map((spec) => (
@@ -1237,7 +1227,7 @@ export const ConsultationsPage: React.FC = () => {
               <div className="py-20 text-center space-y-4">
                 <Loader2 className="w-8 h-8 text-turmeric animate-spin mx-auto" />
                 <p className="font-mono text-[11px] uppercase tracking-wider text-herb font-bold animate-pulse">
-                  Loading specialists…
+                  Retrieving certified specialist ledger...
                 </p>
               </div>
             ) : doctors.length === 0 ? (
@@ -1258,20 +1248,23 @@ export const ConsultationsPage: React.FC = () => {
                   }}
                   className="bg-turmeric text-ink font-body font-bold text-xs uppercase px-5 py-2.5 rounded-sm tracking-wide hover-bounce cursor-pointer"
                 >
-                  Reset filters
+                  Reset Filter Ledger
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {doctors.map((d: any) => {
                   const doctorName = `Dr. ${d.user?.first_name || 'Specialist'} ${d.user?.last_name || ''}`.trim();
                   const doctorImg = getDoctorAvatarUrl(d);
                   return (
                     <div
                       key={d.id}
-                      className="border border-cardboard bg-paperLight rounded-sm shadow-xs flex flex-col justify-between overflow-hidden relative group hover:border-turmeric transition-colors"
+                      className="border border-cardboard border-opacity-40 bg-paperLight rounded-sm shadow-xs flex flex-col justify-between overflow-hidden relative group hover:border-turmeric transition-colors"
                     >
-                      <div className="p-5 sm:p-6 space-y-4 flex-grow">
+                      {/* Left vertical notebook spine motif */}
+                      <div className="absolute left-1 top-0 bottom-0 border-l border-dashed border-cardboard opacity-30"></div>
+
+                      <div className="p-6 pl-8 space-y-4 flex-grow">
                         {/* Top Doctor Avatar & Info Header */}
                         <div className="flex items-start space-x-4">
                           <DoctorAvatar
@@ -1286,7 +1279,7 @@ export const ConsultationsPage: React.FC = () => {
                             <span className="inline-block font-body text-[9px] uppercase tracking-wider font-bold text-herb bg-herb/10 px-2 py-0.5 rounded-xs mb-1">
                               {d.specialization}
                             </span>
-                            <h3 className="font-serif font-bold text-2xl text-ink break-words">
+                            <h3 className="font-display font-black text-lg text-ink truncate">
                               {doctorName}
                             </h3>
                             <p className="font-body font-bold text-sm text-ink truncate">
@@ -1303,37 +1296,37 @@ export const ConsultationsPage: React.FC = () => {
                         <hr className="border-t border-dashed border-cardboard border-opacity-35" />
 
                         {/* Metadata Grid */}
-                        <div className="grid grid-cols-3 gap-2 font-body text-sm text-left bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
+                        <div className="grid grid-cols-3 gap-2 font-body text-[10px] text-center bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
                           <div>
-                            <span className="text-xs text-ink opacity-60 block font-bold">Experience</span>
+                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Experience</span>
                             <span className="font-bold text-ink">{d.experience_years} Yrs</span>
                           </div>
                           <div>
-                            <span className="text-xs text-ink opacity-60 block font-bold">Clinic City</span>
+                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Clinic City</span>
                             <span className="font-bold text-ink truncate block">{d.clinic?.city || 'Chennai'}</span>
                           </div>
                           <div>
-                            <span className="text-xs text-ink opacity-60 block font-bold">Consult Fee</span>
+                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Consult Fee</span>
                             <span className="font-bold text-herb">₹{parseFloat(d.consultation_fee).toFixed(2)}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* Action Buttons */}
-                      <div className="border-t border-cardboard border-opacity-35 p-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+                      <div className="border-t border-cardboard border-opacity-35 p-3.5 pl-8 bg-paper/40 flex space-x-2.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => setInspectingDoctorId(d.id)}
-                          className="underline text-[#18452f] font-body font-bold text-sm py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors"
+                          className="flex-1 border border-cardboard border-opacity-60 hover:bg-paper text-ink font-body font-bold text-xs uppercase py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors"
                         >
-                          View bio & shifts
+                          View Bio & Shifts
                         </button>
                         <button
                           type="button"
                           onClick={() => handleStartBooking(d.id)}
-                          className="px-6 bg-[#18452f] hover:bg-[#103521] text-white font-body font-bold text-sm py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors shadow-xs"
+                          className="flex-1 bg-herb hover:bg-herb/90 text-white font-body font-bold text-xs uppercase py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors shadow-xs"
                         >
-                          Book slot
+                          Book Slot
                         </button>
                       </div>
                     </div>
