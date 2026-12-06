@@ -381,6 +381,20 @@ export const PetsPage: React.FC = () => {
     queryFn: fetchMyPets,
   });
 
+  // Pet Ledger pagination — /pets isn't server-paginated (a user's own pet count is small
+  // enough that fetching the full list is fine), so this just pages the already-fetched array
+  // client-side, 7 per page, matching the Session Ledger's page size.
+  const LEDGER_PAGE_SIZE = 7;
+  const [ledgerPage, setLedgerPage] = useState(1);
+  const ledgerTotalPages = Math.max(1, Math.ceil((pets?.length || 0) / LEDGER_PAGE_SIZE));
+  useEffect(() => {
+    setLedgerPage((p) => Math.min(p, ledgerTotalPages));
+  }, [ledgerTotalPages]);
+  const pagedPets = (pets || []).slice(
+    (ledgerPage - 1) * LEDGER_PAGE_SIZE,
+    ledgerPage * LEDGER_PAGE_SIZE,
+  );
+
   // Create Pet Mutation
   const createMutation = useMutation({
     mutationFn: (petData: any) => createPet(petData),
@@ -748,7 +762,7 @@ export const PetsPage: React.FC = () => {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {pets.map((pet) => (
+                {pagedPets.map((pet) => (
                   <div 
                     key={pet.id} 
                     className="bg-paperLight border border-cardboard border-opacity-40 p-6 pl-8 rounded-sm shadow-xs hover:border-turmeric transition-colors relative overflow-hidden flex flex-col justify-between"
@@ -854,6 +868,31 @@ export const PetsPage: React.FC = () => {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+            {ledgerTotalPages > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold">
+                  Page {ledgerPage} of {ledgerTotalPages} · {pets?.length || 0} total
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
+                    disabled={ledgerPage <= 1}
+                    className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
+                  >
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLedgerPage((p) => Math.min(ledgerTotalPages, p + 1))}
+                    disabled={ledgerPage >= ledgerTotalPages}
+                    className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             )}
           </div>
