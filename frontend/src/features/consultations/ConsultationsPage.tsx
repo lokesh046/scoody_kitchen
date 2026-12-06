@@ -1150,6 +1150,42 @@ export const ConsultationsPage: React.FC = () => {
           </div>
         ) : (
         <>
+        {/* Banner: same treatment as the Locate Your Vet page, adapted for online consults. */}
+        <div className="-mx-4 md:-mx-8 relative overflow-hidden bg-turmeric/15 mb-8">
+          <div className="px-4 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-10 flex items-start justify-between gap-6 flex-wrap">
+            <div className="min-w-0 flex-1 space-y-4 max-w-xl">
+              <h1 className="font-display font-black text-3xl sm:text-5xl text-ink leading-[1.05]">
+                Talk to a vet online
+              </h1>
+              <p className="font-body text-sm text-ink/60 max-w-md">
+                Book a live video consultation with a verified vet or nutritionist — no travel, no waiting room.
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-2 border border-cardboard rounded-full bg-paper px-4 py-2.5">
+                  <Stethoscope className="w-4 h-4 text-herb shrink-0" />
+                  <span className="font-body text-sm font-bold text-ink">{doctors.length} specialists available</span>
+                </div>
+                {vet.gps === 'on' && (
+                  <button
+                    type="button"
+                    onClick={() => setPageMode('nearby')}
+                    className="shrink-0 bg-ink hover:bg-ink/90 text-white font-body text-sm px-5 py-2.5 font-bold rounded-full flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <Compass className="w-4 h-4" />
+                    <span>Find a vet nearby</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          <img
+            src="/images/hero/vet-finder-beagle-tabby.webp"
+            alt=""
+            aria-hidden="true"
+            className="hidden sm:block absolute right-2 md:right-6 bottom-0 w-40 md:w-56 lg:w-64 h-auto object-contain translate-y-3"
+          />
+        </div>
+
         {/* Binder Tab Navigation Bar */}
         <div className="flex border-b border-cardboard border-opacity-35 mb-8 font-mono text-xs uppercase tracking-wider font-bold overflow-x-auto custom-scrollbar">
           <button
@@ -1205,58 +1241,43 @@ export const ConsultationsPage: React.FC = () => {
         {/* 1. DIRECTORY SECTION */}
         {activeSection === 'directory' && (
           <div className="max-w-7xl mx-auto space-y-8 text-left animate-fade-in">
-            {/* Search & Filter Toolbar */}
-            <div className="bg-paperLight border border-cardboard border-opacity-40 p-5 rounded-sm shadow-xs grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-              {/* Search Bar */}
-              <div className="md:col-span-6 flex flex-col space-y-1.5">
-                <label htmlFor="search-directory" className="font-mono text-[10px] uppercase font-bold text-paprika tracking-wider">
-                  Search Specialist:
-                </label>
+            {/* Search & Filter Toolbar — one scannable row instead of a boxed, labeled form. */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative flex-1 min-w-[220px]">
+                <Search className="w-3.5 h-3.5 text-ink/35 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   id="search-directory"
-                  placeholder="Search doctor by name, qualification, or clinic..."
+                  placeholder="Search by name, qualification, or clinic..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-cardboard border-opacity-60 rounded-sm bg-paper font-body text-xs text-ink placeholder-cardboard focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink placeholder-ink/40 focus:outline-none focus:border-turmeric transition-colors"
                 />
               </div>
 
-              {/* City Filter */}
-              <div className="md:col-span-3 flex flex-col space-y-1.5">
-                <label htmlFor="city-filter" className="font-mono text-[10px] uppercase font-bold text-paprika tracking-wider">
-                  Clinic City:
-                </label>
-                <select
-                  id="city-filter"
-                  value={selectedCityFilter}
-                  onChange={(e) => setSelectedCityFilter(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-cardboard border-opacity-60 rounded-sm bg-paper font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors cursor-pointer"
-                >
-                  <option value="">All Cities ({uniqueCities.length})</option>
-                  {uniqueCities.map((city) => (
-                    <option key={city} value={city}>{city}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                id="city-filter"
+                value={selectedCityFilter}
+                onChange={(e) => setSelectedCityFilter(e.target.value)}
+                className="px-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
+              >
+                <option value="">All Cities ({uniqueCities.length})</option>
+                {uniqueCities.map((city) => (
+                  <option key={city} value={city}>{city}</option>
+                ))}
+              </select>
 
-              {/* Specialization Filter */}
-              <div className="md:col-span-3 flex flex-col space-y-1.5">
-                <label htmlFor="specialization-filter" className="font-mono text-[10px] uppercase font-bold text-paprika tracking-wider">
-                  Specialization:
-                </label>
-                <select
-                  id="specialization-filter"
-                  value={selectedSpecializationFilter}
-                  onChange={(e) => setSelectedSpecializationFilter(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-cardboard border-opacity-60 rounded-sm bg-paper font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors cursor-pointer"
-                >
-                  <option value="">All Specializations ({uniqueSpecializations.length})</option>
-                  {uniqueSpecializations.map((spec) => (
-                    <option key={spec} value={spec}>{spec}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                id="specialization-filter"
+                value={selectedSpecializationFilter}
+                onChange={(e) => setSelectedSpecializationFilter(e.target.value)}
+                className="px-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
+              >
+                <option value="">All Specializations ({uniqueSpecializations.length})</option>
+                {uniqueSpecializations.map((spec) => (
+                  <option key={spec} value={spec}>{spec}</option>
+                ))}
+              </select>
             </div>
 
             {/* Results Grid */}
@@ -1289,82 +1310,60 @@ export const ConsultationsPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {doctors.map((d: any) => {
                   const doctorName = `Dr. ${d.user?.first_name || 'Specialist'} ${d.user?.last_name || ''}`.trim();
                   const doctorImg = getDoctorAvatarUrl(d);
                   return (
-                    <div 
-                      key={d.id} 
-                      className="border border-cardboard border-opacity-40 bg-paperLight rounded-sm shadow-xs flex flex-col justify-between overflow-hidden relative group hover:border-turmeric transition-colors"
+                    <div
+                      key={d.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setInspectingDoctorId(d.id)}
+                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setInspectingDoctorId(d.id)}
+                      className="text-left border border-cardboard rounded-md bg-paperLight p-3.5 hover:border-turmeric hover:shadow-xs transition-all cursor-pointer flex gap-3.5"
                     >
-                      {/* Left vertical notebook spine motif */}
-                      <div className="absolute left-1 top-0 bottom-0 border-l border-dashed border-cardboard opacity-30"></div>
+                      <DoctorAvatar
+                        src={doctorImg}
+                        name={doctorName}
+                        className="w-20 h-20"
+                        shape="circle"
+                        initialsClassName="font-display font-black text-2xl text-turmeric"
+                      />
 
-                      <div className="p-6 pl-8 space-y-4 flex-grow">
-                        {/* Top Doctor Avatar & Info Header */}
-                        <div className="flex items-start space-x-4">
-                          <DoctorAvatar
-                            src={doctorImg}
-                            name={doctorName}
-                            className="w-16 h-16"
-                            shape="circle"
-                            initialsClassName="font-display font-black text-2xl text-turmeric"
-                          />
-                          
-                          <div className="min-w-0 flex-1">
-                            <span className="inline-block font-body text-[9px] uppercase tracking-wider font-bold text-herb bg-herb/10 px-2 py-0.5 rounded-xs mb-1">
-                              {d.specialization}
-                            </span>
-                            <h3 className="font-display font-black text-lg text-ink truncate">
-                              {doctorName}
-                            </h3>
-                            <p className="font-body font-bold text-sm text-ink truncate">
-                              {d.qualification}
-                            </p>
-                          </div>
+                      <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-body text-sm font-bold text-ink truncate">{doctorName}</span>
+                          <span className="font-mono text-[9px] font-bold text-ink/50 bg-paper border border-cardboard rounded-full px-2 py-0.5 shrink-0">
+                            {d.experience_years} yrs
+                          </span>
                         </div>
 
-                        {/* Bio summary */}
-                        <p className="font-body text-xs text-ink opacity-80 line-clamp-2 leading-relaxed">
-                          {d.bio || 'Dedicated clinical nutritionist specializing in canine allergies, small-batch recovery diets, and digestive balance.'}
+                        <span className="inline-flex items-center font-mono text-[8px] uppercase font-bold text-herb bg-herb/15 rounded-full px-2 py-0.5 w-fit">
+                          {d.specialization}
+                        </span>
+
+                        <p className="font-body text-xs text-ink/70">{d.qualification}</p>
+                        <p className="font-body text-xs text-ink/60 line-clamp-1">
+                          {d.bio || `Clinic City: ${d.clinic?.city || 'Chennai'}`}
                         </p>
 
-                        <hr className="border-t border-dashed border-cardboard border-opacity-35" />
-
-                        {/* Metadata Grid */}
-                        <div className="grid grid-cols-3 gap-2 font-body text-[10px] text-center bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
-                          <div>
-                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Experience</span>
-                            <span className="font-bold text-ink">{d.experience_years} Yrs</span>
-                          </div>
-                          <div>
-                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Clinic City</span>
-                            <span className="font-bold text-ink truncate block">{d.clinic?.city || 'Chennai'}</span>
-                          </div>
-                          <div>
-                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Consult Fee</span>
-                            <span className="font-bold text-herb">₹{parseFloat(d.consultation_fee).toFixed(2)}</span>
-                          </div>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="font-mono text-[9px] uppercase font-bold text-turmeric">
+                            ₹{parseFloat(d.consultation_fee).toFixed(2)} consultation
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStartBooking(d.id);
+                            }}
+                            className="inline-flex items-center gap-1.5 bg-herb hover:bg-herb/90 text-white font-mono text-[9px] uppercase font-bold px-3.5 py-2 rounded-full cursor-pointer transition-colors"
+                          >
+                            Book Slot
+                            <ChevronRight className="w-3 h-3" />
+                          </button>
                         </div>
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="border-t border-cardboard border-opacity-35 p-3.5 pl-8 bg-paper/40 flex space-x-2.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setInspectingDoctorId(d.id)}
-                          className="flex-1 border border-cardboard border-opacity-60 hover:bg-paper text-ink font-body font-bold text-xs uppercase py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors"
-                        >
-                          View Bio & Shifts
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleStartBooking(d.id)}
-                          className="flex-1 bg-herb hover:bg-herb/90 text-white font-body font-bold text-xs uppercase py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors shadow-xs"
-                        >
-                          Book Slot
-                        </button>
                       </div>
                     </div>
                   );
