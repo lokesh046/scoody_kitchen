@@ -129,6 +129,18 @@ export const ConsultationsPage: React.FC = () => {
   const [selectedSpecializationFilter, setSelectedSpecializationFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED'>('ALL');
 
+  // Pagination — both the Specialist Directory and the Session Ledger are server-paginated
+  // (20/page); reset to page 1 whenever the filter that shapes the result set changes, so a
+  // narrower search/status never leaves the view stranded on a now out-of-range page.
+  const [directoryPage, setDirectoryPage] = useState(1);
+  const [sessionsPage, setSessionsPage] = useState(1);
+  useEffect(() => {
+    setDirectoryPage(1);
+  }, [searchQuery, selectedCityFilter, selectedSpecializationFilter]);
+  useEffect(() => {
+    setSessionsPage(1);
+  }, [statusFilter]);
+
   // Nearby Vets Finder States ("Vets Near Me" — registered vets merged
   // with real-world clinics from Google Places)
   const mapRef = useRef<MapRefHandle | null>(null);
@@ -191,8 +203,9 @@ export const ConsultationsPage: React.FC = () => {
   const uniqueSpecializations = Array.from(new Set(allDoctors.map(d => d.specialization).filter(Boolean))) as string[];
 
   const { data: doctorsData, isLoading: isDoctorsLoading } = useQuery({
-    queryKey: ['doctors', searchQuery, selectedCityFilter, selectedSpecializationFilter],
+    queryKey: ['doctors', searchQuery, selectedCityFilter, selectedSpecializationFilter, directoryPage],
     queryFn: () => fetchDoctors({
+      page: directoryPage,
       search: searchQuery || undefined,
       city: selectedCityFilter || undefined,
       specialization: selectedSpecializationFilter || undefined,
@@ -200,8 +213,8 @@ export const ConsultationsPage: React.FC = () => {
   });
 
   const { data: consultationsData, isLoading: isConsultationsLoading } = useQuery({
-    queryKey: ['consultations'],
-    queryFn: () => fetchMyConsultations(),
+    queryKey: ['consultations', sessionsPage],
+    queryFn: () => fetchMyConsultations({ page: sessionsPage }),
   });
 
   const doctors = doctorsData?.items || [];
@@ -722,6 +735,40 @@ export const ConsultationsPage: React.FC = () => {
   const getCountForStatus = (status: 'ALL' | 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED') => {
     if (status === 'ALL') return consultations.length;
     return consultations.filter((c: any) => c.status.toUpperCase() === status).length;
+  };
+
+  // Shared pager for the Specialist Directory and the Session Ledger — both are server-paginated
+  // 20-at-a-time lists; renders nothing for a single-page result set.
+  const renderPager = (
+    meta: { page: number; pages: number; total: number } | undefined,
+    setPage: (page: number) => void,
+  ) => {
+    if (!meta || meta.pages <= 1) return null;
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold">
+          Page {meta.page} of {meta.pages} · {meta.total} total
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPage(Math.max(1, meta.page - 1))}
+            disabled={meta.page <= 1}
+            className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            onClick={() => setPage(Math.min(meta.pages, meta.page + 1))}
+            disabled={meta.page >= meta.pages}
+            className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    );
   };
 
   // Vets Near Me — a real, visible section shown right at the top of the
@@ -1334,6 +1381,7 @@ export const ConsultationsPage: React.FC = () => {
                 })}
               </div>
             )}
+            {renderPager(doctorsData, setDirectoryPage)}
           </div>
         )}
 
@@ -1500,6 +1548,7 @@ export const ConsultationsPage: React.FC = () => {
                     })}
                   </div>
                 )}
+                {renderPager(consultationsData, setSessionsPage)}
               </div>
 
               {/* Right Column (3 cols): Status Filter Card */}
