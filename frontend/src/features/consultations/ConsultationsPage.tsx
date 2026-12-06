@@ -1310,60 +1310,82 @@ export const ConsultationsPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {doctors.map((d: any) => {
                   const doctorName = `Dr. ${d.user?.first_name || 'Specialist'} ${d.user?.last_name || ''}`.trim();
                   const doctorImg = getDoctorAvatarUrl(d);
                   return (
                     <div
                       key={d.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => setInspectingDoctorId(d.id)}
-                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setInspectingDoctorId(d.id)}
-                      className="text-left border border-cardboard rounded-md bg-paperLight p-3.5 hover:border-turmeric hover:shadow-xs transition-all cursor-pointer flex gap-3.5"
+                      className="border border-cardboard border-opacity-40 bg-paperLight rounded-sm shadow-xs flex flex-col justify-between overflow-hidden relative group hover:border-turmeric transition-colors"
                     >
-                      <DoctorAvatar
-                        src={doctorImg}
-                        name={doctorName}
-                        className="w-20 h-20"
-                        shape="circle"
-                        initialsClassName="font-display font-black text-2xl text-turmeric"
-                      />
+                      {/* Left vertical notebook spine motif */}
+                      <div className="absolute left-1 top-0 bottom-0 border-l border-dashed border-cardboard opacity-30"></div>
 
-                      <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="font-body text-sm font-bold text-ink truncate">{doctorName}</span>
-                          <span className="font-mono text-[9px] font-bold text-ink/50 bg-paper border border-cardboard rounded-full px-2 py-0.5 shrink-0">
-                            {d.experience_years} yrs
-                          </span>
+                      <div className="p-6 pl-8 space-y-4 flex-grow">
+                        {/* Top Doctor Avatar & Info Header */}
+                        <div className="flex items-start space-x-4">
+                          <DoctorAvatar
+                            src={doctorImg}
+                            name={doctorName}
+                            className="w-16 h-16"
+                            shape="circle"
+                            initialsClassName="font-display font-black text-2xl text-turmeric"
+                          />
+
+                          <div className="min-w-0 flex-1">
+                            <span className="inline-block font-body text-[9px] uppercase tracking-wider font-bold text-herb bg-herb/10 px-2 py-0.5 rounded-xs mb-1">
+                              {d.specialization}
+                            </span>
+                            <h3 className="font-display font-black text-lg text-ink truncate">
+                              {doctorName}
+                            </h3>
+                            <p className="font-body font-bold text-sm text-ink truncate">
+                              {d.qualification}
+                            </p>
+                          </div>
                         </div>
 
-                        <span className="inline-flex items-center font-mono text-[8px] uppercase font-bold text-herb bg-herb/15 rounded-full px-2 py-0.5 w-fit">
-                          {d.specialization}
-                        </span>
-
-                        <p className="font-body text-xs text-ink/70">{d.qualification}</p>
-                        <p className="font-body text-xs text-ink/60 line-clamp-1">
-                          {d.bio || `Clinic City: ${d.clinic?.city || 'Chennai'}`}
+                        {/* Bio summary */}
+                        <p className="font-body text-xs text-ink opacity-80 line-clamp-2 leading-relaxed">
+                          {d.bio || 'Dedicated clinical nutritionist specializing in canine allergies, small-batch recovery diets, and digestive balance.'}
                         </p>
 
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <span className="font-mono text-[9px] uppercase font-bold text-turmeric">
-                            ₹{parseFloat(d.consultation_fee).toFixed(2)} consultation
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleStartBooking(d.id);
-                            }}
-                            className="inline-flex items-center gap-1.5 bg-herb hover:bg-herb/90 text-white font-mono text-[9px] uppercase font-bold px-3.5 py-2 rounded-full cursor-pointer transition-colors"
-                          >
-                            Book Slot
-                            <ChevronRight className="w-3 h-3" />
-                          </button>
+                        <hr className="border-t border-dashed border-cardboard border-opacity-35" />
+
+                        {/* Metadata Grid */}
+                        <div className="grid grid-cols-3 gap-2 font-body text-[10px] text-center bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
+                          <div>
+                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Experience</span>
+                            <span className="font-bold text-ink">{d.experience_years} Yrs</span>
+                          </div>
+                          <div>
+                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Clinic City</span>
+                            <span className="font-bold text-ink truncate block">{d.clinic?.city || 'Chennai'}</span>
+                          </div>
+                          <div>
+                            <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Consult Fee</span>
+                            <span className="font-bold text-herb">₹{parseFloat(d.consultation_fee).toFixed(2)}</span>
+                          </div>
                         </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="border-t border-cardboard border-opacity-35 p-3.5 pl-8 bg-paper/40 flex space-x-2.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setInspectingDoctorId(d.id)}
+                          className="flex-1 border border-cardboard border-opacity-60 hover:bg-paper text-ink font-body font-bold text-xs uppercase py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors"
+                        >
+                          View Bio & Shifts
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStartBooking(d.id)}
+                          className="flex-1 bg-herb hover:bg-herb/90 text-white font-body font-bold text-xs uppercase py-2.5 rounded-sm tracking-wide text-center cursor-pointer transition-colors shadow-xs"
+                        >
+                          Book Slot
+                        </button>
                       </div>
                     </div>
                   );
