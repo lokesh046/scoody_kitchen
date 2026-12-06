@@ -37,10 +37,10 @@ export interface DoctorResponse {
 
 export interface PaginatedDoctorResponse {
   items: DoctorResponse[];
-  total: number;
   page: number;
   limit: number;
-  pages: number;
+  total_items: number;
+  total_pages: number;
 }
 
 export interface DoctorSlotsResponse {
@@ -101,10 +101,10 @@ export interface ConsultationResponse {
 
 export interface PaginatedConsultationResponse {
   items: ConsultationResponse[];
-  total: number;
   page: number;
   limit: number;
-  pages: number;
+  total_items: number;
+  total_pages: number;
 }
 
 export const fetchDoctors = async (params: { 

@@ -740,14 +740,14 @@ export const ConsultationsPage: React.FC = () => {
   // Shared pager for the Specialist Directory and the Session Ledger — both are server-paginated
   // 20-at-a-time lists; renders nothing for a single-page result set.
   const renderPager = (
-    meta: { page: number; pages: number; total: number } | undefined,
+    meta: { page: number; total_pages: number; total_items: number } | undefined,
     setPage: (page: number) => void,
   ) => {
-    if (!meta || meta.pages <= 1) return null;
+    if (!meta || meta.total_pages <= 1) return null;
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold">
-          Page {meta.page} of {meta.pages} · {meta.total} total
+          Page {meta.page} of {meta.total_pages} · {meta.total_items} total
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -760,8 +760,8 @@ export const ConsultationsPage: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => setPage(Math.min(meta.pages, meta.page + 1))}
-            disabled={meta.page >= meta.pages}
+            onClick={() => setPage(Math.min(meta.total_pages, meta.page + 1))}
+            disabled={meta.page >= meta.total_pages}
             className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
           >
             Next
