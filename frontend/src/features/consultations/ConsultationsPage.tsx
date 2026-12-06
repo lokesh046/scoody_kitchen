@@ -110,8 +110,17 @@ export const ConsultationsPage: React.FC = () => {
   // "Consult Vet" lands on nearby clinics/pharmacies by default, with a
   // header toggle to switch into the video-call booking flow below --
   // unless the GPS-locator feature flag is off, in which case there's no
-  // nearby section to land on at all.
-  const [pageMode, setPageMode] = useState<'nearby' | 'consult'>(isGpsEnabled ? 'nearby' : 'consult');
+  // nearby section to land on at all. Persisted to sessionStorage so a
+  // refresh doesn't silently bounce the user back to "nearby".
+  const PAGE_MODE_KEY = 'consult_page_mode';
+  const [pageMode, setPageMode] = useState<'nearby' | 'consult'>(() => {
+    const saved = sessionStorage.getItem(PAGE_MODE_KEY);
+    if (saved === 'nearby' || saved === 'consult') return saved;
+    return isGpsEnabled ? 'nearby' : 'consult';
+  });
+  useEffect(() => {
+    sessionStorage.setItem(PAGE_MODE_KEY, pageMode);
+  }, [pageMode]);
   // Never sit on a side that is switched off (flags can finish loading after the first render).
   useEffect(() => {
     if (pageMode === 'nearby' && !isGpsEnabled && isBookingEnabled) setPageMode('consult');
