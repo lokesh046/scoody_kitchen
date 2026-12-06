@@ -129,17 +129,14 @@ export const ConsultationsPage: React.FC = () => {
   const [selectedSpecializationFilter, setSelectedSpecializationFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED'>('ALL');
 
-  // Pagination — both the Specialist Directory and the Session Ledger are server-paginated
-  // (20/page); reset to page 1 whenever the filter that shapes the result set changes, so a
-  // narrower search/status never leaves the view stranded on a now out-of-range page.
+  // Pagination — the Specialist Directory is server-paginated (20/page); reset to page 1
+  // whenever the filter that shapes the result set changes, so a narrower search never leaves
+  // the view stranded on a now out-of-range page. The Session Ledger instead just shows the 7
+  // most recent consultations, with no further paging (see fetchMyConsultations below).
   const [directoryPage, setDirectoryPage] = useState(1);
-  const [sessionsPage, setSessionsPage] = useState(1);
   useEffect(() => {
     setDirectoryPage(1);
   }, [searchQuery, selectedCityFilter, selectedSpecializationFilter]);
-  useEffect(() => {
-    setSessionsPage(1);
-  }, [statusFilter]);
 
   // Nearby Vets Finder States ("Vets Near Me" — registered vets merged
   // with real-world clinics from Google Places)
@@ -213,8 +210,8 @@ export const ConsultationsPage: React.FC = () => {
   });
 
   const { data: consultationsData, isLoading: isConsultationsLoading } = useQuery({
-    queryKey: ['consultations', sessionsPage],
-    queryFn: () => fetchMyConsultations({ page: sessionsPage }),
+    queryKey: ['consultations'],
+    queryFn: () => fetchMyConsultations({ limit: 7 }),
   });
 
   const doctors = doctorsData?.items || [];
@@ -1548,7 +1545,6 @@ export const ConsultationsPage: React.FC = () => {
                     })}
                   </div>
                 )}
-                {renderPager(consultationsData, setSessionsPage)}
               </div>
 
               {/* Right Column (3 cols): Status Filter Card */}
