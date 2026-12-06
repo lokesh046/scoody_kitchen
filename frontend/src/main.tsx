@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { installChunkPreloadRecovery } from './components/ChunkErrorBoundary.tsx'
+import { initPostHog } from './lib/posthog.ts'
 
 installChunkPreloadRecovery()
+initPostHog()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

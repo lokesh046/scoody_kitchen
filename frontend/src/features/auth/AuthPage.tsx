@@ -36,7 +36,7 @@ const triggerCornerConfetti = () => {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  const colors = ['#D34E36', '#E5A93C', '#3F5E4D', '#F9F6F0', '#8FA89B'];
+  const colors = ['#D34E36', '#E5A93C', '#17233D', '#F9F6F0', '#8FA89B'];
   interface Particle {
     x: number;
     y: number;

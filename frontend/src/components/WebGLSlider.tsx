@@ -71,7 +71,7 @@ export const WebGLSlider: React.FC<WebGLSliderProps> = ({ products }) => {
     const ctx = canvas.getContext('2d');
 
     if (ctx) {
-      // Brand gradient backgrounds (Scooby Cream to Tumeric/Forest Green highlight accents)
+      // Brand gradient backgrounds (Scooby Cream to Tumeric/Midnight Navy highlight accents)
       const grad = ctx.createLinearGradient(0, 0, 800, 600);
       grad.addColorStop(0, '#faf6ee'); // Cream Paper
       grad.addColorStop(1, '#e3d2bf'); // Biscuit Cardboard
@@ -79,11 +79,11 @@ export const WebGLSlider: React.FC<WebGLSliderProps> = ({ products }) => {
       ctx.fillRect(0, 0, 800, 600);
 
       // Add stylish ledger rules/borders
-      ctx.strokeStyle = '#2d4a22'; // Forest Green
+      ctx.strokeStyle = '#17233D'; // Midnight Navy
       ctx.lineWidth = 15;
       ctx.strokeRect(30, 30, 740, 540);
 
-      ctx.fillStyle = '#2d4a22';
+      ctx.fillStyle = '#17233D';
       ctx.font = 'bold 36px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(name.substring(0, 24), 400, 300);

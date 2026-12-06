@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatNaiveDateTime } from '../../utils/date';
@@ -26,12 +26,13 @@ import {
   ArrowLeft,
   Clock, Stethoscope, Loader2, AlertCircle, XCircle,
   Compass, Calendar as CalendarIcon, Star, Video,
-  CheckCircle2, ShieldCheck, ChevronRight, CreditCard, Receipt, MapPin, Navigation, Phone, Search, Pill,
+  CheckCircle2, ShieldCheck, ChevronRight, ChevronDown, CreditCard, Receipt, MapPin, Navigation, Phone, Search, Pill,
 } from 'lucide-react';
 import { submitDoctorReview } from '../../api/reviews';
 import { loadRazorpaySDK } from '../../utils/razorpay';
 import { useFeatureFlag, useVetAccess } from '../../hooks/useFeatureFlag';
 import { RouteUnavailable } from '../../components/RouteUnavailable';
+import { posthog } from '../../lib/posthog';
 import {
   DoctorAvatar,
   SuggestedDoctorsList,
@@ -387,6 +388,7 @@ export const ConsultationsPage: React.FC = () => {
   // back to IP) and immediately searches with it, in one click, rather
   // than making the user detect location and then separately press search.
   const handleFindVetsNearMe = () => {
+    posthog.capture('vet_locate_me_clicked');
     setSearchError('');
 
     const fallbackToIp = async () => {
@@ -531,6 +533,7 @@ export const ConsultationsPage: React.FC = () => {
   }, [inspectingDoctorId]);
 
   const handleStartBooking = (doctorId: number) => {
+    posthog.capture('vet_doctor_booking_started', { doctor_id: doctorId });
     setSelectedDoctorId(doctorId.toString());
     setIsDirectBooking(true);
     setBookingStep(1);
@@ -724,229 +727,184 @@ export const ConsultationsPage: React.FC = () => {
   // Vets Near Me — a real, visible section shown right at the top of the
   // Specialist Directory (the page's default landing view), not buried
   // inside the booking wizard where it's easy to never see at all.
+  // Shared by both the results list and the map's numbered markers, so
+  // clicking either a card or its pin opens the exact same detail view.
+  const openClinicResult = (clinic: NearbyClinicResult) =>
+    clinic.source === 'google'
+      ? handleOpenClinicDrawer(clinic)
+      : clinic.doctor_id && setSelectedDoctorId(clinic.doctor_id.toString());
+
+  const returnHomeLink = (
+    <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-ink/80 hover:text-ink hover:underline focus-visible:outline-2">
+      <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+      Return to home
+    </Link>
+  );
+
   const vetsNearMeSection = isGpsEnabled && (
     <div className="space-y-5">
-      {/* Category toggle */}
-      <div className="inline-flex border border-cardboard rounded-full overflow-hidden bg-paperLight">
-        <button
-          type="button"
-          onClick={() => handleChangeCategory('clinic')}
-          className={`flex items-center gap-1.5 px-4 py-2 font-mono text-[10px] uppercase font-bold tracking-wide cursor-pointer transition-colors ${
-            nearbyCategory === 'clinic' ? 'bg-herb text-white' : 'text-ink/60 hover:bg-paper'
-          }`}
-        >
-          <Stethoscope className="w-3.5 h-3.5" />
-          Clinics and Hospitals
-          {nearbyCategory === 'clinic' && hasSearchedNearby && <span className="opacity-80">({nearbyClinics.length})</span>}
-        </button>
-        <button
-          type="button"
-          onClick={() => handleChangeCategory('pharmacy')}
-          className={`flex items-center gap-1.5 px-4 py-2 font-mono text-[10px] uppercase font-bold tracking-wide cursor-pointer transition-colors border-l border-cardboard ${
-            nearbyCategory === 'pharmacy' ? 'bg-herb text-white' : 'text-ink/60 hover:bg-paper'
-          }`}
-        >
-          <Pill className="w-3.5 h-3.5" />
-          Pharmacy &amp; pet shop
-          {nearbyCategory === 'pharmacy' && hasSearchedNearby && <span className="opacity-80">({nearbyClinics.length})</span>}
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 items-start">
-        {/* LEFT: location & filter panel */}
-        <div className="space-y-4">
-          <div className="border border-cardboard rounded-md bg-paperLight p-4 space-y-4">
-            {/* Target Geography */}
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[9px] uppercase font-bold text-paprika tracking-wide">Target Geography</span>
-                {hasSearchedNearby && (
-                  <span className="flex items-center gap-1 font-mono text-[8px] uppercase font-bold text-herb">
-                    <span className="w-1.5 h-1.5 rounded-full bg-herb animate-pulse" />
-                    Live Geolocation
+      {/* Full-bleed banner: headline + location/consult CTA on the left, brand mascot art bleeding off the right edge. */}
+      <div className="-mx-4 md:-mx-8 relative isolate overflow-hidden bg-[linear-gradient(to_bottom,#fde6d2_91.15%,#fdf7ef_91.15%)]">
+        <div className="relative z-10 px-4 pt-2 pb-8 sm:pl-[4%] sm:pr-[44%] lg:pt-3 lg:pb-10">
+          <div className="min-w-0 space-y-3">
+            {returnHomeLink}
+            <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)] tracking-tight text-ink leading-[1.05]">
+              Find a vet nearby
+            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowManualLocationControls((v) => !v)}
+                aria-expanded={showManualLocationControls}
+                aria-label={`Change location: ${nearbyLocationLabel?.locality || "Search by place or pincode"}`}
+                className="flex min-h-11 max-w-full items-center gap-2 min-w-0 border border-[#d7ae90] rounded-sm bg-white px-4 py-2.5 cursor-pointer hover:border-turmeric transition-colors"
+              >
+                <MapPin className="w-4 h-4 text-herb shrink-0" />
+                {hasSearchedNearby ? (
+                  <span className="font-body text-sm font-bold text-ink break-words text-left">
+                    {nearbyLocationLabel?.locality || `${mapCoords.lat.toFixed(4)}, ${mapCoords.lng.toFixed(4)}`}
                   </span>
+                ) : (
+                  <span className="font-body text-sm text-ink/80">Choose location</span>
                 )}
-              </div>
-              {hasSearchedNearby ? (
-                <div className="mt-2 flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-herb shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <p className="font-body text-sm font-bold text-ink truncate">
-                      {nearbyLocationLabel?.locality || `${mapCoords.lat.toFixed(4)}, ${mapCoords.lng.toFixed(4)}`}
-                    </p>
-                    {(nearbyLocationLabel?.postcode || nearbyLocationLabel?.state) && (
-                      <p className="font-mono text-[10px] text-ink/50">
-                        {[
-                          nearbyLocationLabel.postcode && `Postal Code: ${nearbyLocationLabel.postcode}`,
-                          nearbyLocationLabel.state,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-2 font-body text-xs text-ink/50">Not yet detected.</p>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleFindVetsNearMe}
-              disabled={isSearchingNearby}
-              className="w-full bg-herb hover:bg-herb/90 text-white font-mono text-[10px] uppercase py-3 font-bold rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
-            >
-              {isSearchingNearby ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <Navigation className="w-4 h-4" />
-                  <span>Detect my current location</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowManualLocationControls((v) => !v)}
-              className="w-full text-center font-mono text-[9px] uppercase font-bold text-ink/50 hover:text-ink/80 cursor-pointer"
-            >
-              {showManualLocationControls ? 'Hide manual search' : 'Search a different location'}
-            </button>
-
-            {showManualLocationControls && (
-              <div className="space-y-4 pt-1 border-t border-dashed border-cardboard border-opacity-40">
-                <div className="space-y-2 pt-3">
-                  <span className="font-mono text-[9px] uppercase font-bold text-paprika tracking-wide">Postal Code Lookup</span>
-                  <form onSubmit={handlePincodeSearch} className="flex gap-2">
-                    <div className="relative flex-1">
-                      <Search className="w-3.5 h-3.5 text-ink/35 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        placeholder="Search pincode, zip code or place"
-                        value={pincodeQuery}
-                        onChange={(e) => setPincodeQuery(e.target.value)}
-                        className="w-full pl-9 pr-3 py-1.5 border border-cardboard rounded-sm bg-paperLight text-ink text-xs focus:outline-none focus:border-turmeric"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={isPincodeSearching}
-                      className="px-4 py-1.5 border border-cardboard hover:bg-paper text-ink font-mono text-[9px] uppercase font-bold rounded-sm disabled:opacity-50 cursor-pointer shrink-0"
-                    >
-                      {isPincodeSearching ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Go'}
-                    </button>
-                  </form>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[9px] uppercase font-bold text-paprika tracking-wide">Geographic Bounds</span>
-                    <span className="font-mono text-[8px] uppercase font-bold text-herb">Live Radius</span>
-                  </div>
-                  <div
-                    className="h-48 w-full border border-cardboard rounded-md relative overflow-hidden bg-paper"
-                    style={{ zIndex: 1 }}
-                  >
-                    <Map
-                      ref={mapRef}
-                      center={[mapCoords.lng, mapCoords.lat]}
-                      zoom={13}
-                      className="w-full h-full min-h-[192px]"
-                      onClick={(coords) => setMapCoords({ lat: coords.lat, lng: coords.lng })}
-                    >
-                      <MapControls
-                        position="top-right"
-                        showZoom={false}
-                        showCompass={false}
-                        showGeolocate={true}
-                        isLocating={isSearchingNearby}
-                        onGeolocate={(coords) => setMapCoords({ lat: coords.latitude, lng: coords.longitude })}
-                      />
-                      <MapMarker
-                        position={[mapCoords.lng, mapCoords.lat]}
-                        draggable={true}
-                        onDragEnd={(coords) => setMapCoords({ lat: coords.lat, lng: coords.lng })}
-                      >
-                        <div className="flex flex-col items-center cursor-grab active:cursor-grabbing -translate-y-1/2">
-                          <MapPin className="w-6 h-6 text-turmeric fill-turmeric/20 drop-shadow-md" />
-                        </div>
-                      </MapMarker>
-                    </Map>
-                  </div>
-                  <p className="font-mono text-[8px] uppercase font-bold text-ink/40">
-                    Drag the pin, click the map, or use Locate Me
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  <span className="font-mono text-[9px] uppercase font-bold text-paprika tracking-wide">Proximity Radius</span>
-                  <div className="flex gap-2">
-                    {([5, 15, 25] as const).map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setSearchRadius(preset)}
-                        className={`flex-1 py-1.5 font-mono text-[9px] uppercase font-bold rounded-sm border cursor-pointer transition-colors ${
-                          searchRadius === preset
-                            ? 'bg-herb border-herb text-white'
-                            : 'border-cardboard text-ink/70 hover:bg-paper'
-                        }`}
-                      >
-                        {preset} km
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
+                <ChevronDown className="w-3.5 h-3.5 text-ink/40 shrink-0" />
+              </button>
+              <button
+                type="button"
+                onClick={handleFindVetsNearMe}
+                disabled={isSearchingNearby}
+                title="Detect my current location"
+                aria-label="Detect my current location"
+                className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full border border-cardboard bg-paper hover:border-turmeric disabled:opacity-50 cursor-pointer transition-colors"
+              >
+                {isSearchingNearby ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-herb" />
+                ) : (
+                  <Navigation className="w-4 h-4 text-herb" />
+                )}
+              </button>
+              {vet.booking !== 'hide' && (
                 <button
                   type="button"
-                  onClick={handleSearchThisLocation}
-                  disabled={isSearchingNearby}
-                  className="w-full bg-paprika hover:bg-opacity-90 text-white font-mono text-[9px] uppercase py-2.5 font-bold rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer transition-colors"
+                  disabled={!isBookingEnabled}
+                  onClick={() => {
+                    setPageMode('consult');
+                    setActiveSection('directory');
+                  }}
+                  className="min-h-11 disabled:opacity-60 disabled:cursor-not-allowed bg-[#123d29] hover:bg-[#0c3020] text-white font-body text-sm px-5 py-2.5 font-bold rounded-sm flex items-center gap-2 cursor-pointer transition-colors"
                 >
-                  {isSearchingNearby ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <>
-                      <Navigation className="w-3.5 h-3.5" />
-                      <span>Update Search Perimeter</span>
-                    </>
-                  )}
+                  <Video className="w-4 h-4" />
+                  <span>Consult online{!isBookingEnabled && (vet.booking === 'coming_soon' ? ' · Coming soon' : ' · Unavailable')}</span>
                 </button>
-              </div>
-            )}
-          </div>
-
-          <div className="border border-herb/30 bg-herb/5 rounded-md p-4 space-y-1.5">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-herb shrink-0" />
-              <span className="font-mono text-[10px] uppercase font-bold text-herb">Hearth &amp; One Guarantee</span>
+              )}
             </div>
-            <p className="font-body text-xs text-ink/70 leading-relaxed">
-              Clinics labeled "Registered" follow verified sanitary protocols, botanical safety standards, and
-              transparent billing schedules.
-            </p>
           </div>
         </div>
+        <img
+          src="/images/hero/vet-finder-beagle-tabby.webp"
+          alt=""
+          aria-hidden="true"
+          width={717}
+          height={271}
+          className="pointer-events-none absolute right-0 top-[91.15%] hidden h-auto max-h-full w-auto max-w-[43%] -translate-y-[91.15%] sm:block [mask-image:linear-gradient(to_right,transparent,black_10%)]"
+        />
+      </div>
 
-        {/* RIGHT: results */}
-        <div className="space-y-4 min-w-0">
+      {/* Category toggle + radius, in a clean strip right under the banner. */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-cardboard border-opacity-50 pb-4">
+        <div className="inline-flex border border-cardboard rounded-full overflow-hidden bg-paperLight shrink-0">
+          <button
+            type="button"
+            onClick={() => handleChangeCategory('clinic')}
+            className={`flex items-center gap-1.5 px-4 py-2 font-body text-[10px] uppercase font-bold tracking-wide cursor-pointer transition-colors ${
+              nearbyCategory === 'clinic' ? 'bg-herb text-white' : 'text-ink/60 hover:bg-paper'
+            }`}
+          >
+            <Stethoscope className="w-3.5 h-3.5" />
+            Clinics and Hospitals
+            {nearbyCategory === 'clinic' && hasSearchedNearby && <span className="opacity-80">({nearbyClinics.length})</span>}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleChangeCategory('pharmacy')}
+            className={`flex items-center gap-1.5 px-4 py-2 font-body text-[10px] uppercase font-bold tracking-wide cursor-pointer transition-colors border-l border-cardboard ${
+              nearbyCategory === 'pharmacy' ? 'bg-herb text-white' : 'text-ink/60 hover:bg-paper'
+            }`}
+          >
+            <Pill className="w-3.5 h-3.5" />
+            Pharmacy &amp; pet shop
+            {nearbyCategory === 'pharmacy' && hasSearchedNearby && <span className="opacity-80">({nearbyClinics.length})</span>}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {([5, 15, 25] as const).map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setSearchRadius(preset)}
+              className={`px-3 py-2 font-body text-[10px] uppercase font-bold rounded-full border cursor-pointer transition-colors ${
+                searchRadius === preset
+                  ? 'bg-paprika border-paprika text-white'
+                  : 'border-cardboard text-ink/70 hover:bg-paperLight'
+              }`}
+            >
+              {preset} km
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {showManualLocationControls && (
+        <div className="flex flex-wrap items-center gap-2.5 border border-dashed border-cardboard border-opacity-50 rounded-sm bg-paperLight p-3">
+          <form onSubmit={handlePincodeSearch} className="flex gap-2 flex-1 min-w-[220px]">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-ink/35 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search pincode, zip code or place"
+                value={pincodeQuery}
+                onChange={(e) => setPincodeQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 border border-cardboard rounded-sm bg-paper text-ink text-xs focus:outline-none focus:border-turmeric"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isPincodeSearching}
+              className="px-4 py-1.5 border border-cardboard hover:bg-paper text-ink font-body text-[9px] uppercase font-bold rounded-sm disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              {isPincodeSearching ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Go'}
+            </button>
+          </form>
+          <p className="font-body text-[9px] uppercase font-bold text-ink/40 shrink-0">
+            Or drag the pin / click the map
+          </p>
+          <button
+            type="button"
+            onClick={handleSearchThisLocation}
+            disabled={isSearchingNearby}
+            className="shrink-0 bg-paprika hover:bg-opacity-90 text-white font-body text-[9px] uppercase px-4 py-1.5 font-bold rounded-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
+          >
+            {isSearchingNearby ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Navigation className="w-3.5 h-3.5" />}
+            <span>Search This Location</span>
+          </button>
+        </div>
+      )}
+
+      {/* LIST + MAP, both full width, the map always visible and persistent
+          (sticky) instead of buried behind the old "manual search" toggle. */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-5 items-start">
+        {/* LEFT: results */}
+        <div className="space-y-4 min-w-0 order-2 lg:order-1">
           {searchError && (
             <div className="text-[10px] text-paprika bg-rose-50 p-2.5 rounded-sm font-body">{searchError}</div>
           )}
 
           {hasSearchedNearby && nearbyClinics.length > 0 && (
             <>
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div>
-                  <h3 className="font-display font-black text-lg text-ink">Verified Care Destinations</h3>
-                  <p className="font-mono text-[10px] uppercase text-ink/50">
-                    {nearbyClinics.length} within {nearbyRadiusUsed ?? searchRadius} km
-                  </p>
-                </div>
-              </div>
+              <p className="font-mono text-[10px] uppercase text-ink/50">
+                {nearbyClinics.length} within {nearbyRadiusUsed ?? searchRadius} km
+              </p>
 
               <div className="space-y-3">
                 {nearbyClinics.map((clinic, idx) => {
@@ -956,10 +914,7 @@ export const ConsultationsPage: React.FC = () => {
                     ? clinic.place_id ? buildClinicPhotoUrl(clinic.place_id) : null
                     : clinic.profile_image_url;
                   const title = isGoogle ? clinic.name : clinic.clinic_name || clinic.name;
-                  const handleOpen = () =>
-                    isGoogle
-                      ? handleOpenClinicDrawer(clinic)
-                      : clinic.doctor_id && setSelectedDoctorId(clinic.doctor_id.toString());
+                  const handleOpen = () => openClinicResult(clinic);
 
                   return (
                     <div
@@ -1060,6 +1015,59 @@ export const ConsultationsPage: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* RIGHT: persistent map, always visible, numbered pins per result */}
+        <div className="order-1 lg:order-2 space-y-3 lg:sticky lg:top-24">
+          <div className="relative w-full h-[280px] lg:h-[560px] border border-cardboard rounded-md overflow-hidden bg-paper">
+            <Map
+              ref={mapRef}
+              center={[mapCoords.lng, mapCoords.lat]}
+              zoom={13}
+              className="w-full h-full"
+              onClick={(coords) => setMapCoords({ lat: coords.lat, lng: coords.lng })}
+            >
+              <MapControls
+                position="top-right"
+                showZoom={true}
+                showCompass={false}
+                showGeolocate={true}
+                isLocating={isSearchingNearby}
+                onGeolocate={(coords) => setMapCoords({ lat: coords.latitude, lng: coords.longitude })}
+              />
+              <MapMarker
+                position={[mapCoords.lng, mapCoords.lat]}
+                draggable={true}
+                onDragEnd={(coords) => setMapCoords({ lat: coords.lat, lng: coords.lng })}
+              >
+                <div className="flex flex-col items-center cursor-grab active:cursor-grabbing -translate-y-1/2">
+                  <MapPin className="w-7 h-7 text-turmeric fill-turmeric/20 drop-shadow-md" />
+                </div>
+              </MapMarker>
+              {hasSearchedNearby &&
+                nearbyClinics.map((clinic, idx) =>
+                  clinic.latitude != null && clinic.longitude != null ? (
+                    <MapMarker
+                      key={clinic.source === 'registered' ? `pin-reg-${clinic.doctor_id}` : `pin-google-${clinic.place_id}`}
+                      position={[clinic.longitude, clinic.latitude]}
+                      onClick={() => openClinicResult(clinic)}
+                    >
+                      <div className="flex items-center justify-center w-7 h-7 rounded-full bg-herb text-white border-2 border-white shadow-md -translate-y-1/2 font-mono text-[10px] font-bold cursor-pointer">
+                        {idx + 1}
+                      </div>
+                    </MapMarker>
+                  ) : null
+                )}
+            </Map>
+          </div>
+
+          <div className="border border-herb/30 bg-herb/5 rounded-md p-3.5 flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-herb shrink-0 mt-0.5" />
+            <p className="font-body text-xs text-ink/70 leading-relaxed">
+              <span className="font-bold text-herb uppercase text-[10px] tracking-wide">Hearth &amp; One Guarantee — </span>
+              Clinics labeled "Registered" follow verified sanitary protocols, botanical safety standards, and transparent billing schedules.
+            </p>
+          </div>
+        </div>
       </div>
 
       <FeaturePrivacyNote>
@@ -1088,70 +1096,53 @@ export const ConsultationsPage: React.FC = () => {
       <Header activeTab="consultations" onCartToggle={() => setIsCartOpen(true)} />
 
       {/* Main Container */}
-      <main className="flex-grow max-w-[1800px] w-full mx-auto px-4 md:px-8 py-8">
-        
-        {/* Back Link */}
-        <div className="mb-6 text-left">
-          <button
-            onClick={() => navigate('/')}
-            className="font-mono text-[10px] uppercase tracking-wider text-ink opacity-70 hover:opacity-100 flex items-center space-x-1.5 transition-opacity"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Home</span>
-          </button>
-        </div>
+      <main className={`flex-grow max-w-[1800px] w-full mx-auto px-4 md:px-8 pb-8 ${pageMode === 'nearby' ? '' : 'pt-8'}`}>
+        {pageMode !== 'nearby' && <div className="mb-6 text-left">{returnHomeLink}</div>}
 
-        {/* Section Header Title */}
-        <div className="space-y-1 text-left mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="font-display font-black text-2xl sm:text-4xl text-ink tracking-tight">
-                Veterinary Consultations
-              </h1>
-              {pageMode === 'consult' && (
+        {/* Section Header Title — the "nearby" mode has its own banner with its
+            own headline and "Consult online" CTA, so this generic title and
+            mode-switch pill would be redundant there. */}
+        {pageMode !== 'nearby' && (
+          <div className="space-y-1 text-left mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h1 className="font-display font-black text-2xl sm:text-4xl text-ink tracking-tight">
+                  Veterinary Consultations
+                </h1>
                 <p className="font-body text-xs sm:text-sm text-ink opacity-75 max-w-2xl mt-1">
                   Schedule one-on-one live video consultations with verified pet nutritionists and veterinary doctors.
                 </p>
-              )}
-            </div>
-            <div className="flex items-center space-x-2 shrink-0">
-              {(() => {
-                // The switch points at the OTHER side. If that side is off, show it disabled with
-                // its tag ("Coming soon" / "Unavailable"), or hide it when its fallback is "hide".
-                const otherSide = pageMode === 'nearby' ? vet.booking : vet.gps;
-                if (otherSide === 'hide') return null;
-                const otherOff = otherSide !== 'on';
-                const tag = otherSide === 'coming_soon' ? 'Coming soon' : 'Unavailable';
-                return (
-                  <button
-                    type="button"
-                    disabled={otherOff}
-                    aria-disabled={otherOff}
-                    onClick={() => !otherOff && setPageMode(pageMode === 'nearby' ? 'consult' : 'nearby')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-mono font-bold transition-colors ${
-                      otherOff
-                        ? 'bg-cardboard/40 text-ink opacity-70 cursor-not-allowed'
-                        : 'bg-herb text-white cursor-pointer hover:bg-opacity-90'
-                    }`}
-                  >
-                    {pageMode === 'nearby' ? (
-                      <>
-                        <Video className="w-3.5 h-3.5" />
-                        <span>Consult</span>
-                      </>
-                    ) : (
-                      <>
-                        <Compass className="w-3.5 h-3.5" />
-                        <span>Near Me</span>
-                      </>
-                    )}
-                    {otherOff && <span className="text-[9px] uppercase tracking-wider">· {tag}</span>}
-                  </button>
-                );
-              })()}
+              </div>
+              <div className="flex items-center space-x-2 shrink-0">
+                {(() => {
+                  // The switch points at the OTHER side (nearby). If that side is off, show it disabled with
+                  // its tag ("Coming soon" / "Unavailable"), or hide it when its fallback is "hide".
+                  const otherSide = vet.gps;
+                  if (otherSide === 'hide') return null;
+                  const otherOff = otherSide !== 'on';
+                  const tag = otherSide === 'coming_soon' ? 'Coming soon' : 'Unavailable';
+                  return (
+                    <button
+                      type="button"
+                      disabled={otherOff}
+                      aria-disabled={otherOff}
+                      onClick={() => !otherOff && setPageMode('nearby')}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-mono font-bold transition-colors ${
+                        otherOff
+                          ? 'bg-cardboard/40 text-ink opacity-70 cursor-not-allowed'
+                          : 'bg-herb text-white cursor-pointer hover:bg-opacity-90'
+                      }`}
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>Near Me</span>
+                      {otherOff && <span className="text-[9px] uppercase tracking-wider">· {tag}</span>}
+                    </button>
+                  );
+                })()}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {pageMode === 'nearby' ? (
           <div className="w-full text-left animate-fade-in">
@@ -1322,13 +1313,13 @@ export const ConsultationsPage: React.FC = () => {
                           />
                           
                           <div className="min-w-0 flex-1">
-                            <span className="inline-block font-mono text-[9px] uppercase tracking-wider font-bold text-herb bg-herb/10 px-2 py-0.5 rounded-xs mb-1">
+                            <span className="inline-block font-body text-[9px] uppercase tracking-wider font-bold text-herb bg-herb/10 px-2 py-0.5 rounded-xs mb-1">
                               {d.specialization}
                             </span>
                             <h3 className="font-display font-black text-lg text-ink truncate">
                               {doctorName}
                             </h3>
-                            <p className="font-mono text-[10px] text-ink opacity-75 truncate">
+                            <p className="font-body font-bold text-sm text-ink truncate">
                               {d.qualification}
                             </p>
                           </div>
@@ -1342,7 +1333,7 @@ export const ConsultationsPage: React.FC = () => {
                         <hr className="border-t border-dashed border-cardboard border-opacity-35" />
 
                         {/* Metadata Grid */}
-                        <div className="grid grid-cols-3 gap-2 font-mono text-[10px] text-center bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
+                        <div className="grid grid-cols-3 gap-2 font-body text-[10px] text-center bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
                           <div>
                             <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Experience</span>
                             <span className="font-bold text-ink">{d.experience_years} Yrs</span>

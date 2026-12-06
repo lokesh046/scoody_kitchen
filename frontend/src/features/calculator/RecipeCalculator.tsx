@@ -64,7 +64,7 @@ export function RecipeCalculator() {
           </p>
 
           <div className="space-y-2 pt-2">
-            <span className="font-mono text-xs sm:text-sm uppercase font-bold text-ink opacity-70 block">
+            <span className="font-body text-xs sm:text-sm uppercase font-bold text-ink opacity-70 block">
               Quick Size Presets:
             </span>
             <div className="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ export function RecipeCalculator() {
                     key={preset.label}
                     type="button"
                     onClick={() => handleApplyPreset(preset)}
-                    className={`min-h-[44px] inline-flex items-center justify-center font-mono text-xs sm:text-sm uppercase px-4 py-2.5 rounded-[8px] transition-all cursor-pointer font-bold border ${
+                    className={`min-h-[44px] inline-flex items-center justify-center font-body text-xs sm:text-sm uppercase px-4 py-2.5 rounded-[8px] transition-all cursor-pointer font-bold border ${
                       isSelected
                         ? 'bg-turmeric text-ink border-turmeric shadow-xs scale-102'
                         : 'bg-transparent text-ink opacity-80 border-ink border-opacity-20 hover:border-turmeric hover-opacity-100'
@@ -93,7 +93,7 @@ export function RecipeCalculator() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="calc-dog-name" className="font-mono text-xs sm:text-sm uppercase font-bold text-ink opacity-80 block">Dog's Name (Optional)</label>
+                <label htmlFor="calc-dog-name" className="font-body text-xs sm:text-sm uppercase font-bold text-ink opacity-80 block">Dog's Name (Optional)</label>
                 <input
                   id="calc-dog-name"
                   type="text"
@@ -104,7 +104,7 @@ export function RecipeCalculator() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="calc-dog-weight" className="font-mono text-xs sm:text-sm uppercase font-bold text-ink opacity-80 block">Weight (lbs)</label>
+                <label htmlFor="calc-dog-weight" className="font-body text-xs sm:text-sm uppercase font-bold text-ink opacity-80 block">Weight (lbs)</label>
                 <input
                   id="calc-dog-weight"
                   type="number"
@@ -118,7 +118,7 @@ export function RecipeCalculator() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="calc-activity-level" className="font-mono text-xs sm:text-sm uppercase font-bold text-ink opacity-80 block">Daily Activity Output</label>
+              <label htmlFor="calc-activity-level" className="font-body text-xs sm:text-sm uppercase font-bold text-ink opacity-80 block">Daily Activity Output</label>
               <select
                 id="calc-activity-level"
                 value={activityLevel}
@@ -137,11 +137,11 @@ export function RecipeCalculator() {
               <div className="bg-ink bg-opacity-5 p-5 sm:p-6 border border-ink border-opacity-15 rounded-[14px] relative">
                 <div className="flex justify-between items-center pb-3 border-b border-dashed border-ink border-opacity-15">
                   <div className="text-left">
-                    <span className="font-mono text-xs sm:text-sm uppercase font-bold text-turmeric block flex items-center space-x-1.5">
+                    <span className="font-body text-xs sm:text-sm uppercase font-bold text-turmeric block flex items-center space-x-1.5">
                       <span className="w-2 h-2 rounded-full bg-turmeric animate-pulse inline-block" />
                       <span>Diagnostic Output</span>
                     </span>
-                    <span className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-ink opacity-60">
+                    <span className="font-body text-[11px] sm:text-xs uppercase tracking-wider text-ink opacity-60">
                       SUBJECT: {dogName.trim() ? dogName.trim().toUpperCase() : 'PET'} ({dogWeight} LBS)
                     </span>
                   </div>
@@ -149,8 +149,8 @@ export function RecipeCalculator() {
                 </div>
 
                 <div className="flex justify-between items-center pt-3">
-                  <span className="font-mono text-sm sm:text-base text-ink uppercase font-bold">Target Daily Demand:</span>
-                  <span className="font-mono font-black text-3xl sm:text-5xl text-ink">
+                  <span className="font-body text-sm sm:text-base text-ink uppercase font-bold">Target Daily Demand:</span>
+                  <span className="font-body font-black text-3xl sm:text-5xl text-ink">
                     {calcResult.calories} <span className="text-base sm:text-lg font-semibold opacity-70">kCal / day</span>
                   </span>
                 </div>

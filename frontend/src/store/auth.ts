@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { posthog } from '../lib/posthog';
 
 export interface User {
   id: number;
@@ -28,10 +29,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     } else {
       localStorage.removeItem('scooby_logged_in');
     }
+    if (user) {
+      posthog.identify(String(user.id), {
+        email: user.email,
+        name: [user.first_name, user.last_name].filter(Boolean).join(' ') || undefined,
+        role: user.role,
+      });
+    }
     set({ user, accessToken });
   },
   clearAuth: () => {
     localStorage.removeItem('scooby_logged_in');
+    posthog.reset();
     set({ user: null, accessToken: null });
   },
 }));

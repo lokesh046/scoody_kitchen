@@ -12,6 +12,7 @@ import { useStructuredData } from '../../hooks/useStructuredData';
 import { useLandingFaqs, useLandingHero } from '../../hooks/useAdminContent';
 import { markLandingSeen } from '../../utils/landingSeen';
 import { getOptimizedImageUrl, IMAGE_WIDTH, originalOnError } from '../../utils/cloudinaryImage';
+import { posthog } from '../../lib/posthog';
 
 const DEFAULT_HERO_IMAGE = '/images/hero/vet-3.webp';
 
@@ -244,7 +245,7 @@ export function VetLandingPage() {
             </p>
             <div className="pt-2">
               <button
-                onClick={() => navigate('/consultations/app')}
+                onClick={() => { posthog.capture('vet_landing_cta_clicked'); navigate('/consultations/app'); }}
                 className="pet-profile-cta cta-glow relative isolate overflow-hidden bg-turmeric text-ink font-body font-bold text-xs uppercase px-8 py-4 tracking-wider rounded-[4px] border border-[#E5BB8E] hover:-translate-y-0.5 active:translate-y-[1px] transition-transform duration-300 cursor-pointer motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
               >
                 <span className="relative">Find Vets Near Me</span>
@@ -286,7 +287,7 @@ export function VetLandingPage() {
           </p>
           <button
             type="button"
-            onClick={() => navigate('/consultations/app')}
+            onClick={() => { posthog.capture('vet_landing_cta_clicked'); navigate('/consultations/app'); }}
             className="pet-profile-cta group relative isolate overflow-hidden inline-flex max-w-full items-center justify-center gap-3 sm:gap-5 mt-10 sm:mt-12 rounded-full border border-turmeric bg-turmeric px-6 sm:px-9 py-4 sm:py-5 font-display font-semibold text-base sm:text-lg text-ink shadow-[inset_0_0_0_2px_rgba(249,246,240,0.25)] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.98]"
           >
             <span className="relative">Find vets near me</span>

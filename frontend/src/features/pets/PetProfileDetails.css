@@ -22,7 +22,7 @@
   border-radius: 4px;
   background: white;
 }
-.pet-edit-photo > span { grid-column: 2; align-self: end; color: #3F5E4D; }
+.pet-edit-photo > span { grid-column: 2; align-self: end; color: #362820; }
 .pet-edit-photo > div {
   grid-column: 1;
   grid-row: 1 / 3;
@@ -66,7 +66,7 @@
 .pet-record-edit input:focus,
 .pet-record-edit select:focus,
 .pet-record-edit textarea:focus {
-  border-color: #3F5E4D;
+  border-color: #362820;
   outline: 2px solid rgb(63 94 77 / 15%);
   outline-offset: 1px;
 }
@@ -83,16 +83,16 @@
 .pet-edit-form button[type='submit'],
 .pet-record-edit button[type='submit'] {
   min-height: 44px;
-  background: #3F5E4D;
+  background: #362820;
   box-shadow: none;
 }
 .pet-edit-form button:focus-visible,
 .pet-record-edit button:focus-visible,
 .pet-record-details button:focus-visible {
-  outline: 2px solid #3F5E4D;
+  outline: 2px solid #362820;
   outline-offset: 2px;
 }
-.pet-edit-photo > button { color: #3F5E4D; }
+.pet-edit-photo > button { color: #362820; }
 .pet-medical-logs > div,
 .pet-medical-log,
 .pet-record-details .bg-paperLight { border-radius: 4px; }
@@ -104,11 +104,11 @@
   font-family: 'Quicksand', sans-serif;
   font-size: 11px;
   line-height: 1.5;
-  color: #3F5E4D;
+  color: #362820;
   text-transform: none;
   letter-spacing: normal;
 }
-.pet-medical-log > span { color: #3F5E4D; font-size: 11px; }
+.pet-medical-log > span { color: #362820; font-size: 11px; }
 .pet-record-details p { overflow-wrap: anywhere; line-height: 1.6; }
 .pet-record-details > .font-body { font-size: 14px; }
 .pet-record-details .bg-paperLight > span:first-child {

@@ -19,6 +19,7 @@ import {
   Plus, Camera, RefreshCw, Database, ArrowRight, Cpu
 } from 'lucide-react';
 import { useFeatureFlag, useFeatureFlagFallback } from '../../hooks/useFeatureFlag';
+import { posthog } from '../../lib/posthog';
 import { AddPetWizard, type PetDraft } from './AddPetWizard';
 import { PhotoAdjustModal } from './PhotoAdjustModal';
 import { VaccinationsPanel } from './VaccinationsPanel';
@@ -384,8 +385,9 @@ export const PetsPage: React.FC = () => {
   const createMutation = useMutation({
     mutationFn: (petData: any) => createPet(petData),
     onSuccess: async (created, variables) => {
+      posthog.capture('pets_add_pet_success', { pet_id: created.id, species: variables.species });
       queryClient.invalidateQueries({ queryKey: ['pets'] });
-      
+
       setLastCreatedPet({ name: variables.name, imageUrl: variables.profile_image_url });
       let needsHistory = false;
       if (isVaccinationsEnabled) {
@@ -538,6 +540,7 @@ export const PetsPage: React.FC = () => {
 
   const handleAddPet = async (e: React.FormEvent) => {
     e.preventDefault();
+    posthog.capture('pets_add_pet_submitted');
     if (!name.trim()) {
       setFormError('Please enter a valid pet name.');
       return;
@@ -655,7 +658,10 @@ export const PetsPage: React.FC = () => {
             <div className="shrink-0">
               <button
                 type="button"
-                onClick={() => setActiveSection(activeSection === 'ledger' ? 'register' : 'ledger')}
+                onClick={() => {
+                  if (activeSection === 'ledger') posthog.capture('pets_add_new_pet_clicked');
+                  setActiveSection(activeSection === 'ledger' ? 'register' : 'ledger');
+                }}
                 className="bg-herb hover:bg-herb/90 text-white font-body font-bold text-xs uppercase px-4 py-2.5 rounded-sm tracking-wider transition-colors flex items-center space-x-1.5 cursor-pointer shadow-xs"
               >
                 {activeSection === 'ledger' ? (

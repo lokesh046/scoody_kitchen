@@ -18,6 +18,7 @@ import { Header } from '../../components/Header';
 import { FeaturePrivacyNote } from '../../components/FeaturePrivacyNote';
 import { PhoneNumberInput } from '../../components/PhoneNumberInput';
 import { DEFAULT_COUNTRY_ISO2 } from '../../constants/countries';
+import { posthog } from '../../lib/posthog';
 import { toE164, isValidForCountry, getCountry } from '../../utils/phone';
 import { 
   ArrowLeft, 
@@ -46,7 +47,7 @@ const triggerCheckoutConfetti = () => {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  const colors = ['#D09E6B', '#362820', '#8FA89B', '#F9F6F0', '#3F5E4D'];
+  const colors = ['#D09E6B', '#362820', '#8FA89B', '#F9F6F0', '#17233D'];
   interface Particle {
     x: number;
     y: number;
@@ -549,6 +550,7 @@ export const CheckoutPage: React.FC = () => {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    posthog.capture('checkout_place_order_clicked');
     console.log("handlePlaceOrder triggered!");
     console.log("Current User:", user);
     console.log("Phone number state:", phone);
@@ -586,6 +588,7 @@ export const CheckoutPage: React.FC = () => {
 
     try {
       const order = await checkoutCart(combinedAddress, 'CARD', toE164(phoneCountry, phone), appliedCoupon?.code);
+      posthog.capture('checkout_order_placed', { order_id: order.id, amount: order.total_amount });
       setPlacedOrder(order);
       if (order.razorpay_order_id) {
         setPaymentSession({
@@ -626,7 +629,8 @@ export const CheckoutPage: React.FC = () => {
 
   const handlePayment = async (simulateSuccess: boolean) => {
     if (!placedOrder) return;
-    
+    posthog.capture('checkout_payment_button_clicked', { payment_method: paymentMethod, order_id: placedOrder.id });
+
     if (paymentMethod === 'CARD') {
       if (!simulateSuccess) {
         setPaymentStatus('PROCESSING');
@@ -669,13 +673,16 @@ export const CheckoutPage: React.FC = () => {
                   razorpay_signature: response.razorpay_signature,
                 });
                 if (verifyRes.status === 'COMPLETED' || (verifyRes.status as string) === 'success') {
+                  posthog.capture('checkout_payment_success', { order_id: placedOrder.id, payment_method: 'razorpay' });
                   setPaymentStatus('SUCCESS');
                   handleCheckoutSuccess();
                 } else {
+                  posthog.capture('checkout_payment_failed', { order_id: placedOrder.id, reason: 'signature_mismatch' });
                   setPaymentStatus('FAILED');
                   setErrorMessage('Razorpay verification signature failed. Order cancelled.');
                 }
               } catch (err: any) {
+                posthog.capture('checkout_payment_failed', { order_id: placedOrder.id, reason: 'verify_error' });
                 setPaymentStatus('FAILED');
                 setErrorMessage(err.response?.data?.detail || 'Razorpay signature verification rejected.');
               }
@@ -689,6 +696,7 @@ export const CheckoutPage: React.FC = () => {
             },
             modal: {
               ondismiss: () => {
+                posthog.capture('checkout_payment_failed', { order_id: placedOrder.id, reason: 'dismissed' });
                 setPaymentStatus('FAILED');
                 setErrorMessage('Payment window dismissed by user.');
               }
@@ -710,11 +718,13 @@ export const CheckoutPage: React.FC = () => {
             return;
           }
           await simulatePaymentSuccess(placedOrder.id);
+          posthog.capture('checkout_payment_success', { order_id: placedOrder.id, payment_method: 'card_simulated' });
           setPaymentStatus('SUCCESS');
           handleCheckoutSuccess();
         }
       } catch (err: any) {
         console.error('Payment processing failed:', err);
+        posthog.capture('checkout_payment_failed', { order_id: placedOrder.id, reason: 'exception' });
         setPaymentStatus('FAILED');
         setErrorMessage(
           err.response?.data?.detail || 
@@ -727,9 +737,11 @@ export const CheckoutPage: React.FC = () => {
       try {
         await createPayment(placedOrder.id, paymentMethod);
         await simulatePaymentSuccess(placedOrder.id);
+        posthog.capture('checkout_payment_success', { order_id: placedOrder.id, payment_method: 'cod' });
         setPaymentStatus('SUCCESS');
         handleCheckoutSuccess();
       } catch (err: any) {
+        posthog.capture('checkout_payment_failed', { order_id: placedOrder.id, reason: 'cod_error' });
         setPaymentStatus('FAILED');
         setErrorMessage(err.response?.data?.detail || 'COD payment initialization failed.');
       }
