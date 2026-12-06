@@ -1302,15 +1302,15 @@ export const ConsultationsPage: React.FC = () => {
                         <div className="grid grid-cols-3 gap-2 font-body text-[10px] text-center bg-paper/60 p-2.5 rounded-sm border border-cardboard/30">
                           <div>
                             <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Experience</span>
-                            <span className="font-bold text-ink">{d.experience_years} Yrs</span>
+                            <span className="text-sm font-extrabold text-ink">{d.experience_years} Yrs</span>
                           </div>
                           <div>
                             <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Clinic City</span>
-                            <span className="font-bold text-ink truncate block">{d.clinic?.city || 'Chennai'}</span>
+                            <span className="text-sm font-extrabold text-ink truncate block">{d.clinic?.city || 'Chennai'}</span>
                           </div>
                           <div>
                             <span className="text-[8.5px] uppercase text-ink opacity-60 block font-bold">Consult Fee</span>
-                            <span className="font-bold text-herb">₹{parseFloat(d.consultation_fee).toFixed(2)}</span>
+                            <span className="text-sm font-extrabold text-herb">₹{parseFloat(d.consultation_fee).toFixed(2)}</span>
                           </div>
                         </div>
                       </div>
