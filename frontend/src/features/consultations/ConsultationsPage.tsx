@@ -747,7 +747,7 @@ export const ConsultationsPage: React.FC = () => {
         <div className="min-w-0 space-y-3">
           {returnHomeLink}
           <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)] tracking-tight text-ink leading-[1.05]">
-            {pageMode === 'nearby' ? 'Find a vet nearby' : 'Veterinary consultations'}
+            {pageMode === 'nearby' ? 'Find a vet nearby' : 'Video call a vet'}
           </h1>
           {pageMode === 'nearby' ? (
             <div className="flex flex-wrap items-center gap-2.5">
@@ -831,7 +831,7 @@ export const ConsultationsPage: React.FC = () => {
 
   const vetsNearMeSection = isGpsEnabled && (
     <div className="space-y-5">
-      {vetBanner}
+      <div className="-mx-4 bg-[#fde6d2] px-4 pt-3 md:-mx-8 md:px-8">{vetBanner}</div>
 
       {/* Category toggle + radius, in a clean strip right under the banner. */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-cardboard border-opacity-50 pb-4">
@@ -1182,26 +1182,28 @@ export const ConsultationsPage: React.FC = () => {
 
         {/* 1. DIRECTORY SECTION */}
         {activeSection === 'directory' && (
-          <div className="max-w-7xl mx-auto space-y-8 text-left animate-fade-in">
+          <div className="w-full space-y-8 text-left animate-fade-in">
             {/* Search & Filter Toolbar — one scannable row instead of a boxed, labeled form. */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative flex-1 min-w-[220px]">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+              <div className="relative min-w-0 sm:col-span-2 lg:col-span-1">
                 <Search className="w-3.5 h-3.5 text-ink/35 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   id="search-directory"
+                  aria-label="Search specialists"
                   placeholder="Search by name, qualification, or clinic..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink placeholder-ink/40 focus:outline-none focus:border-turmeric transition-colors"
+                  className="w-full pl-9 pr-4 py-2.5 border border-cardboard min-h-11 min-w-0 rounded-sm bg-paperLight font-body text-sm text-ink placeholder-ink/40 focus:outline-none focus:border-turmeric transition-colors"
                 />
               </div>
 
               <select
                 id="city-filter"
+                aria-label="Filter by city"
                 value={selectedCityFilter}
                 onChange={(e) => setSelectedCityFilter(e.target.value)}
-                className="px-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
+                className="px-4 py-2.5 border border-cardboard min-h-11 min-w-0 rounded-sm bg-paperLight font-body text-sm text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
               >
                 <option value="">All Cities ({uniqueCities.length})</option>
                 {uniqueCities.map((city) => (
@@ -1211,9 +1213,10 @@ export const ConsultationsPage: React.FC = () => {
 
               <select
                 id="specialization-filter"
+                aria-label="Filter by specialization"
                 value={selectedSpecializationFilter}
                 onChange={(e) => setSelectedSpecializationFilter(e.target.value)}
-                className="px-4 py-2.5 border border-cardboard rounded-full bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
+                className="px-4 py-2.5 border border-cardboard min-h-11 min-w-0 rounded-sm bg-paperLight font-body text-sm text-ink focus:outline-none focus:border-turmeric cursor-pointer shrink-0"
               >
                 <option value="">All Specializations ({uniqueSpecializations.length})</option>
                 {uniqueSpecializations.map((spec) => (
@@ -1503,7 +1506,7 @@ export const ConsultationsPage: React.FC = () => {
               </div>
 
               {/* Right Column (3 cols): Status Filter Card */}
-              <div className="lg:col-span-3 order-1 lg:order-2 w-full">
+              <div className="lg:col-span-3 order-1 lg:order-2 w-full lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
                 <div className="bg-paperLight border border-cardboard border-opacity-40 p-5 rounded-sm shadow-xs space-y-4 text-left">
                   <div className="space-y-1">
                     <span className="font-mono text-[9px] uppercase font-bold text-paprika tracking-wider block">
