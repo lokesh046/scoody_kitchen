@@ -1,10 +1,28 @@
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
+
+// One id per build invocation, embedded in the JS bundle (__APP_VERSION__) and also written
+// out as a tiny unhashed static file. The release build runs in an rsync'd copy of frontend/
+// only (no .git there — see deploy/release_server.sh), so this can't be a git sha; a timestamp
+// is unique-enough and needs no extra tooling.
+const buildVersion = String(Date.now())
+
+// Written to dist root (not /assets/, which nginx long-caches) so the client can poll it with
+// a plain no-store fetch to notice a newer build without ever touching the backend.
+function writeVersionFile(): Plugin {
+  return {
+    name: 'write-version-file',
+    apply: 'build',
+    closeBundle() {
+      writeFileSync(resolve(__dirname, 'dist/version.json'), JSON.stringify({ version: buildVersion }))
+    },
+  };
+}
 
 // maplibre-gl-worker.mjs does `import ... from "./maplibre-gl-shared.mjs"`
 // internally. Vite's asset pipeline (new URL(..., import.meta.url)) only
@@ -39,7 +57,10 @@ function copyMaplibreWorkerFiles(): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), copyMaplibreWorkerFiles()],
+    plugins: [react(), copyMaplibreWorkerFiles(), writeVersionFile()],
+    define: {
+      __APP_VERSION__: JSON.stringify(buildVersion),
+    },
     optimizeDeps: {
       exclude: ['maplibre-gl'],
     },

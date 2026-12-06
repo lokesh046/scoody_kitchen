@@ -10,6 +10,7 @@ import { ChatbotWidget } from './components/ChatbotWidget';
 import { PhoneVerificationGate } from './components/PhoneVerificationGate';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
+import { VersionUpdateToast } from './components/VersionUpdateToast';
 
 // Route-level code splitting via React.lazy
 const HomePage = lazy(() => import('./features/home/HomePage'));
@@ -247,6 +248,7 @@ export default function App() {
           </Suspense>
           </ChunkErrorBoundary>
           <ChatbotWidget />
+          <VersionUpdateToast />
         </SessionProvider>
       </BrowserRouter>
     </QueryClientProvider>
