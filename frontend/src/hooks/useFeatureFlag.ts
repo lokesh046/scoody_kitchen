@@ -1,19 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchPublicFeatures, type FeatureFallbackBehavior } from '../api/features';
 
-// Build-time only, set via VITE_FORCE_FLAGS_ENABLED=true for the beta
-// deployment's build command -- never read from a runtime value (a user
-// query param, a header, anything fetched over the network), so there is
-// no way for this to end up enabled in a production build by anything a
-// visitor does. Production's build command never sets it, so it is always
-// false there regardless of this file's content.
-const FORCE_FLAGS_ENABLED = import.meta.env.VITE_FORCE_FLAGS_ENABLED === 'true';
-
-// Flags that follow the admin setting even on the beta build, so the beta shows exactly what
-// production would for them (e.g. switching the Journal off really hides it on beta too).
-const ALWAYS_OBEY_FLAGS = new Set(['journal']);
-const isForcedOn = (key: string) => FORCE_FLAGS_ENABLED && !ALWAYS_OBEY_FLAGS.has(key);
-
 export const useFeatureFlags = () => {
   return useQuery({
     queryKey: ['featureFlags'],
@@ -30,7 +17,6 @@ export const useFeatureFlags = () => {
 
 export const useFeatureFlag = (key: string, defaultEnabled = true): boolean => {
   const { data: flags, isError } = useFeatureFlags();
-  if (isForcedOn(key)) return true;
   if (isError || !flags || flags[key] === undefined) {
     return defaultEnabled;
   }
@@ -43,7 +29,6 @@ export const useFeatureFlag = (key: string, defaultEnabled = true): boolean => {
 // flags haven't loaded yet, so a placeholder never flashes over real content.
 export const useFeatureFlagFallback = (key: string): FeatureFallbackBehavior => {
   const { data: flags, isError } = useFeatureFlags();
-  if (isForcedOn(key)) return 'hide';
   if (isError || !flags || flags[key] === undefined || flags[key].enabled) {
     return 'hide';
   }
@@ -63,7 +48,6 @@ export type RouteGateResult =
 // page on every load, including when the feature is actually enabled.
 export const useRouteFeatureGate = (key: string): RouteGateResult => {
   const { data: flags, isLoading, isError } = useFeatureFlags();
-  if (isForcedOn(key)) return { blocked: false };
   if (isLoading || isError || !flags || flags[key] === undefined || flags[key].enabled) {
     return { blocked: false };
   }
@@ -97,7 +81,7 @@ const sideState = (
   flags: Record<string, { enabled: boolean; fallback_behavior: FeatureFallbackBehavior }> | undefined,
   key: string,
 ): VetSideState => {
-  if (isForcedOn(key) || !flags || flags[key] === undefined || flags[key].enabled) return 'on';
+  if (!flags || flags[key] === undefined || flags[key].enabled) return 'on';
   return flags[key].fallback_behavior;
 };
 
