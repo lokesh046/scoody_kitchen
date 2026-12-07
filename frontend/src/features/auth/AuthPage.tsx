@@ -540,7 +540,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-turmeric hover:bg-opacity-95 text-ink font-body font-bold text-sm py-4 rounded-sm tracking-wide uppercase transition-colors shadow-sm disabled:opacity-50 mt-2 hover-bounce"
+                className="w-full bg-paprika hover:bg-paprika/90 text-white font-body font-bold text-sm py-4 rounded-sm tracking-wide uppercase transition-colors shadow-sm disabled:opacity-50 mt-2 hover-bounce"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center space-x-2">
@@ -623,7 +623,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-turmeric hover:bg-opacity-95 text-ink font-body font-bold text-sm py-4 rounded-sm tracking-wide uppercase transition-colors shadow-sm disabled:opacity-50 hover-bounce"
+                className="w-full bg-paprika hover:bg-paprika/90 text-white font-body font-bold text-sm py-4 rounded-sm tracking-wide uppercase transition-colors shadow-sm disabled:opacity-50 hover-bounce"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center space-x-2">
