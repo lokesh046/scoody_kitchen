@@ -802,7 +802,7 @@ export const ConsultationsPage: React.FC = () => {
       <div className="relative z-10 px-4 pt-2 pb-8 sm:pl-[4%] sm:pr-[44%] lg:pt-3 lg:pb-10">
         <div className="min-w-0 space-y-3">
           {returnHomeLink}
-          <h1 className="font-serif font-bold text-4xl sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)] tracking-tight text-ink leading-[1.05]">
+          <h1 className="font-body font-bold text-4xl sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)] tracking-tight text-ink leading-[1.05]">
             {pageMode === 'nearby' ? 'Find a vet nearby' : 'Video call a vet'}
           </h1>
           {pageMode === 'nearby' ? (

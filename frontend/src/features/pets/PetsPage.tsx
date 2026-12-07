@@ -14,9 +14,9 @@ import { CartDrawer } from '../../components/CartDrawer';
 import { Header } from '../../components/Header';
 import { 
   ArrowLeft, PawPrint, 
-  Trash2, Scale, Loader2, AlertCircle,
-  Heart, Award, Cake, Save, FileText, X, Activity,
-  Plus, Camera, RefreshCw, Database, ArrowRight, Cpu
+  Trash2, Loader2, AlertCircle,
+  Save, X, Activity,
+  Plus, Camera, RefreshCw, Database, ArrowRight
 } from 'lucide-react';
 import { useFeatureFlag, useFeatureFlagFallback } from '../../hooks/useFeatureFlag';
 import { posthog } from '../../lib/posthog';
@@ -26,7 +26,8 @@ import { VaccinationsPanel } from './VaccinationsPanel';
 import './PetProfileDetails.css';
 import { BreedInput, DogCategoryField, SpeciesDropdown } from './PetFormFields';
 import { canonSpecies, resolveCategory } from './petFormHelpers';
-import { categoryForBreed, type PetCategory } from '../../constants/breedCategory';
+import { PetProfileCarousel } from './PetProfileCarousel';
+import { type PetCategory } from '../../constants/breedCategory';
 import { VaccinationHistoryModal } from './VaccinationHistoryModal';
 import { fetchVaccinations, type VaccinationOverview } from '../../api/vaccinations';
 
@@ -381,19 +382,7 @@ export const PetsPage: React.FC = () => {
     queryFn: fetchMyPets,
   });
 
-  // Pet Ledger pagination — /pets isn't server-paginated (a user's own pet count is small
-  // enough that fetching the full list is fine), so this just pages the already-fetched array
-  // client-side, 7 per page, matching the Session Ledger's page size.
-  const LEDGER_PAGE_SIZE = 7;
-  const [ledgerPage, setLedgerPage] = useState(1);
-  const ledgerTotalPages = Math.max(1, Math.ceil((pets?.length || 0) / LEDGER_PAGE_SIZE));
-  useEffect(() => {
-    setLedgerPage((p) => Math.min(p, ledgerTotalPages));
-  }, [ledgerTotalPages]);
-  const pagedPets = (pets || []).slice(
-    (ledgerPage - 1) * LEDGER_PAGE_SIZE,
-    ledgerPage * LEDGER_PAGE_SIZE,
-  );
+  const [selectedPetId, setSelectedPetId] = useState<number | null>(null);
 
   // Create Pet Mutation
   const createMutation = useMutation({
@@ -402,6 +391,7 @@ export const PetsPage: React.FC = () => {
       posthog.capture('pets_add_pet_success', { pet_id: created.id, species: variables.species });
       queryClient.invalidateQueries({ queryKey: ['pets'] });
 
+      setSelectedPetId(created.id);
       setLastCreatedPet({ name: variables.name, imageUrl: variables.profile_image_url });
       let needsHistory = false;
       if (isVaccinationsEnabled) {
@@ -458,6 +448,7 @@ export const PetsPage: React.FC = () => {
       return;
     }
 
+    let current = true;
     const loadPetDetails = async () => {
       setIsLoadingDetails(true);
       try {
@@ -465,6 +456,7 @@ export const PetsPage: React.FC = () => {
           fetchPetById(inspectingPetId),
           fetchPetHealthRecords(inspectingPetId)
         ]);
+        if (!current) return;
         setInspectingPet(petData);
         setHealthRecords(recordsData.records || []);
         
@@ -478,15 +470,17 @@ export const PetsPage: React.FC = () => {
         setEditCategory((['Working', 'Hound', 'Sporting', 'Companion'] as const).find((c) => c === petData.category) ?? null);
         setEditPetImageUrl(petData.profile_image_url || '');
       } catch (err) {
+        if (!current) return;
         console.error('Failed to load pet profile detail ledger:', err);
         alert('Failed to load pet details.');
         setInspectingPetId(null);
       } finally {
-        setIsLoadingDetails(false);
+        if (current) setIsLoadingDetails(false);
       }
     };
 
     loadPetDetails();
+    return () => { current = false; };
   }, [inspectingPetId]);
 
   // Load single health record details
@@ -648,82 +642,49 @@ export const PetsPage: React.FC = () => {
       <Header activeTab="pets" onCartToggle={() => setIsCartOpen(true)} />
 
       {/* Main Content */}
-      <main className="flex-grow max-w-7xl w-full mx-auto px-4 md:px-8 py-8">
+      <main className="flex-grow w-full px-4 pb-8 md:px-8">
 
-        {/* Back Link */}
-        <div className="mb-6 text-left">
-          <button
-            onClick={() => navigate('/')}
-            className="font-mono text-[10px] uppercase tracking-wider text-ink opacity-70 hover:opacity-100 flex items-center space-x-1.5 transition-opacity"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Home</span>
-          </button>
-        </div>
-
-        {/* Section Header */}
-        {activeSection === 'ledger' && <div className="space-y-1 text-left mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="font-display font-black text-2xl sm:text-4xl text-ink tracking-tight">
-                Pet Profiles
-              </h1>
-            </div>
-            <div className="shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  if (activeSection === 'ledger') posthog.capture('pets_add_new_pet_clicked');
-                  setActiveSection(activeSection === 'ledger' ? 'register' : 'ledger');
-                }}
-                className="bg-herb hover:bg-herb/90 text-white font-body font-bold text-xs uppercase px-4 py-2.5 rounded-sm tracking-wider transition-colors flex items-center space-x-1.5 cursor-pointer shadow-xs"
-              >
-                {activeSection === 'ledger' ? (
-                  <>
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add New Pet</span>
-                  </>
-                ) : (
-                  <>
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>View Pet Ledger</span>
-                  </>
-                )}
-              </button>
-            </div>
+        <header className="-mx-4 mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 bg-[linear-gradient(to_bottom,#fde6d2_91.15%,#fdf7ef_91.15%)] px-4 pt-2 pb-6 sm:px-[4%] md:-mx-8 md:grid-cols-[1fr_minmax(0,36%)_1fr] lg:pt-3 lg:pb-8">
+          <div className="text-left">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="mb-3 inline-flex min-h-11 -translate-y-1.5 items-center gap-2 font-body text-sm font-semibold text-ink/80 hover:text-ink hover:underline"
+            >
+              <ArrowLeft className="size-3.5" />
+              Return to home
+            </button>
+            <h1 className="flex items-center gap-2 font-body text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[clamp(3rem,4.8vw,5.2rem)]">
+              <span className="[text-box:trim-both_cap_alphabetic]">Pet Profile</span>
+              <span aria-label={`${pets?.length || 0} pets`} className="inline-grid h-6 min-w-6 shrink-0 place-items-center rounded-[5px] bg-ink px-1 font-body text-xs leading-none tracking-normal text-paper lg:h-8 lg:min-w-8 lg:text-base lg:leading-none">
+                <span className="[text-box:trim-both_cap_alphabetic]">{pets?.length || 0}</span>
+              </span>
+            </h1>
           </div>
-        </div>}
-
-        {/* Tab Navigation */}
-        <div className="flex border-b border-cardboard border-opacity-35 mb-8 font-mono text-xs uppercase tracking-wider font-bold overflow-x-auto custom-scrollbar">
+          <img
+            src="/images/hero/pet-profile-garden.webp"
+            alt=""
+            width="994"
+            height="345"
+            className="col-span-2 row-start-2 mx-auto w-full max-w-64 mix-blend-multiply md:translate-x-[6%] md:col-span-1 md:col-start-2 md:row-start-1 md:max-w-full"
+          />
           <button
             type="button"
-            onClick={() => setActiveSection('ledger')}
-            className={`px-5 py-3.5 border-b-2 transition-all flex items-center space-x-2 shrink-0 cursor-pointer ${
-              activeSection === 'ledger'
-                ? 'border-turmeric text-ink bg-paperLight font-black shadow-xs'
-                : 'border-transparent text-ink opacity-60 hover:opacity-100 hover:text-turmeric'
-            }`}
+            onClick={() => {
+              if (activeSection === 'register') {
+                setActiveSection('ledger');
+                return;
+              }
+              posthog.capture('pets_add_new_pet_clicked');
+              setActiveSection('register');
+            }}
+            disabled={activeSection === 'register' && (isClassifying || isUploadingRegImage || isSubmitting)}
+            className="col-start-2 row-start-1 inline-flex h-11 w-32 justify-self-end md:col-start-3 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] bg-herb px-3 font-body text-xs font-bold uppercase text-white hover:bg-herb/90 disabled:opacity-50"
           >
-            <PawPrint className="w-4 h-4 text-turmeric" />
-            <span>Profile Ledger</span>
-            <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-sm font-mono font-bold">
-              {pets?.length || 0}
-            </span>
+            {activeSection === 'register' ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
+            {activeSection === 'register' ? 'Close' : 'Add new pet'}
           </button>
-          <button
-            type="button"
-            onClick={() => setActiveSection('register')}
-            className={`px-5 py-3.5 border-b-2 transition-all flex items-center space-x-2 shrink-0 cursor-pointer ${
-              activeSection === 'register'
-                ? 'border-turmeric text-ink bg-paperLight font-black shadow-xs'
-                : 'border-transparent text-ink opacity-60 hover:opacity-100 hover:text-turmeric'
-            }`}
-          >
-            <Plus className="w-4 h-4 text-herb" />
-            <span>Register Pet</span>
-          </button>
-        </div>
+        </header>
 
         {/* PROFILE LEDGER SECTION */}
         {activeSection === 'ledger' && (
@@ -761,139 +722,10 @@ export const PetsPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {pagedPets.map((pet) => (
-                  <div 
-                    key={pet.id} 
-                    className="bg-paperLight border border-cardboard border-opacity-40 p-6 pl-8 rounded-sm shadow-xs hover:border-turmeric transition-colors relative overflow-hidden flex flex-col justify-between"
-                  >
-                    {/* Left dashed notebook spine */}
-                    <div className="absolute top-0 bottom-0 left-2.5 border-l border-dashed border-cardboard border-opacity-35"></div>
-
-                    <div className="space-y-4 pl-3">
-                      <div className="flex justify-between items-start">
-                        <div className="flex items-center space-x-3 text-left">
-                          {/* Companion Avatar Frame */}
-                          <div className="w-14 h-14 bg-paper rounded-sm border border-cardboard border-opacity-40 overflow-hidden shadow-xs shrink-0 flex items-center justify-center">
-                            {pet.profile_image_url ? (
-                              <img 
-                                src={pet.profile_image_url} 
-                                alt={pet.name} 
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span className="text-2xl">🐾</span>
-                            )}
-                          </div>
-                          <div>
-                            <h3 className="font-display font-black text-xl text-ink">{pet.name}</h3>
-                            <span className="font-mono text-[10px] uppercase font-bold text-herb block tracking-wide flex items-center">
-                              <Cpu className="w-3 h-3 mr-1 shrink-0" />
-                              <span>{pet.microchip_number || 'Microchip not recorded'}</span>
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (confirm(`Are you sure you want to retire ${pet.name}'s registry file?`)) {
-                              deleteMutation.mutate(pet.id);
-                            }
-                          }}
-                          disabled={deleteMutation.isPending}
-                          className="p-1.5 text-paprika opacity-70 hover:opacity-100 transition-opacity disabled:opacity-30 cursor-pointer"
-                          aria-label="Delete pet profile"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      <div className="space-y-1.5 font-mono text-xs uppercase text-ink pr-2">
-                        <div className="flex justify-between items-center py-1 border-b border-cardboard border-dashed border-opacity-30">
-                          <span className="text-herb font-bold flex items-center">
-                            <PawPrint className="w-3.5 h-3.5 text-turmeric mr-2" />
-                            <span>SPECIES</span>
-                          </span>
-                          <span className="font-bold text-ink">{pet.species}</span>
-                        </div>
-                        {pet.species?.toLowerCase() === 'dog' && (pet.category || categoryForBreed(pet.breed)) && (
-                          <div className="flex justify-between items-center py-1 border-b border-cardboard border-dashed border-opacity-30">
-                            <span className="text-herb font-bold flex items-center">
-                              <Award className="w-3.5 h-3.5 text-turmeric mr-2" />
-                              <span>CATEGORY</span>
-                            </span>
-                            <span className="font-bold text-ink">{pet.category || categoryForBreed(pet.breed)}</span>
-                          </div>
-                        )}
-                        <div className="flex justify-between items-center py-1 border-b border-cardboard border-dashed border-opacity-30">
-                          <span className="text-herb font-bold flex items-center">
-                            <Award className="w-3.5 h-3.5 text-turmeric mr-2" />
-                            <span>BREED</span>
-                          </span>
-                          <span className="font-bold text-ink truncate max-w-[150px]">{pet.breed || 'MIXED BREED'}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-1 border-b border-cardboard border-dashed border-opacity-30">
-                          <span className="text-herb font-bold flex items-center">
-                            <Heart className="w-3.5 h-3.5 text-paprika mr-2" />
-                            <span>GENDER</span>
-                          </span>
-                          <span className="font-bold text-ink">{pet.gender || 'UNKNOWN'}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-1 border-b border-cardboard border-dashed border-opacity-30">
-                          <span className="text-herb font-bold flex items-center">
-                            <Scale className="w-3.5 h-3.5 text-herb mr-2" />
-                            <span>WEIGHT</span>
-                          </span>
-                          <span className="font-bold text-ink">{pet.weight ? `${pet.weight} KG` : 'N/A'}</span>
-                        </div>
-                        <div className="flex justify-between items-center py-1">
-                          <span className="text-herb font-bold flex items-center">
-                            <Cake className="w-3.5 h-3.5 text-paprika mr-2" />
-                            <span>BIRTHDAY</span>
-                          </span>
-                          <span className="font-bold text-ink">{pet.date_of_birth ? new Date(pet.date_of_birth).toLocaleDateString() : 'N/A'}</span>
-                        </div>
-                      </div>
-
-                      <div className="pt-3 border-t border-cardboard border-dashed border-opacity-35 flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => setInspectingPetId(pet.id)}
-                          className="bg-paper border border-cardboard border-opacity-60 hover:bg-paperLight text-ink font-mono text-[9px] uppercase font-bold py-1.5 px-3 rounded-sm tracking-wider transition-colors flex items-center space-x-1.5 cursor-pointer shadow-xs"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-herb" />
-                          <span>Medical File & Edit</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {ledgerTotalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold">
-                  Page {ledgerPage} of {ledgerTotalPages} · {pets?.length || 0} total
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
-                    disabled={ledgerPage <= 1}
-                    className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
-                  >
-                    Prev
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLedgerPage((p) => Math.min(ledgerTotalPages, p + 1))}
-                    disabled={ledgerPage >= ledgerTotalPages}
-                    className="min-h-9 px-3.5 py-2 border border-cardboard rounded-sm font-mono text-[10px] uppercase font-bold text-ink disabled:opacity-35 disabled:cursor-not-allowed hover:border-turmeric transition-colors cursor-pointer"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
+              <PetProfileCarousel pets={pets} selectedId={selectedPetId} onSelect={setSelectedPetId}
+                vaccinationsEnabled={isVaccinationsEnabled}
+                onOpen={(id, view) => { setActiveTab(view); setInspectingPetId(id); }}
+              />
             )}
           </div>
         )}
@@ -1069,7 +901,7 @@ export const PetsPage: React.FC = () => {
                   </div>
 
                   {/* Tabs */}
-                  <div className="flex flex-wrap gap-1 bg-paperLight p-1 border border-cardboard border-opacity-40 rounded-sm font-mono text-[9px] uppercase">
+                  {activeTab !== 'vaccinations' && <div className="flex flex-wrap gap-1 bg-paperLight p-1 border border-cardboard border-opacity-40 rounded-sm font-mono text-[9px] uppercase">
                     <button
                       type="button"
                       onClick={() => setActiveTab('profile')}
@@ -1088,18 +920,7 @@ export const PetsPage: React.FC = () => {
                     >
                       Medical Logs ({healthRecords.length})
                     </button>
-                    {isVaccinationsEnabled && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('vaccinations')}
-                        className={`px-3 py-1.5 font-bold rounded-xs transition-colors cursor-pointer ${
-                          activeTab === 'vaccinations' ? 'bg-ink text-paper' : 'text-ink opacity-70 hover:opacity-100'
-                        }`}
-                      >
-                        Vaccinations
-                      </button>
-                    )}
-                  </div>
+                  </div>}
                 </div>
 
                 {activeTab === 'profile' ? (
@@ -1240,6 +1061,10 @@ export const PetsPage: React.FC = () => {
                       </div>
                     </div>
 
+                    <button type="button" className="inline-flex items-center gap-2 text-xs text-ink/70 underline" disabled={deleteMutation.isPending}
+                      onClick={() => { if (confirm(`Delete ${inspectingPet.name}’s profile?`)) deleteMutation.mutate(inspectingPet.id, { onSuccess: () => setInspectingPetId(null) }); }}>
+                      <Trash2 size={14} /> Delete pet profile
+                    </button>
                     {updateError && (
                       <p className="text-xs text-rose-800 font-bold">{updateError}</p>
                     )}

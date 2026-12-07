@@ -141,11 +141,6 @@ export function AddPetWizard(props: AddPetWizardProps) {
 
   return (
     <div className="mx-auto max-w-6xl pb-8">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div><h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">Add your pet</h2><p className="mt-2 font-body text-sm text-ink/70">A few details now, a profile you can keep building together.</p></div>
-        <button type="button" onClick={props.onCancel} disabled={busy} className={`shrink-0 min-h-11 rounded-lg px-3 font-body text-sm text-ink/70 hover:text-ink disabled:opacity-50 ${FOCUS}`}>Close</button>
-      </div>
-
       <nav aria-label="Add pet progress" className="mb-6">
         <ol className="grid grid-cols-3 gap-2 sm:gap-4">
           {STEPS.map((label, index) => <li key={label}>
