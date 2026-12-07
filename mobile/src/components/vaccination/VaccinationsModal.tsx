@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../../theme/colors';
 import { FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import { useVetAccess } from '../../hooks/useFeatureFlag';
@@ -78,12 +79,18 @@ export default function VaccinationsModal({ visible, petId, petName, dob, onClos
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.screen}>
         <View style={styles.header}>
+          <LinearGradient
+            colors={['#0E0B08', '#362820']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <Image source={require('../../../assets/pet/vaccination.webp')} style={styles.headIcon} resizeMode="contain" accessibilityIgnoresInvertColors />
           <Text style={styles.title}>{petName}: Vaccinations</Text>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close vaccinations"><Text style={styles.closeText}>Close</Text></TouchableOpacity>
         </View>
         <ScrollView ref={scrollRef} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          {loading && !data && <ActivityIndicator style={{ marginTop: 40 }} color={COLORS.forestGreen} />}
+          {loading && !data && <ActivityIndicator style={{ marginTop: 40 }} color={COLORS.coffee} />}
           {!!error && <Text style={styles.error}>{error}</Text>}
           {data && !data.supported && (
             <View style={styles.soon}><Text style={styles.soonText}>Vaccine schedules for {data.species || 'this species'} are coming soon. We currently support dogs and cats.</Text></View>
@@ -125,7 +132,7 @@ export default function VaccinationsModal({ visible, petId, petName, dob, onClos
               <View style={styles.recHead}>
                 <Text style={styles.sectionTitle}>Recorded doses ({data.records.length})</Text>
                 <TouchableOpacity style={styles.cardBtn} onPress={shareCard} disabled={cardBusy} accessibilityRole="button" accessibilityLabel="Share vaccine card as PDF">
-                  {cardBusy ? <ActivityIndicator size="small" color={COLORS.forestGreen} /> : <Text style={styles.cardBtnText}>Vaccine card (PDF)</Text>}
+                  {cardBusy ? <ActivityIndicator size="small" color={COLORS.coffee} /> : <Text style={styles.cardBtnText}>Vaccine card (PDF)</Text>}
                 </TouchableOpacity>
               </View>
               {data.records.length === 0 && <Text style={styles.muted}>No doses recorded yet.</Text>}
@@ -236,7 +243,7 @@ function VaccineCard({ item, open, onToggle, petId, dob, onSaved }: {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  header: { paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: COLORS.forestDark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' },
   headIcon: { width: 34, height: 34, marginRight: 10 },
   title: { color: COLORS.textWhite, fontSize: 18, fontFamily: FONT_BODY_BOLD, flex: 1 },
   closeBtn: { minHeight: 44, justifyContent: 'center', paddingLeft: 12 }, closeText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
@@ -244,11 +251,11 @@ const styles = StyleSheet.create({
   soon: { borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 16, backgroundColor: COLORS.cardAlt }, soonText: { color: COLORS.textCoffee, fontSize: 14, fontFamily: FONT_BODY },
   vetCard: { backgroundColor: COLORS.accentRedTintBg, borderWidth: 1, borderColor: COLORS.accentRedTintBorder, borderRadius: 8, padding: 12, gap: 10 },
   vetText: { color: COLORS.accentRedTintText, fontSize: 13, fontFamily: FONT_BODY, lineHeight: 19 },
-  vetBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  vetBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.coffee, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   vetBtnOff: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder }, vetBtnText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   histBanner: { backgroundColor: '#FFF6E0', borderWidth: 1, borderColor: '#EBCB7A', borderRadius: 8, padding: 12, gap: 10 },
   histText: { color: '#6B4A00', fontSize: 13, fontFamily: FONT_BODY, lineHeight: 19 },
-  histBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' }, histBtnText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
+  histBtn: { minHeight: 44, borderRadius: 8, backgroundColor: COLORS.coffee, alignItems: 'center', justifyContent: 'center' }, histBtnText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   vCard: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 12 },
   vTop: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   vName: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 14 },
@@ -258,11 +265,11 @@ const styles = StyleSheet.create({
   addBtn: { minHeight: 44, minWidth: 76, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, addText: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   form: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.kraftBorder, gap: 10 },
   input: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY, backgroundColor: COLORS.card },
-  save: { minHeight: 48, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' }, saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
+  save: { minHeight: 48, borderRadius: 8, backgroundColor: COLORS.coffee, alignItems: 'center', justifyContent: 'center' }, saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
   hint: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, textAlign: 'center' }, error: { color: COLORS.accentRed, fontSize: 12, fontFamily: FONT_BODY_BOLD },
   recHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 8 },
   sectionTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13, textTransform: 'uppercase', flex: 1 },
-  cardBtn: { minHeight: 44, minWidth: 120, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, cardBtnText: { color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
+  cardBtn: { minHeight: 44, minWidth: 120, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, cardBtnText: { color: COLORS.coffee, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   record: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 10 },
   recThumb: { width: 48, height: 48, borderRadius: 4 }, recTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   delBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }, delText: { color: COLORS.accentRed, fontFamily: FONT_BODY_BOLD, fontSize: 12 },

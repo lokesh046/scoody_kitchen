@@ -129,7 +129,7 @@ export default function DoctorAvailabilityScreen() {
 
       {loading ? (
         <View style={styles.centerFill}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -145,7 +145,7 @@ export default function DoctorAvailabilityScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Add availability slot on ${day.label}`}
                   >
-                    <Plus size={14} color={COLORS.forestGreen} />
+                    <Plus size={14} color={COLORS.coffee} />
                   </TouchableOpacity>
                 </View>
 
@@ -160,7 +160,7 @@ export default function DoctorAvailabilityScreen() {
                       <Switch
                         value={slot.is_available}
                         onValueChange={() => handleToggleSlot(slot)}
-                        trackColor={{ false: COLORS.kraftBorder, true: COLORS.forestGreen }}
+                        trackColor={{ false: COLORS.kraftBorder, true: COLORS.coffee }}
                         accessibilityLabel={`Slot ${slot.start_time} to ${slot.end_time} ${slot.is_available ? 'enabled' : 'disabled'}`}
                       />
                       <TouchableOpacity
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   toText: { fontSize: 11, fontFamily: FONT_BODY, color: COLORS.textMuted },
-  saveSlotBtn: { backgroundColor: COLORS.forestGreen, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
+  saveSlotBtn: { backgroundColor: COLORS.coffee, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
   saveSlotBtnText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   btnDisabled: { opacity: 0.5 },
 });

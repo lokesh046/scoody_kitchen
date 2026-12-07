@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     minWidth: 16,
     height: 16,
     borderRadius: 8,

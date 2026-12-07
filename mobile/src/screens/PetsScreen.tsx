@@ -455,7 +455,7 @@ export default function PetsScreen({ navigation, route }: any) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollBody}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
         }
       >
         <ResponsiveContainer maxWidth={960} style={styles.sectionsColumn}>
@@ -493,7 +493,7 @@ export default function PetsScreen({ navigation, route }: any) {
 
         {loading ? (
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={COLORS.forestGreen} />
+            <ActivityIndicator size="large" color={COLORS.coffee} />
             <Text style={styles.loadingText}>Fetching pet registry...</Text>
           </View>
         ) : errorMsg ? (
@@ -658,7 +658,7 @@ export default function PetsScreen({ navigation, route }: any) {
 
                   {loadingRecords ? (
                     <View style={styles.recordsLoadingBox}>
-                      <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                      <ActivityIndicator size="small" color={COLORS.coffee} />
                       <Text style={styles.recordsLoadingText}>Fetching clinical records from ledger...</Text>
                     </View>
                   ) : recordsErrorMsg ? (
@@ -815,11 +815,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     minHeight: 44,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 14,
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#D2E3D8',
     padding: 14,
-    shadowColor: COLORS.forestDark,
+    shadowColor: COLORS.coffeeDark,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 6,
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -987,7 +987,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     minHeight: 44,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 14,
     paddingVertical: 15,
     borderRadius: 10,
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },

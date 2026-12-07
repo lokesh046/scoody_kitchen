@@ -228,7 +228,7 @@ export function ScoobyAIFAB({
 const styles = StyleSheet.create({
   inlineCard: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, backgroundColor: '#F3EADB', borderWidth: 1, borderColor: '#DFC49C', borderRadius: 20 },
   inlineText: { flex: 1 },
-  inlineTitle: { fontSize: 15, fontFamily: FONT_DISPLAY, color: '#2C1810' },
+  inlineTitle: { fontSize: 15, fontFamily: FONT_DISPLAY, color: '#362820' },
   inlineSubtitle: { fontSize: 12, fontFamily: FONT_BODY, color: '#705B45', marginTop: 3 },
   inlineArrow: { fontSize: 22, color: '#976430' },
   floatingContainer: {

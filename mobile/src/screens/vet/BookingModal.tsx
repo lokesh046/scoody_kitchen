@@ -115,7 +115,7 @@ export function BookingModal({
       >
         <Clock
           size={12}
-          color={inPast ? '#D1D5DB' : isSelected ? '#FFFFFF' : COLORS.forestGreen}
+          color={inPast ? '#D1D5DB' : isSelected ? '#FFFFFF' : COLORS.coffee}
         />
         <Text
           style={[
@@ -154,7 +154,7 @@ export function BookingModal({
                   <Image source={{ uri: getDoctorImageUrl(doctor)! }} style={styles.modalDocAvatarImg} />
                 ) : (
                   <View style={styles.docBriefAvatar}>
-                    <Stethoscope size={20} color={COLORS.forestGreen} />
+                    <Stethoscope size={20} color={COLORS.coffee} />
                   </View>
                 )}
                 <View style={{ flex: 1 }}>
@@ -223,7 +223,7 @@ export function BookingModal({
 
               {scheduleSummary ? (
                 <View style={styles.scheduleSummaryBanner}>
-                  <Clock size={13} color={COLORS.forestGreen} />
+                  <Clock size={13} color={COLORS.coffee} />
                   <Text style={styles.scheduleSummaryText}>Clinical Hours: {scheduleSummary}</Text>
                 </View>
               ) : null}
@@ -286,7 +286,7 @@ export function BookingModal({
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.modalFieldLabel}>3. DOCTOR'S SCHEDULED HOURS</Text>
                 {loadingSlots ? (
-                  <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                  <ActivityIndicator size="small" color={COLORS.coffee} />
                 ) : selectedTime ? (
                   <Text style={styles.selectedTimeBadge}>{formatTime12h(selectedTime)}</Text>
                 ) : null}
@@ -294,7 +294,7 @@ export function BookingModal({
 
               {loadingSlots ? (
                 <View style={styles.slotLoadingBox}>
-                  <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                  <ActivityIndicator size="small" color={COLORS.coffee} />
                   <Text style={styles.slotLoadingText}>
                     Checking Dr. {doctor.name || 'specialist'}’s schedule...
                   </Text>
@@ -317,7 +317,7 @@ export function BookingModal({
               ) : (
                 <>
                   <View style={styles.slotsSourceNotice}>
-                    <CheckCircle2 size={12} color={COLORS.forestGreen} />
+                    <CheckCircle2 size={12} color={COLORS.coffee} />
                     <Text style={styles.slotsSourceText}>
                       Official Doctor Schedule • {doctorSlots.length} Available Slots
                     </Text>

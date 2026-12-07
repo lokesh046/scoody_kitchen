@@ -490,7 +490,7 @@ export const homeCardStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignSelf: 'flex-start',
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -643,7 +643,7 @@ export const homeCardStyles = StyleSheet.create({
   stepperContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 8,
     paddingHorizontal: 4,
     paddingVertical: 3,

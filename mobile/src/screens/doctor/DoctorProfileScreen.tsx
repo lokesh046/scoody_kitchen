@@ -92,7 +92,7 @@ export default function DoctorProfileScreen({ navigation }: DoctorProfileScreenP
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.centerFill}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
         </View>
       </SafeAreaView>
     );
@@ -152,7 +152,7 @@ export default function DoctorProfileScreen({ navigation }: DoctorProfileScreenP
             <Switch
               value={isAvailable}
               onValueChange={setIsAvailable}
-              trackColor={{ false: COLORS.kraftBorder, true: COLORS.forestGreen }}
+              trackColor={{ false: COLORS.kraftBorder, true: COLORS.coffee }}
               accessibilityLabel="Accepting new bookings"
             />
           </View>
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   doctorName: { fontSize: 18, fontFamily: FONT_DISPLAY, color: COLORS.textCoffee },
   specialization: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.brandGold },
   meta: { fontSize: 11.5, fontFamily: FONT_BODY, color: COLORS.textMuted },
-  verifiedBadge: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen, marginTop: 4 },
+  verifiedBadge: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee, marginTop: 4 },
   fieldGroup: { gap: 6 },
   fieldLabel: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee, textTransform: 'uppercase' },
   input: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   availabilityHint: { fontSize: 10.5, fontFamily: FONT_BODY, color: COLORS.textMuted, marginTop: 3, maxWidth: 220 },
-  saveBtn: { backgroundColor: COLORS.forestGreen, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
+  saveBtn: { backgroundColor: COLORS.coffee, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
   saveBtnText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   btnDisabled: { opacity: 0.5 },
   logoutBtn: {

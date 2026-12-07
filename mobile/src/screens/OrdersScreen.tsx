@@ -138,7 +138,7 @@ const OrderCardItem = memo(function OrderCardItem({ order, onSelect, cardWidth }
         </View>
         <View style={styles.trackCta}>
           <Text style={styles.trackCtaText}>Track & View Details</Text>
-          <ChevronRight size={16} color={COLORS.forestGreen} />
+          <ChevronRight size={16} color={COLORS.coffee} />
         </View>
       </View>
     </TouchableOpacity>
@@ -293,7 +293,7 @@ export default function OrdersScreen({ navigation }: any) {
     if (loading) {
       return (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
           <Text style={styles.loadingText}>Loading your orders...</Text>
         </View>
       );
@@ -415,7 +415,7 @@ export default function OrdersScreen({ navigation }: any) {
               accessibilityState={{ selected: selectedFilter === 'CONFIRMED' }}
             >
               <View style={styles.filterChipInner}>
-                <CheckCircle2 size={13} color={selectedFilter === 'CONFIRMED' ? '#FFFFFF' : COLORS.forestGreen} />
+                <CheckCircle2 size={13} color={selectedFilter === 'CONFIRMED' ? '#FFFFFF' : COLORS.coffee} />
                 <Text style={[styles.filterText, selectedFilter === 'CONFIRMED' && styles.filterTextActive]}>
                   Confirmed & Paid ({confirmedCount})
                 </Text>
@@ -473,7 +473,7 @@ export default function OrdersScreen({ navigation }: any) {
         windowSize={5}
         removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
         }
       />
     </SafeAreaView>
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -517,8 +517,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   filterChipActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   filterText: {
     fontSize: 11.5,
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
@@ -715,6 +715,6 @@ const styles = StyleSheet.create({
   trackCtaText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
 });

@@ -221,7 +221,7 @@ export function PhoneVerificationModal({
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 activeOpacity={0.7}
               >
-                <X size={18} color="#2C1810" />
+                <X size={18} color="#362820" />
               </TouchableOpacity>
             </View>
 
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontFamily: FONT_BODY_BOLD,
-    color: '#2C1810',
+    color: '#362820',
   },
   closeBtn: {
     width: 32,
@@ -490,11 +490,11 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 12.5,
     fontFamily: FONT_BODY,
-    color: '#2C1810',
+    color: '#362820',
     lineHeight: 18,
   },
   phoneHighlight: {
-    color: '#2C1810',
+    color: '#362820',
     fontFamily: LEDGER_MONO,
   },
   carrierNote: {
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     fontSize: 22,
-    color: '#2C1810',
+    color: '#362820',
     textAlign: 'center',
     letterSpacing: 8,
     fontFamily: LEDGER_MONO,
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
   resendBtnText: {
     fontSize: 12,
     fontFamily: FONT_BODY_BOLD,
-    color: '#2C1810',
+    color: '#362820',
   },
   resendBtnDisabled: {
     flex: 1,

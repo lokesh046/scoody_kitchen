@@ -44,7 +44,7 @@ export default function FAQSection() {
       <Text style={styles.heading}>Frequently Asked Questions</Text>
 
       {isLoading ? (
-        <ActivityIndicator color={COLORS.forestGreen} style={{ marginTop: 16 }} />
+        <ActivityIndicator color={COLORS.coffee} style={{ marginTop: 16 }} />
       ) : (
         <View style={styles.list}>
           {faqs.map((faq) => {

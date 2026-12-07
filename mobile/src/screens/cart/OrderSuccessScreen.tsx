@@ -21,7 +21,7 @@ export const OrderSuccessScreen = memo(function OrderSuccessScreen({
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.successContainer}>
         <View style={styles.successIconCircle}>
-          <CheckCircle2 size={48} color={COLORS.forestGreen} />
+          <CheckCircle2 size={48} color={COLORS.coffee} />
         </View>
         <Text style={styles.successBadge}>OFFICIAL DATABASE LEDGER</Text>
         <Text style={styles.successTitle}>Order #{order.id} Placed!</Text>
@@ -39,13 +39,13 @@ export const OrderSuccessScreen = memo(function OrderSuccessScreen({
             <Text style={styles.dispatchText}>{order.shipping_address}</Text>
           </View>
           <View style={styles.dispatchRow}>
-            <CreditCard size={16} color={COLORS.forestGreen} />
+            <CreditCard size={16} color={COLORS.coffee} />
             <Text style={styles.dispatchText}>
               Status: PAID • Total: ₹{order.total_amount}
             </Text>
           </View>
           <View style={styles.dispatchRow}>
-            <Truck size={16} color={COLORS.forestGreen} />
+            <Truck size={16} color={COLORS.coffee} />
             <Text style={styles.dispatchText}>Courier Tracking: Assigned upon kitchen dispatch</Text>
           </View>
         </View>
@@ -68,7 +68,7 @@ export const OrderSuccessScreen = memo(function OrderSuccessScreen({
             accessibilityRole="button"
             accessibilityLabel="Back to home"
           >
-            <PawPrint size={18} color={COLORS.forestGreen} fill={COLORS.forestGreen} />
+            <PawPrint size={18} color={COLORS.coffee} fill={COLORS.coffee} />
             <Text style={styles.backToMenuText}>Back to Home</Text>
           </TouchableOpacity>
         </View>

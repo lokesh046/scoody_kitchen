@@ -70,7 +70,7 @@ export const AddressStep = memo(function AddressStep({
         accessibilityRole="button"
         accessibilityLabel="Back to bowl items"
       >
-        <ArrowLeft size={16} color={COLORS.forestGreen} />
+        <ArrowLeft size={16} color={COLORS.coffee} />
         <Text style={styles.stepBackText}>Back to Bowl Items</Text>
       </TouchableOpacity>
 
@@ -161,7 +161,7 @@ export const AddressStep = memo(function AddressStep({
           <Text style={styles.sectionHeading}>Recipient Mobile Phone *</Text>
           {user?.is_phone_verified ? (
             <View style={styles.phoneVerifiedBadge}>
-              <Check size={12} color={COLORS.forestGreen} />
+              <Check size={12} color={COLORS.coffee} />
               <Text style={styles.phoneVerifiedText}>Verified</Text>
             </View>
           ) : (

@@ -250,7 +250,7 @@ export function NotificationModal({
                 activeOpacity={0.7}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <X size={18} color="#2C1810" />
+                <X size={18} color="#362820" />
               </TouchableOpacity>
             </View>
           </View>
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontFamily: FONT_BODY_BOLD,
-    color: '#2C1810',
+    color: '#362820',
   },
   headerActions: {
     flexDirection: 'row',
@@ -496,8 +496,8 @@ const styles = StyleSheet.create({
     borderColor: '#EBE0D0',
   },
   tabBtnActive: {
-    backgroundColor: '#2C1810',
-    borderColor: '#2C1810',
+    backgroundColor: '#362820',
+    borderColor: '#362820',
   },
   tabText: {
     fontSize: 12,
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontFamily: FONT_BODY_BOLD,
-    color: '#2C1810',
+    color: '#362820',
   },
   emptySubtitle: {
     fontSize: 12,
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 13,
     fontFamily: FONT_BODY_BOLD,
-    color: '#2C1810',
+    color: '#362820',
     flex: 1,
     paddingRight: 6,
   },

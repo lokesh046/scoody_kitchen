@@ -21,7 +21,7 @@ export const getStatusBadge = (status: string) => {
   if (s === 'confirmed' || s === 'in_progress') {
     return {
       bg: COLORS.sageTintBadgeBg,
-      text: COLORS.forestGreen,
+      text: COLORS.coffee,
       label: s === 'in_progress' ? 'LIVE NOW' : 'CONFIRMED',
     };
   }

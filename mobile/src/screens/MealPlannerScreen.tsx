@@ -745,7 +745,7 @@ export default function MealPlannerScreen({ navigation }: any) {
 
               {weightStatus === 'on-track' && (
                 <View style={styles.onTrackBadge}>
-                  <CheckCircle2 size={14} color={COLORS.forestGreen} />
+                  <CheckCircle2 size={14} color={COLORS.coffee} />
                   <Text style={styles.onTrackBadgeText}>
                     Right on track for a {breed}
                   </Text>
@@ -754,7 +754,7 @@ export default function MealPlannerScreen({ navigation }: any) {
 
               {loadingProducts ? (
                 <View style={styles.recProductLoading}>
-                  <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                  <ActivityIndicator size="small" color={COLORS.coffee} />
                 </View>
               ) : recommendedProduct ? (
                 <View style={styles.recProductCard}>
@@ -812,7 +812,7 @@ export default function MealPlannerScreen({ navigation }: any) {
                   accessibilityState={{ disabled: isSavingPet, busy: isSavingPet }}
                 >
                   {isSavingPet ? (
-                    <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                    <ActivityIndicator size="small" color={COLORS.coffee} />
                   ) : (
                     <Heart size={14} color={COLORS.ctaBrown} fill={COLORS.ctaBrown} />
                   )}
@@ -925,7 +925,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     paddingHorizontal: 24,
     borderRadius: 14,
@@ -1016,8 +1016,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
   },
   breedChipActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   breedChipText: { fontSize: 11, fontFamily: FONT_BODY, color: COLORS.textCoffee },
   breedChipTextActive: { color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
@@ -1045,7 +1045,7 @@ const styles = StyleSheet.create({
   breedSelectedNote: {
     fontSize: 11,
     fontFamily: FONT_BODY,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     marginTop: 4,
   },
   breedNoMatchNote: {
@@ -1142,7 +1142,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 12,
@@ -1201,7 +1201,7 @@ const styles = StyleSheet.create({
   },
   talkToVetBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 10,
@@ -1213,7 +1213,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#EDF5F0',
     borderWidth: 1,
-    borderColor: COLORS.forestGreen,
+    borderColor: COLORS.coffee,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -1221,7 +1221,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
-  onTrackBadgeText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen },
+  onTrackBadgeText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee },
 
   recProductLoading: { paddingVertical: 24, alignItems: 'center' },
   recProductCard: {

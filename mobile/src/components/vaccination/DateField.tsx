@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
   placeholder: { color: COLORS.textLight, fontSize: 14, fontFamily: FONT_BODY },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: COLORS.card, padding: 16, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  done: { minHeight: 48, backgroundColor: COLORS.forestGreen, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  done: { minHeight: 48, backgroundColor: COLORS.coffee, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   doneText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
 });

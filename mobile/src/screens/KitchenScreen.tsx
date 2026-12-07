@@ -898,7 +898,7 @@ export default function KitchenScreen({ navigation, route }: any) {
     if (loading) {
       return (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
           <Text style={styles.loadingText}>Loading recipes...</Text>
         </View>
       );
@@ -1094,7 +1094,7 @@ export default function KitchenScreen({ navigation, route }: any) {
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
         }
         initialNumToRender={6}
         maxToRenderPerBatch={6}
@@ -1283,7 +1283,7 @@ export default function KitchenScreen({ navigation, route }: any) {
 
                     {/* Product Reviews List - Horizontal Carousel */}
                     {loadingReviews ? (
-                      <ActivityIndicator size="small" color={COLORS.forestGreen} style={{ marginVertical: 14 }} />
+                      <ActivityIndicator size="small" color={COLORS.coffee} style={{ marginVertical: 14 }} />
                     ) : productReviews.length > 0 ? (
                       <ScrollView
                         horizontal
@@ -1527,7 +1527,7 @@ export default function KitchenScreen({ navigation, route }: any) {
                   onPress={handlePickReviewImage}
                   activeOpacity={0.8}
                 >
-                  <Camera size={18} color={COLORS.forestGreen} />
+                  <Camera size={18} color={COLORS.coffee} />
                   <Text style={styles.reviewAttachImageText}>Add Photo of Pet / Recipe</Text>
                 </TouchableOpacity>
               )}
@@ -1576,7 +1576,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1606,7 +1606,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 10.5,
     letterSpacing: 1,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: FONT_BODY_BOLD,
   },
   badgeRow: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, gap: 18 },
@@ -1622,7 +1622,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  badgeCircleActive: { borderColor: COLORS.forestGreen, transform: [{ scale: 1.05 }] },
+  badgeCircleActive: { borderColor: COLORS.coffee, transform: [{ scale: 1.05 }] },
   badgeCircleActiveFill: { backgroundColor: COLORS.textCoffee },
   badgeImage: { width: '100%', height: '100%' },
   badgeLabel: {
@@ -1632,7 +1632,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontFamily: FONT_BODY_BOLD,
   },
-  badgeLabelActive: { color: COLORS.forestGreen },
+  badgeLabelActive: { color: COLORS.coffee },
   categorySpineRow: {
     flexDirection: 'row',
     paddingHorizontal: 16,
@@ -1662,7 +1662,7 @@ const styles = StyleSheet.create({
   emptySub: { fontSize: 12, color: COLORS.textMuted, textAlign: 'center', lineHeight: 18, fontFamily: FONT_BODY },
   errorContainer: { alignItems: 'center', padding: 30, gap: 10 },
   errorText: { fontSize: 13, color: '#991B1B', textAlign: 'center', fontFamily: FONT_BODY },
-  retryBtn: { backgroundColor: COLORS.forestGreen, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
+  retryBtn: { backgroundColor: COLORS.coffee, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
   retryBtnText: { color: '#FFFFFF', fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   /* Notebook Grid Product Tile */
   /* Product card: torn-edge photo block on top, content block below — each
@@ -1675,7 +1675,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -1694,7 +1694,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
@@ -1708,7 +1708,7 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
     maxWidth: '60%',
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
@@ -1740,7 +1740,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 40,
     paddingHorizontal: 12,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 20,
   },
   addBtnText: { fontSize: 12.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
@@ -1754,11 +1754,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 20,
     paddingHorizontal: 5,
     height: 40,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -1826,7 +1826,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
   },
-  weightPillActive: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
+  weightPillActive: { backgroundColor: COLORS.coffee, borderColor: COLORS.coffee },
   weightText: { fontSize: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   weightTextActive: { color: '#FFFFFF' },
   modalFooter: {
@@ -1844,7 +1844,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 14,
@@ -1997,7 +1997,7 @@ const styles = StyleSheet.create({
     borderColor: '#EBE0D0',
     padding: 12,
     gap: 10,
-    shadowColor: '#2C1810',
+    shadowColor: '#362820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 5,
@@ -2258,7 +2258,7 @@ const styles = StyleSheet.create({
   },
   reviewAttachImageText: {
     fontSize: 12,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: FONT_BODY_BOLD,
   },
   reviewImagePreviewContainer: {

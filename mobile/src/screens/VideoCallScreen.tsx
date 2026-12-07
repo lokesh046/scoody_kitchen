@@ -237,7 +237,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
         </View>
       ) : !permissionsReady || !joined ? (
         <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
           <Text style={styles.loaderText}>
             {!permissionsReady
               ? 'Requesting camera & microphone access...'
@@ -253,7 +253,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
             />
           ) : (
             <View style={styles.waitingContainer}>
-              <ActivityIndicator size="large" color={COLORS.forestGreen} />
+              <ActivityIndicator size="large" color={COLORS.coffee} />
               <Text style={styles.loaderText}>Waiting for the other participant to join...</Text>
             </View>
           )}
@@ -296,7 +296,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
         >
           <View style={styles.historyHeader}>
             <View style={styles.historyHeaderTitleRow}>
-              <Stethoscope size={16} color={COLORS.forestGreen} />
+              <Stethoscope size={16} color={COLORS.coffee} />
               <Text style={styles.historyHeaderTitle}>
                 {petName ? `${petName}'s Health History` : 'Pet Health History'}
               </Text>
@@ -317,7 +317,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
           >
             {loadingHistory ? (
               <View style={styles.historyLoadingBox}>
-                <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                <ActivityIndicator size="small" color={COLORS.coffee} />
                 <Text style={styles.historyLoadingText}>Loading past records...</Text>
               </View>
             ) : historyRecords.length === 0 ? (
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   },
   errorBackBtn: {
     marginTop: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 12,
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
   },
   historyRecordLabel: {
     fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   historyFooterNote: {
     backgroundColor: '#FAF5EE',

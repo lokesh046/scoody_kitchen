@@ -39,7 +39,7 @@ export function DoctorProfileModal({
           {/* Profile Header Bar */}
           <View style={[styles.modalHeader, styles.directorySheetHeader]}>
             <View style={styles.profileHeaderBadgeRow}>
-              <ShieldCheck size={18} color={COLORS.forestGreen} />
+              <ShieldCheck size={18} color={COLORS.coffee} />
               <View>
                 <Text style={styles.modalTitle}>Doctor Profile</Text>
               </View>
@@ -51,7 +51,7 @@ export function DoctorProfileModal({
 
           {loading ? (
             <View style={styles.profileLoadingBox}>
-              <ActivityIndicator size="large" color={COLORS.forestGreen} />
+              <ActivityIndicator size="large" color={COLORS.coffee} />
               <Text style={styles.slotLoadingText}>Loading specialist credentials & reviews...</Text>
             </View>
           ) : (
@@ -64,7 +64,7 @@ export function DoctorProfileModal({
                       <Image source={{ uri: getDoctorImageUrl(doctor)! }} style={styles.profileHeroImg} />
                     ) : (
                       <View style={styles.profileHeroImgFallback}>
-                        <Stethoscope size={36} color={COLORS.forestGreen} />
+                        <Stethoscope size={36} color={COLORS.coffee} />
                       </View>
                     )}
 
@@ -93,7 +93,7 @@ export function DoctorProfileModal({
 
                       {doctor.experience_years ? (
                         <View style={styles.profileHighlightPill}>
-                          <Award size={12} color={COLORS.forestGreen} />
+                          <Award size={12} color={COLORS.coffee} />
                           <Text style={styles.profileHighlightPillText}>
                             {doctor.experience_years} Years Exp
                           </Text>
@@ -101,7 +101,7 @@ export function DoctorProfileModal({
                       ) : null}
 
                       {(doctorDetail?.is_verified ?? doctor.is_verified) && <View style={styles.profileHighlightPill}>
-                        <ShieldCheck size={12} color={COLORS.forestGreen} />
+                        <ShieldCheck size={12} color={COLORS.coffee} />
                         <Text style={styles.profileHighlightPillText}>Verified</Text>
                       </View>}
                     </View>
@@ -136,7 +136,7 @@ export function DoctorProfileModal({
                       <View style={styles.profileInfoDivider} />
 
                       <View style={styles.profileInfoRow}>
-                        <Stethoscope size={16} color={COLORS.forestGreen} />
+                        <Stethoscope size={16} color={COLORS.coffee} />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.profileInfoLabel}>Specialization</Text>
                           <Text style={styles.profileInfoValue}>
@@ -153,7 +153,7 @@ export function DoctorProfileModal({
                       <Text style={styles.profileSectionTitle}>Affiliated clinic</Text>
                       <View style={styles.profileInfoBox}>
                         <View style={styles.profileInfoRow}>
-                          <Building2 size={16} color={COLORS.forestGreen} />
+                          <Building2 size={16} color={COLORS.coffee} />
                           <View style={{ flex: 1 }}>
                             <Text style={styles.profileInfoLabel}>Practice / Clinic Name</Text>
                             <Text style={styles.profileInfoValue}>{doctorDetail.clinic.name}</Text>
@@ -184,7 +184,7 @@ export function DoctorProfileModal({
                   <View style={styles.profileSection}>
                     <Text style={styles.profileSectionTitle}>Consultation schedule</Text>
                     <View style={styles.profileScheduleBox}>
-                      <Clock size={16} color={COLORS.forestGreen} />
+                      <Clock size={16} color={COLORS.coffee} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.profileScheduleTitle}>Working Hours</Text>
                         <Text style={styles.profileScheduleSub}>

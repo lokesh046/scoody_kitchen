@@ -60,12 +60,12 @@ export default function BlogScreen({ navigation }: any) {
 
       {loading ? (
         <View style={styles.centerFill}>
-          <ActivityIndicator color={COLORS.forestGreen} />
+          <ActivityIndicator color={COLORS.coffee} />
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scrollContent}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.forestGreen} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.coffee} />}
         >
           <Text style={styles.intro}>
             Practical, vet-informed guidance on nutrition, feeding amounts, and everyday health.

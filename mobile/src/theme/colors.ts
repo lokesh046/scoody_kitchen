@@ -2,22 +2,22 @@ export const COLORS = {
   canvas: '#F9F6F0',       // Warm cream background
   card: '#FFFFFF',         // Clean surface card
   cardAlt: '#F4EFEB',      // Subtle muted cream
-  forestGreen: '#3F5E4D',  // Primary brand / natural forest — DESIGN.md's Canopy Stamp Rule reserves this for CTAs and warning flags; keep its use scarce, not decorative.
-  forestDark: '#2C4236',   // Deep green header
+  coffee: '#362820',       // Dark Roasted Coffee — primary brand / CTA, matches website's "ink"/"paprika" token; DESIGN.md's Canopy Stamp Rule still reserves this for CTAs and warning flags, keep its use scarce, not decorative.
+  coffeeDark: '#0E0B08',   // Deep black header — matches website's "midnight"
   brandGold: '#976430',    // Warm Ochre accent (darkened from #D09E6B — the lighter value failed WCAG AA as text, even at large sizes)
   navy: '#17233D',         // Midnight Navy — DESIGN.md: consultation logs and appointment summaries
   sage: '#8FA89B',         // Muted Sage Green — DESIGN.md: category tags, active badge indicators, verified labels
   sageIcon: '#556D60',     // Darkened sage for icon-on-light-tint use (same WCAG reasoning as brandGold above — raw #8FA89B is only ~2.5:1 against white)
-  sageLight: '#C2CCC7',    // Lightened sage for text/icons on dark-green cards (e.g. Telehealth) — 6.67:1 against #274233
-  textCoffee: '#2C1810',   // Deep rich text
+  sageLight: '#C2CCC7',    // Lightened sage for text/icons on dark cards (e.g. Telehealth, now navy) — 6.67:1 against the card's prior green shade; recheck if the card background changes again
+  textCoffee: '#362820',   // Deep rich text — matches website's "ink" (DESIGN.md Dark Roasted Coffee)
   textMuted: '#6E6259',    // Secondary muted
   textLight: '#786D65',    // Placeholder (darkened from #9E948C — the lighter value failed WCAG AA as text)
   textWhite: '#FFFFFF',
-  kraftBorder: '#E6DFD5',  // Subtle craft border
+  kraftBorder: '#EBE0D0',  // Subtle craft border — matches website's "cardboard" (DESIGN.md Pressed Kraft Linen)
   accentRed: '#C25E48',    // Urgent / Alert
   accentGold: '#E5A93C',   // Rating / Gold star
   successGreen: '#2E7D32', // Success / confirmed
-  ctaBrown: '#8B5A2B',     // Secondary CTA (Add to Cart, Find a Vet) — deliberately off forestGreen to keep the Canopy Stamp budget on genuinely high-priority actions, since these repeat on every product card
+  ctaBrown: '#8B5A2B',     // Secondary CTA (Add to Cart, Find a Vet) — deliberately off coffee (now navy) to keep the Canopy Stamp budget on genuinely high-priority actions, since these repeat on every product card
   navyTintBg: '#F4F5F8',    // Light navy card/surface tint (e.g. doctor-type review badges)
   navyTintBorder: '#CBD2E1',
   navyTintBadgeBg: '#DEE3ED',

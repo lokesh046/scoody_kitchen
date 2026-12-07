@@ -143,16 +143,16 @@ export const PouchIcon = memo(function PouchIcon({ size = SIZE }: { size?: numbe
           <Path
             d="M11 13 H37 L39 40 Q39 44.5 34.5 44.5 H13.5 Q9 44.5 9 40 Z"
             fill="none"
-            stroke="#3F5E4D"
+            stroke="#362820"
             strokeWidth={2.6}
             strokeLinejoin="round"
           />
-          <Rect x="9.5" y="7" width="29" height="7" rx="2.5" fill="#3F5E4D" />
-          <Circle cx="24" cy="30" r="3.4" fill="#3F5E4D" />
-          <Circle cx="18.6" cy="25.4" r="1.7" fill="#3F5E4D" />
-          <Circle cx="22" cy="22.8" r="1.7" fill="#3F5E4D" />
-          <Circle cx="26" cy="22.8" r="1.7" fill="#3F5E4D" />
-          <Circle cx="29.4" cy="25.4" r="1.7" fill="#3F5E4D" />
+          <Rect x="9.5" y="7" width="29" height="7" rx="2.5" fill="#362820" />
+          <Circle cx="24" cy="30" r="3.4" fill="#362820" />
+          <Circle cx="18.6" cy="25.4" r="1.7" fill="#362820" />
+          <Circle cx="22" cy="22.8" r="1.7" fill="#362820" />
+          <Circle cx="26" cy="22.8" r="1.7" fill="#362820" />
+          <Circle cx="29.4" cy="25.4" r="1.7" fill="#362820" />
         </Svg>
       </View>
     </View>

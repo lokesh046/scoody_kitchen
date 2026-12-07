@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   errorAction: { alignSelf: 'flex-start' },
   errorActionText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.accentRedTintText, textDecorationLine: 'underline' },
   dangerBtn: { backgroundColor: COLORS.accentRed, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 6, minHeight: 50, justifyContent: 'center' },
-  primaryBtn: { backgroundColor: COLORS.forestGreen, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 6 },
+  primaryBtn: { backgroundColor: COLORS.coffee, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 6 },
   primaryText: { fontSize: 14.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF', letterSpacing: 0.3 },
   btnDisabled: { opacity: 0.45 },
   cancelBtn: { alignItems: 'center', paddingVertical: 10 },

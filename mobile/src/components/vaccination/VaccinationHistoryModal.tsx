@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../../theme/colors';
 import { FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import {
@@ -81,6 +82,12 @@ export default function VaccinationHistoryModal({ visible, petId, petName, dob, 
     <Modal visible={visible} animationType="slide" onRequestClose={() => { if (dismissible) onClose?.(); }}>
       <View style={styles.screen}>
         <View style={styles.header}>
+          <LinearGradient
+            colors={['#0E0B08', '#362820']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <Text style={styles.title}>{petName}'s vaccination history</Text>
           {dismissible && onClose && (
             <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={styles.closeBtn}><Text style={styles.closeText}>Close</Text></TouchableOpacity>
@@ -106,7 +113,7 @@ export default function VaccinationHistoryModal({ visible, petId, petName, dob, 
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.canvas },
-  header: { paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: COLORS.forestDark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' },
   title: { color: COLORS.textWhite, fontSize: 18, fontFamily: FONT_BODY_BOLD, flex: 1 },
   closeBtn: { minHeight: 44, justifyContent: 'center', paddingLeft: 12 },
   closeText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
@@ -118,12 +125,12 @@ const styles = StyleSheet.create({
   req: { color: COLORS.accentRed }, opt: { color: COLORS.textMuted, fontFamily: FONT_BODY, fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: COLORS.kraftBorder, justifyContent: 'center', backgroundColor: COLORS.card },
-  chipOn: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
+  chipOn: { backgroundColor: COLORS.coffee, borderColor: COLORS.coffee },
   chipText: { color: COLORS.textCoffee, fontFamily: FONT_BODY, fontSize: 13 }, chipTextOn: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
   input: { minHeight: 44, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 6, paddingHorizontal: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY, backgroundColor: COLORS.card },
   error: { color: COLORS.accentRed, fontFamily: FONT_BODY_BOLD },
   footer: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.kraftBorder, gap: 8 },
   hint: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, textAlign: 'center' },
-  save: { minHeight: 50, borderRadius: 8, backgroundColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' },
+  save: { minHeight: 50, borderRadius: 8, backgroundColor: COLORS.coffee, alignItems: 'center', justifyContent: 'center' },
   saveOff: { opacity: 0.5 }, saveText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 15 },
 });

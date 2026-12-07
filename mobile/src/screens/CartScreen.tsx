@@ -641,7 +641,7 @@ export default function CartScreen({ navigation }: any) {
           statusContent={
             isSyncing && (
               <View style={styles.syncPill}>
-                <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                <ActivityIndicator size="small" color={COLORS.coffee} />
                 <Text style={styles.syncPillText}>Syncing...</Text>
               </View>
             )
@@ -785,7 +785,7 @@ export default function CartScreen({ navigation }: any) {
         <ScrollView
           contentContainerStyle={styles.emptyContainer}
           refreshControl={
-            <RefreshControl refreshing={isLoading} onRefresh={() => loadCart(true)} colors={[COLORS.forestGreen]} />
+            <RefreshControl refreshing={isLoading} onRefresh={() => loadCart(true)} colors={[COLORS.coffee]} />
           }
         >
           <RNImage source={require('../../assets/toolkit/shop-recipes.webp')} style={styles.emptyIllustration} resizeMode="contain" />
@@ -819,7 +819,7 @@ export default function CartScreen({ navigation }: any) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollBody}
           refreshControl={
-            <RefreshControl refreshing={isLoading} onRefresh={() => loadCart(true)} colors={[COLORS.forestGreen]} />
+            <RefreshControl refreshing={isLoading} onRefresh={() => loadCart(true)} colors={[COLORS.coffee]} />
           }
         >
           <ResponsiveContainer maxWidth={920}>

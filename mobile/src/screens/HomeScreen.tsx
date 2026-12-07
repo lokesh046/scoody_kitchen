@@ -867,7 +867,7 @@ export default function HomeScreen({ navigation }: any) {
               setRefreshing(true);
               loadHomeData(true);
             }}
-            colors={[COLORS.forestGreen]}
+            colors={[COLORS.coffee]}
           />
         }
       >
@@ -938,6 +938,12 @@ export default function HomeScreen({ navigation }: any) {
           accessibilityRole="button"
           accessibilityLabel="Identify Your Pet: open the AI pet vision scanner"
         >
+          <LinearGradient
+            colors={['#0E0B08', '#362820']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <View style={styles.visionScanFrame}>
             <ToolIcon source={require('../../assets/toolkit/scan-diagnose.webp')} size={64} />
           </View>
@@ -1030,14 +1036,14 @@ export default function HomeScreen({ navigation }: any) {
             <Text style={styles.sectionTitle}>Signature Recipes</Text>
           </View>
           <View style={styles.vetFormulatedBadge}>
-            <Heart size={12} color={COLORS.forestGreen} />
+            <Heart size={12} color={COLORS.coffee} />
             <Text style={styles.vetFormulatedText}>MADE WITH CARE</Text>
           </View>
         </View>
 
         {loadingProducts ? (
           <View style={styles.productsStateBox}>
-            <ActivityIndicator size="small" color={COLORS.forestGreen} />
+            <ActivityIndicator size="small" color={COLORS.coffee} />
             <Text style={styles.productsStateText}>Loading today's recipes…</Text>
           </View>
         ) : productsLoadFailed ? (
@@ -1118,6 +1124,12 @@ export default function HomeScreen({ navigation }: any) {
               accessibilityRole="button"
               accessibilityLabel="Open meal planner"
             >
+              <LinearGradient
+                colors={['#0E0B08', '#362820']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
               <ArrowRight size={18} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
@@ -1134,6 +1146,12 @@ export default function HomeScreen({ navigation }: any) {
             matching web's HomePage (FeaturePlaceholderCard or nothing). */}
         {(isConsultationsEnabled || consultationsFallback !== 'hide') && (
           <View style={styles.telehealthCard} ref={vetCardRef} collapsable={false}>
+            <LinearGradient
+              colors={['#0E0B08', '#362820']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={styles.telehealthHeaderRow}>
               <View style={styles.telehealthPill}>
                 <Stethoscope size={13} color={COLORS.sageLight} />
@@ -1600,7 +1618,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -3,
     right: -3,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     minWidth: 16,
     height: 16,
     borderRadius: 8,
@@ -1683,7 +1701,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1761,18 +1779,18 @@ const styles = StyleSheet.create({
   /* Feature Spotlight: AI Pet Vision Scanner — a camera-viewfinder motif
      (corner brackets + sweeping scan line) carries the "this scans your
      pet" meaning instead of an eyebrow label and a description sentence.
-     Background aligned to COLORS.forestDark so this and telehealthCard
+     Background aligned to COLORS.coffeeDark so this and telehealthCard
      share one dark-surface identity instead of two ad-hoc browns. */
   visionSpotlightCard: {
     marginHorizontal: 16,
     marginBottom: 14,
-    backgroundColor: COLORS.forestDark,
     borderRadius: 18,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.08)',
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
+    overflow: 'hidden',
     shadowColor: COLORS.textCoffee,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
@@ -1879,7 +1897,7 @@ const styles = StyleSheet.create({
   vetFormulatedText: {
     fontSize: 10,
     fontFamily: LEDGER_MONO,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     letterSpacing: 0.4,
   },
   productsStateBox: {
@@ -1909,7 +1927,7 @@ const styles = StyleSheet.create({
   },
   productsRetryBtn: {
     marginTop: 10,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 9,
     borderRadius: 10,
@@ -1965,12 +1983,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: COLORS.forestGreen,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   telehealthCard: {
-    backgroundColor: COLORS.forestDark,
     marginHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1.5,
@@ -1978,6 +1995,7 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 10,
     marginBottom: 24,
+    overflow: 'hidden',
   },
   telehealthHeaderRow: {
     flexDirection: 'row',
@@ -2064,8 +2082,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
   },
   reviewFilterPillActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   reviewFilterContent: {
     flexDirection: 'row',

@@ -56,7 +56,7 @@ export default function VaccineGuide({ petId, petName, refreshKey, vaccines, onU
     return () => { live = false; };
   }, [petId, refreshKey]);
 
-  if (loading && !guide) return <ActivityIndicator style={{ marginVertical: 16 }} color={COLORS.forestGreen} />;
+  if (loading && !guide) return <ActivityIndicator style={{ marginVertical: 16 }} color={COLORS.coffee} />;
   if (!guide || !guide.supported) return null;
 
   const updateLinks = (codes: string[] = []) => {
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   sub: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, lineHeight: 17, marginTop: -6 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tab: { minHeight: 40, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: COLORS.kraftBorder, alignItems: 'center', justifyContent: 'center' },
-  tabOn: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
+  tabOn: { backgroundColor: COLORS.coffee, borderColor: COLORS.coffee },
   tabText: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 12 }, tabTextOn: { color: COLORS.textWhite },
   muted: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONT_BODY, lineHeight: 17 },
   note: { color: COLORS.textMuted, fontSize: 11, fontFamily: FONT_BODY, lineHeight: 16, opacity: 0.85 },
@@ -199,8 +199,8 @@ const styles = StyleSheet.create({
   rowTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 13 },
   badge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 }, badgeText: { fontSize: 10, fontFamily: FONT_BODY_BOLD },
   tlRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  tlDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: COLORS.forestGreen, alignItems: 'center', justifyContent: 'center' },
-  tlDotText: { color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
+  tlDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: COLORS.coffee, alignItems: 'center', justifyContent: 'center' },
+  tlDotText: { color: COLORS.coffee, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
   schedCard: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder, borderRadius: 8, padding: 10, gap: 2 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
@@ -210,6 +210,6 @@ const styles = StyleSheet.create({
   aboutTitle: { color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.4 },
   bold: { fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   link: { minHeight: 36, justifyContent: 'center', marginLeft: 8 },
-  linkText: { color: COLORS.forestGreen, fontFamily: FONT_BODY, textDecorationLine: 'underline', fontSize: 12 },
+  linkText: { color: COLORS.coffee, fontFamily: FONT_BODY, textDecorationLine: 'underline', fontSize: 12 },
   age: { color: COLORS.textMuted, fontSize: 10, fontFamily: FONT_BODY_BOLD, textTransform: 'uppercase', letterSpacing: 0.4 },
 });

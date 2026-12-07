@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     width: 16,
   },
   ctaBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: 12,

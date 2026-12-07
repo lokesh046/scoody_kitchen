@@ -103,7 +103,7 @@ export function PhoneNumberInput({
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Select Country</Text>
             <TouchableOpacity onPress={() => setPickerOpen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <X size={20} color="#2C1810" />
+              <X size={20} color="#362820" />
             </TouchableOpacity>
           </View>
 
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   flag: { fontSize: 16, lineHeight: 18 },
   dialCode: {
     fontSize: 13,
-    color: '#2C1810',
+    color: '#362820',
     fontFamily: LEDGER_MONO,
   },
   input: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 12,
     fontSize: 14,
-    color: '#2C1810',
+    color: '#362820',
     fontFamily: LEDGER_MONO,
   },
   modalSafeArea: { flex: 1, backgroundColor: '#FAF7F2' },
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#EBE0D0',
   },
-  modalTitle: { fontSize: 16, fontFamily: FONT_BODY_BOLD, color: '#2C1810' },
+  modalTitle: { fontSize: 16, fontFamily: FONT_BODY_BOLD, color: '#362820' },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
-  searchInput: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: '#2C1810' },
+  searchInput: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: '#362820' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   },
   rowSelected: { backgroundColor: '#F3EFE9' },
   rowFlag: { fontSize: 18 },
-  rowName: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: '#2C1810' },
+  rowName: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: '#362820' },
   rowDial: {
     fontSize: 12,
     color: '#715D52',

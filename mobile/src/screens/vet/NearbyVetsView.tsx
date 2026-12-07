@@ -670,9 +670,9 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
                       </MapView>
                       <TouchableOpacity style={styles.locateMeBtn} onPress={handleGpsLocate} disabled={isLocating}>
                         {isLocating ? (
-                          <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                          <ActivityIndicator size="small" color={COLORS.coffee} />
                         ) : (
-                          <Locate size={18} color={COLORS.forestGreen} />
+                          <Locate size={18} color={COLORS.coffee} />
                         )}
                       </TouchableOpacity>
                     </View>
@@ -699,7 +699,7 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
 
           {isSearching ? (
             <View style={styles.centerFill}>
-              <ActivityIndicator size="large" color={COLORS.forestGreen} />
+              <ActivityIndicator size="large" color={COLORS.coffee} />
             </View>
           ) : (
             <FlatList
@@ -762,7 +762,7 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
             <View style={styles.detailPhotoWrap}>
               {isLoadingDetails && !inspectingDetails ? (
                 <View style={[styles.detailsPhoto, styles.centerFill]}>
-                  <ActivityIndicator size="large" color={COLORS.forestGreen} />
+                  <ActivityIndicator size="large" color={COLORS.coffee} />
                 </View>
               ) : inspectingDetails?.photo_url ? (
                 <Image
@@ -773,9 +773,9 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
               ) : (
                 <View style={[styles.detailsPhoto, styles.centerFill, { backgroundColor: 'rgba(63,94,77,0.1)' }]}>
                   {category === 'pharmacy' ? (
-                    <PillBottle size={36} color={COLORS.forestGreen} />
+                    <PillBottle size={36} color={COLORS.coffee} />
                   ) : (
-                    <Stethoscope size={36} color={COLORS.forestGreen} />
+                    <Stethoscope size={36} color={COLORS.coffee} />
                   )}
                 </View>
               )}
@@ -794,14 +794,14 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
 
             {inspectingClinic?.address && (
               <View style={styles.detailInfoCard}>
-                <MapPin size={15} color={COLORS.forestGreen} style={{ marginTop: 1 }} />
+                <MapPin size={15} color={COLORS.coffee} style={{ marginTop: 1 }} />
                 <Text style={styles.detailAddressText}>{inspectingClinic.address}</Text>
               </View>
             )}
 
             {!isLoadingDetails && inspectingDetails?.phone && (
               <View style={styles.detailInfoCard}>
-                <Phone size={15} color={COLORS.forestGreen} />
+                <Phone size={15} color={COLORS.coffee} />
                 <Text style={[styles.detailPhoneText, { flex: 1 }]}>{inspectingDetails.phone}</Text>
                 <TouchableOpacity
                   style={styles.detailCallChip}
@@ -816,7 +816,7 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
             {!isLoadingDetails && inspectingDetails?.opening_hours && inspectingDetails.opening_hours.length > 0 && (
               <View style={styles.hoursSection}>
                 <View style={styles.detailsRow}>
-                  <Clock size={12} color={COLORS.forestGreen} />
+                  <Clock size={12} color={COLORS.coffee} />
                   <Text style={styles.hoursSectionLabel}>Opening Hours</Text>
                 </View>
                 {renderHoursTable(inspectingDetails.opening_hours)}
@@ -850,7 +850,7 @@ export function NearbyVetsView({ onSelectDoctor, onSwitchToConsult, compact, chr
                     style={styles.directionsCallButton}
                     onPress={() => Linking.openURL(`tel:${inspectingDetails.phone}`)}
                   >
-                    <Phone size={16} color={COLORS.forestGreen} />
+                    <Phone size={16} color={COLORS.coffee} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -918,7 +918,7 @@ const styles = {
     borderColor: COLORS.kraftBorder,
     backgroundColor: COLORS.cardAlt,
   },
-  categoryChipActive: { backgroundColor: COLORS.forestGreen, borderColor: COLORS.forestGreen },
+  categoryChipActive: { backgroundColor: COLORS.coffee, borderColor: COLORS.coffee },
   categoryChipText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   categoryChipTextActive: { color: '#FFFFFF' },
   gpsButton: {
@@ -926,7 +926,7 @@ const styles = {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 12,
     borderRadius: 12,
   },
@@ -945,7 +945,7 @@ const styles = {
   },
   pincodeInput: { flex: 1, fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textCoffee, paddingVertical: 10 },
   pincodeSearchBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 18,
     borderRadius: 10,
     alignItems: 'center' as const,
@@ -1001,7 +1001,7 @@ const styles = {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 4,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
@@ -1021,7 +1021,7 @@ const styles = {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 4,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -1099,7 +1099,7 @@ const styles = {
     alignSelf: 'flex-start' as const,
     alignItems: 'center' as const,
     gap: 5,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -1130,7 +1130,7 @@ const styles = {
   sourceBadgeRegistered: { backgroundColor: 'rgba(63,94,77,0.15)' },
   sourceBadgeGoogle: { backgroundColor: 'rgba(44,24,16,0.08)' },
   sourceBadgeText: { fontSize: 8, fontFamily: FONT_BODY_BOLD, textTransform: 'uppercase' as const },
-  sourceBadgeTextRegistered: { color: COLORS.forestGreen },
+  sourceBadgeTextRegistered: { color: COLORS.coffee },
   sourceBadgeTextGoogle: { color: COLORS.textMuted },
   detailScroll: { flex: 1 },
   detailScrollContent: { padding: 20, gap: 12 },
@@ -1149,7 +1149,7 @@ const styles = {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     borderRadius: 999,
   },
@@ -1206,6 +1206,6 @@ const styles = {
     gap: 10,
   },
   fallbackText: { fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 17 },
-  fallbackButton: { backgroundColor: COLORS.forestGreen, borderRadius: 10, paddingVertical: 10, alignItems: 'center' as const },
+  fallbackButton: { backgroundColor: COLORS.coffee, borderRadius: 10, paddingVertical: 10, alignItems: 'center' as const },
   fallbackButtonText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
 };

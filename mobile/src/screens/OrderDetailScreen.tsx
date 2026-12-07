@@ -117,7 +117,7 @@ function buildReceiptHtml(order: Order, formattedDate: string, logoDataUri: stri
       html, body { height: 100%; }
       body {
         font-family: -apple-system, Helvetica, Arial, sans-serif;
-        color: #2C1810;
+        color: #362820;
         margin: 0;
         padding: 28px;
         background: #F4EFEB;
@@ -126,27 +126,27 @@ function buildReceiptHtml(order: Order, formattedDate: string, logoDataUri: stri
         max-width: 720px;
         margin: 0 auto;
         background: #FFFFFF;
-        border: 1px solid #E6DFD5;
+        border: 1px solid #EBE0D0;
         border-radius: 14px;
         padding: 40px 44px;
       }
-      .brand-row { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid #3F5E4D; padding-bottom: 20px; margin-bottom: 24px; }
+      .brand-row { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 2px solid #362820; padding-bottom: 20px; margin-bottom: 24px; }
       .brand-left { display: flex; align-items: center; gap: 12px; }
       .logo { width: 40px; height: 50px; object-fit: contain; }
-      .brand-name { font-size: 20px; font-weight: 800; color: #3F5E4D; letter-spacing: 0.3px; }
+      .brand-name { font-size: 20px; font-weight: 800; color: #362820; letter-spacing: 0.3px; }
       .brand-tag { font-size: 10.5px; color: #6E6259; margin-top: 1px; }
       .invoice-meta { text-align: right; }
-      .invoice-title { font-size: 20px; font-weight: 800; color: #2C1810; letter-spacing: 1.5px; }
+      .invoice-title { font-size: 20px; font-weight: 800; color: #362820; letter-spacing: 1.5px; }
       .invoice-number { font-size: 12px; color: ${COLORS.brandGold}; font-weight: 700; margin-top: 2px; font-family: 'Courier New', monospace; }
       .meta-grid { display: flex; justify-content: space-between; margin-bottom: 26px; gap: 24px; }
       .meta-col { flex: 1; }
       .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: ${COLORS.brandGold}; font-weight: 800; margin-bottom: 6px; }
       .meta-value { font-size: 12.5px; line-height: 1.6; }
-      .status-pill { display: inline-block; background: #EDF5F0; color: #3F5E4D; font-weight: 800; font-size: 10.5px; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 12px; }
+      .status-pill { display: inline-block; background: #EDF5F0; color: #362820; font-weight: 800; font-size: 10.5px; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 12px; }
       .muted { color: #6E6259; font-size: 11px; }
       .section-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; color: ${COLORS.brandGold}; font-weight: 800; margin: 24px 0 8px; }
       table { width: 100%; border-collapse: collapse; }
-      thead th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #FFFFFF; background: #3F5E4D; padding: 9px 10px; }
+      thead th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #FFFFFF; background: #362820; padding: 9px 10px; }
       thead th:first-child { border-radius: 6px 0 0 6px; }
       thead th:last-child { border-radius: 0 6px 6px 0; }
       th.num, td.num { text-align: right; }
@@ -158,13 +158,13 @@ function buildReceiptHtml(order: Order, formattedDate: string, logoDataUri: stri
       .totals td { border-bottom: none; padding: 4px 10px; font-size: 12.5px; }
       .totals .label { color: #6E6259; }
       .totals .value { text-align: right; }
-      .discount { color: #3F5E4D; }
-      .grand-row td { border-top: 1.5px solid #3F5E4D; padding-top: 10px; font-size: 15px; font-weight: 800; }
-      .grand-row .num { color: #3F5E4D; }
+      .discount { color: #362820; }
+      .grand-row td { border-top: 1.5px solid #362820; padding-top: 10px; font-size: 15px; font-weight: 800; }
+      .grand-row .num { color: #362820; }
       .address-box { background: #F9F6F0; border-radius: 10px; padding: 12px 16px; font-size: 12.5px; line-height: 1.5; }
       .mono { font-family: 'Courier New', monospace; font-size: 11px; }
-      .footer { margin-top: 34px; padding-top: 18px; border-top: 1px solid #E6DFD5; text-align: center; font-size: 10.5px; color: #6E6259; line-height: 1.7; }
-      .footer strong { color: #3F5E4D; }
+      .footer { margin-top: 34px; padding-top: 18px; border-top: 1px solid #EBE0D0; text-align: center; font-size: 10.5px; color: #6E6259; line-height: 1.7; }
+      .footer strong { color: #362820; }
     </style>
   </head>
   <body>
@@ -411,7 +411,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
           <Text style={styles.loadingText}>Fetching order ledger #{orderId}...</Text>
         </View>
       </SafeAreaView>
@@ -471,7 +471,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollBody}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
         }
       >
         <ResponsiveContainer maxWidth={880} style={styles.sectionsColumn}>
@@ -582,11 +582,11 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <View style={styles.cardHeaderLeft}>
-              <ShieldCheck size={16} color={COLORS.forestGreen} />
+              <ShieldCheck size={16} color={COLORS.coffee} />
               <Text style={styles.cardTitle}>Confirmed & Paid</Text>
             </View>
             <View style={styles.verifiedTag}>
-              <CheckCircle2 size={12} color={COLORS.forestGreen} />
+              <CheckCircle2 size={12} color={COLORS.coffee} />
               <Text style={styles.verifiedTagText}>VERIFIED</Text>
             </View>
           </View>
@@ -668,7 +668,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Delivery Address</Text>
           <View style={styles.addressRow}>
-            <MapPin size={18} color={COLORS.forestGreen} style={{ marginTop: 2 }} />
+            <MapPin size={18} color={COLORS.coffee} style={{ marginTop: 2 }} />
             <View style={{ flex: 1 }}>
               <Text style={styles.addressText}>{order.shipping_address}</Text>
               {order.user_phone && (
@@ -689,17 +689,17 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
           </View>
           {order.discount_amount ? (
             <View style={styles.billRow}>
-              <Text style={[styles.billLabel, { color: COLORS.forestGreen }]}>
+              <Text style={[styles.billLabel, { color: COLORS.coffee }]}>
                 Coupon Discount {order.coupon_code ? `(${order.coupon_code})` : ''}
               </Text>
-              <Text style={[styles.billValue, { color: COLORS.forestGreen }]}>
+              <Text style={[styles.billValue, { color: COLORS.coffee }]}>
                 -₹{Number(order.discount_amount).toFixed(2)}
               </Text>
             </View>
           ) : null}
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>Delivery Fee</Text>
-            <Text style={[styles.billValue, { color: COLORS.forestGreen, fontWeight: '700' }]}>
+            <Text style={[styles.billValue, { color: COLORS.coffee, fontWeight: '700' }]}>
               FREE
             </Text>
           </View>
@@ -709,7 +709,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
             <Text style={styles.totalValue}>₹{Number(order.total_amount).toFixed(2)}</Text>
           </View>
           <View style={styles.paymentVerifiedBadge}>
-            <ShieldCheck size={14} color={COLORS.forestGreen} />
+            <ShieldCheck size={14} color={COLORS.coffee} />
             <Text style={styles.paymentVerifiedText}>
               100% Verified Server Ledger • Razorpay Authenticated
             </Text>
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 8,
   },
   retryText: {
@@ -893,7 +893,7 @@ const styles = StyleSheet.create({
   verifiedTagText: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     letterSpacing: 0.5,
   },
   confirmedBox: {
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   confirmedValueSuccess: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   confirmedValueMono: {
     fontSize: 11,
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
   confirmedValueTotal: {
     fontSize: 15,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
   confirmedDivider: {
@@ -965,7 +965,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepDotCompleted: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   stepDotPending: {
     backgroundColor: COLORS.canvas,
@@ -979,7 +979,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   stepLineActive: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   stepContent: {
     flex: 1,
@@ -1048,7 +1048,7 @@ const styles = StyleSheet.create({
   infoValueHighlight: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
   itemRow: {
@@ -1147,7 +1147,7 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 16,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
   paymentVerifiedBadge: {
@@ -1161,7 +1161,7 @@ const styles = StyleSheet.create({
   },
   paymentVerifiedText: {
     fontSize: 10.5,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontWeight: '600',
   },
   actionButtonsContainer: {
@@ -1173,7 +1173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     borderRadius: 12,
   },

@@ -258,7 +258,7 @@ export default function ProfileScreen({ navigation }: any) {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={[COLORS.forestGreen]}
+              colors={[COLORS.coffee]}
             />
           }
         >

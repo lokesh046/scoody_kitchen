@@ -161,12 +161,12 @@ export const CartStep = memo(function CartStep({
         {appliedCoupon && (
           <View style={styles.billRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Tag size={14} color={COLORS.forestGreen} />
-              <Text style={[styles.billLabel, { color: COLORS.forestGreen, fontWeight: '700' }]}>
+              <Tag size={14} color={COLORS.coffee} />
+              <Text style={[styles.billLabel, { color: COLORS.coffee, fontWeight: '700' }]}>
                 Coupon Discount ({appliedCoupon.code})
               </Text>
             </View>
-            <Text style={[styles.billVal, { color: COLORS.forestGreen, fontWeight: '800' }]}>
+            <Text style={[styles.billVal, { color: COLORS.coffee, fontWeight: '800' }]}>
               -₹{discountAmount.toFixed(2)}
             </Text>
           </View>
@@ -177,7 +177,7 @@ export const CartStep = memo(function CartStep({
           <Text
             style={[
               styles.billVal,
-              deliveryFee === 0 && { color: COLORS.forestGreen, fontWeight: '800' },
+              deliveryFee === 0 && { color: COLORS.coffee, fontWeight: '800' },
             ]}
           >
             {deliveryFee === 0 ? 'FREE (Orders > ₹999)' : `₹${deliveryFee.toFixed(2)}`}

@@ -46,7 +46,7 @@ export default function BlogPreviewSection({ navigation }: any) {
           style={styles.viewAllBtn}
         >
           <Text style={styles.viewAllText}>View All</Text>
-          <ArrowRight size={13} color={COLORS.forestGreen} />
+          <ArrowRight size={13} color={COLORS.coffee} />
         </TouchableOpacity>
       </View>
 
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   viewAllText: {
     fontSize: 12,
     fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   loadingRow: {
     flexDirection: 'row',

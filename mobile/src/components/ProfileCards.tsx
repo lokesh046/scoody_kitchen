@@ -103,7 +103,7 @@ export const ProfileHeroCard = memo(function ProfileHeroCard({
             hitSlop={8}
             accessibilityLabel="Change avatar picture"
           >
-            <Camera size={13} color="#2C1810" strokeWidth={2.5} />
+            <Camera size={13} color="#362820" strokeWidth={2.5} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -635,7 +635,7 @@ export const EditProfileModal = memo(function EditProfileModal({
                   disabled={isUploadingAvatar}
                   activeOpacity={0.7}
                 >
-                  <ImageIcon size={14} color={COLORS.forestGreen} />
+                  <ImageIcon size={14} color={COLORS.coffee} />
                   <Text style={profileCardStyles.avatarActionText}>Gallery</Text>
                 </TouchableOpacity>
 
@@ -645,7 +645,7 @@ export const EditProfileModal = memo(function EditProfileModal({
                   disabled={isUploadingAvatar}
                   activeOpacity={0.7}
                 >
-                  <Camera size={14} color={COLORS.forestGreen} />
+                  <Camera size={14} color={COLORS.coffee} />
                   <Text style={profileCardStyles.avatarActionText}>Camera</Text>
                 </TouchableOpacity>
               </View>
@@ -661,7 +661,7 @@ export const EditProfileModal = memo(function EditProfileModal({
 
             {formSuccess && (
               <View style={profileCardStyles.alertSuccessBox}>
-                <Check size={15} color={COLORS.forestGreen} />
+                <Check size={15} color={COLORS.coffee} />
                 <Text style={profileCardStyles.alertSuccessText}>{formSuccess}</Text>
               </View>
             )}
@@ -915,11 +915,11 @@ export const profileCardStyles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     marginTop: 14,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: 12,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.18,
     shadowRadius: 4,
@@ -997,7 +997,7 @@ export const profileCardStyles = StyleSheet.create({
     color: COLORS.textMuted,
   },
   verifyPhoneBtn: {
-    backgroundColor: '#2C1810',
+    backgroundColor: '#362820',
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 12,
@@ -1128,7 +1128,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   menuBadgeText: {
     fontSize: 11,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
   menuUnreadBadge: {
@@ -1254,7 +1254,7 @@ export const profileCardStyles = StyleSheet.create({
   avatarActionText: {
     fontSize: 11,
     fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   alertErrorBox: {
     flexDirection: 'row',
@@ -1284,7 +1284,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   alertSuccessText: {
     fontSize: 11,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     flex: 1,
     fontFamily: FONT_BODY_BOLD,
   },
@@ -1363,11 +1363,11 @@ export const profileCardStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 14,
     paddingVertical: 13,
     marginTop: 8,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 6,

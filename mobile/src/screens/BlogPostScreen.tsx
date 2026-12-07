@@ -58,7 +58,7 @@ export default function BlogPostScreen({ navigation, route }: any) {
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <StackHeader title="Journal" onBack={() => navigation.goBack()} />
         <View style={styles.centerFill}>
-          <ActivityIndicator color={COLORS.forestGreen} />
+          <ActivityIndicator color={COLORS.coffee} />
         </View>
       </SafeAreaView>
     );
@@ -140,7 +140,7 @@ const htmlTagStyles = {
     color: COLORS.textCoffee,
   },
   a: {
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     textDecorationLine: 'underline' as const,
   },
 };

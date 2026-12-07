@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   },
   syncPillText: {
     fontSize: 9,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontWeight: '700',
   },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.textCoffee },
@@ -67,10 +67,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepCircleActive: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   stepCircleCompleted: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   stepCircleInactive: {
     backgroundColor: '#FAF4EB',
@@ -83,7 +83,7 @@ export const styles = StyleSheet.create({
     color: COLORS.textLight,
   },
   stepLabelActive: {
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontWeight: '800',
   },
   stepLine: {
@@ -93,7 +93,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   stepLineActive: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
 
   /* Step Navigation & Action Bar Styles */
@@ -108,7 +108,7 @@ export const styles = StyleSheet.create({
   stepBackText: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   stepActionCard: {
     backgroundColor: COLORS.card,
@@ -151,11 +151,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 13,
     paddingHorizontal: 18,
     borderRadius: 14,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
@@ -190,7 +190,7 @@ export const styles = StyleSheet.create({
   summaryEditBtn: {
     fontSize: 12,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: 6,
@@ -225,7 +225,7 @@ export const styles = StyleSheet.create({
   phoneVerifiedMiniText: {
     fontSize: 9,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
 
   guestNoticeCard: {
@@ -241,7 +241,7 @@ export const styles = StyleSheet.create({
   guestNoticeTitle: { fontSize: 12, fontWeight: '800', color: COLORS.textCoffee },
   guestNoticeSub: { fontSize: 10, color: COLORS.textMuted, marginTop: 2, lineHeight: 14 },
   guestSignInBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -272,7 +272,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
@@ -290,7 +290,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C3E6CB',
   },
-  coldChainTitle: { fontSize: 12, fontWeight: '800', color: COLORS.forestGreen },
+  coldChainTitle: { fontSize: 12, fontWeight: '800', color: COLORS.coffee },
   coldChainSub: { fontSize: 10, color: COLORS.textMuted, marginTop: 2, lineHeight: 14 },
 
   itemList: { gap: 12 },
@@ -378,7 +378,7 @@ export const styles = StyleSheet.create({
   stockTextOk: {
     fontSize: 9,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   stockBadgeLow: {
     backgroundColor: '#FFFBEB',
@@ -457,7 +457,7 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   applyCouponBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 12,
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -493,14 +493,14 @@ export const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },
   appliedCodeText: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     letterSpacing: 0.5,
   },
   appliedBadge: {
@@ -512,7 +512,7 @@ export const styles = StyleSheet.create({
   appliedBadgeText: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   appliedSavingsText: {
     fontSize: 11,
@@ -595,7 +595,7 @@ export const styles = StyleSheet.create({
   phoneVerifiedText: {
     fontSize: 10,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   phoneUnverifiedBadge: {
     flexDirection: 'row',
@@ -688,7 +688,7 @@ export const styles = StyleSheet.create({
   scheduleBadgeText: {
     fontSize: 12,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   scheduleDetailsText: {
     fontSize: 11,
@@ -727,7 +727,7 @@ export const styles = StyleSheet.create({
   totalVal: {
     fontSize: 18,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
 
@@ -736,10 +736,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 16,
     borderRadius: 16,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -815,7 +815,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     borderRadius: 14,
   },
@@ -831,7 +831,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
   },
-  backToMenuText: { fontSize: 14, fontWeight: '700', color: COLORS.forestGreen },
+  backToMenuText: { fontSize: 14, fontWeight: '700', color: COLORS.coffee },
 
   /* Payment Failure & Recovery Styles */
   paymentRecoveryCard: {
@@ -878,10 +878,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 13,
     borderRadius: 12,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,

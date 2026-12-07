@@ -984,7 +984,7 @@ export default function VetScreen({ navigation, route }: any) {
     if (loadingConsultations) {
       return (
         <View style={styles.loadingBox}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
           <Text style={styles.loadingText}>Retrieving your consultation ledger...</Text>
         </View>
       );
@@ -1027,7 +1027,7 @@ export default function VetScreen({ navigation, route }: any) {
     if (loadingDoctors) {
       return (
         <View style={styles.loadingBox}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
           <Text style={styles.loadingText}>Searching available veterinary specialists...</Text>
         </View>
       );
@@ -1332,7 +1332,7 @@ export default function VetScreen({ navigation, route }: any) {
                 >
                   <SlidersHorizontal
                     size={16}
-                    color={activeFilterCount > 0 ? '#FFFFFF' : COLORS.forestGreen}
+                    color={activeFilterCount > 0 ? '#FFFFFF' : COLORS.coffee}
                   />
                   {activeFilterCount > 0 && (
                     <View style={styles.filterBadge}>
@@ -1386,7 +1386,7 @@ export default function VetScreen({ navigation, route }: any) {
           ]}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
           }
           onScroll={handleListScroll}
           scrollEventThrottle={16}
@@ -1411,7 +1411,7 @@ export default function VetScreen({ navigation, route }: any) {
           ]}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.forestGreen]} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
           }
           onScroll={handleListScroll}
           scrollEventThrottle={16}

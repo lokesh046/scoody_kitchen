@@ -22,7 +22,7 @@ export const isCancelled = (status: string) => {
 export const getStatusBadgeStyle = (status: string) => {
   const s = (status || '').toUpperCase();
   if (s === 'DELIVERED' || s === 'COMPLETED') {
-    return { bg: '#EDF5F0', text: COLORS.forestGreen, label: 'DELIVERED' };
+    return { bg: '#EDF5F0', text: COLORS.coffee, label: 'DELIVERED' };
   }
   if (s === 'SHIPPED' || s === 'DISPATCHED' || s === 'IN_TRANSIT' || s === 'OUT_FOR_DELIVERY') {
     return { bg: '#EBF3FB', text: '#2563EB', label: 'OUT FOR DELIVERY' };
@@ -31,7 +31,7 @@ export const getStatusBadgeStyle = (status: string) => {
     return { bg: '#FAF5EE', text: '#B45309', label: 'KITCHEN PREP' };
   }
   if (s === 'PAID' || s === 'CONFIRMED') {
-    return { bg: '#EDF5F0', text: COLORS.forestGreen, label: 'CONFIRMED & PAID' };
+    return { bg: '#EDF5F0', text: COLORS.coffee, label: 'CONFIRMED & PAID' };
   }
   if (s === 'CANCELLED') {
     return { bg: '#FEE2E2', text: '#DC2626', label: 'CANCELLED' };

@@ -529,7 +529,7 @@ export default function AuthScreen({ onSuccess, onCancel }: AuthScreenProps) {
 
                 {successMsg ? (
                   <View style={styles.successBox}>
-                    <CheckCircle2 size={16} color={COLORS.forestGreen} />
+                    <CheckCircle2 size={16} color={COLORS.coffee} />
                     <Text style={styles.successText}>{successMsg}</Text>
                   </View>
                 ) : null}
@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8 },
   tabBtnActive: { backgroundColor: COLORS.card },
   tabText: { fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textMuted },
-  tabTextActive: { color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD },
+  tabTextActive: { color: COLORS.coffee, fontFamily: FONT_BODY_BOLD },
   formContainer: { gap: 12 },
   inputGroup: { gap: 6 },
   inputLabel: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
@@ -667,14 +667,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     letterSpacing: 8,
     fontFamily: LEDGER_MONO,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   submitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     borderRadius: 12,
     marginTop: 6,
@@ -756,5 +756,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 12,
   },
-  successText: { fontSize: 11, color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD },
+  successText: { fontSize: 11, color: COLORS.coffee, fontFamily: FONT_BODY_BOLD },
 });

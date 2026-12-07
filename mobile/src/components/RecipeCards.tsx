@@ -2,6 +2,7 @@ import React, { useCallback, useRef, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, Animated } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Check,
   ShoppingBag,
@@ -246,6 +247,14 @@ export const RecipeCardItem = memo(function RecipeCardItem({
               activeOpacity={0.85}
               disabled={isOrderingBlocked || isJustAdded}
             >
+              {!isOutOfStock && !orderingDisabledLabel && !isJustAdded && (
+                <LinearGradient
+                  colors={['#0E0B08', '#362820']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
+              )}
               {isOutOfStock ? (
                 <Text style={recipeCardStyles.addBtnDisabledText}>Out of Stock</Text>
               ) : orderingDisabledLabel ? (
@@ -356,7 +365,7 @@ export const recipeCardStyles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -375,7 +384,7 @@ export const recipeCardStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
@@ -389,7 +398,7 @@ export const recipeCardStyles = StyleSheet.create({
     top: 10,
     right: 10,
     maxWidth: '60%',
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
@@ -421,8 +430,10 @@ export const recipeCardStyles = StyleSheet.create({
     gap: 6,
     height: 40,
     paddingHorizontal: 12,
-    backgroundColor: COLORS.forestGreen,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#665034',
+    overflow: 'hidden',
   },
   addBtnText: { fontSize: 12.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
   addBtnSuccess: { backgroundColor: COLORS.successGreen },
@@ -435,11 +446,11 @@ export const recipeCardStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 20,
     paddingHorizontal: 5,
     height: 40,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -470,7 +481,7 @@ export const recipeCardStyles = StyleSheet.create({
     borderColor: '#EBE0D0',
     padding: 12,
     gap: 10,
-    shadowColor: '#2C1810',
+    shadowColor: '#362820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 5,

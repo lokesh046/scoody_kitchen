@@ -102,7 +102,7 @@ const formatBirthday = (dateStr?: string | null): string => {
 const getRecordTypeBadge = (type: string) => {
   const upper = (type || 'GENERAL').toUpperCase();
   if (upper === 'VACCINATION') {
-    return { bg: '#EDF5F0', color: COLORS.forestGreen, label: 'VACCINATION' };
+    return { bg: '#EDF5F0', color: COLORS.coffee, label: 'VACCINATION' };
   }
   if (upper === 'CONSULTATION') {
     return { bg: '#EBF3FB', color: '#2563EB', label: 'CONSULTATION' };
@@ -286,7 +286,7 @@ export const CompanionLedgerCard = memo(function CompanionLedgerCard({
           {(pet.species || '').toLowerCase() === 'dog' && (pet.category || categoryForBreed(pet.breed)) && (
             <View style={petCardStyles.ledgerRow}>
               <View style={petCardStyles.ledgerKeyGroup}>
-                <Award size={16} color={COLORS.forestGreen} />
+                <Award size={16} color={COLORS.coffee} />
                 <Text style={petCardStyles.ledgerKeyText}>CATEGORY</Text>
               </View>
               <Text style={petCardStyles.ledgerValText}>{(pet.category || categoryForBreed(pet.breed) || '').toUpperCase()}</Text>
@@ -428,7 +428,7 @@ export const HealthRecordCard = memo(function HealthRecordCard({ record }: Healt
 
       {record.follow_up_date && (
         <View style={petCardStyles.followUpRow}>
-          <Clock size={12} color={COLORS.forestGreen} />
+          <Clock size={12} color={COLORS.coffee} />
           <Text style={petCardStyles.followUpText}>
             Follow-up: {record.follow_up_date}
           </Text>
@@ -843,7 +843,7 @@ export const PetDossierModal = memo(function PetDossierModal({
                       accessibilityLabel="Choose photo from gallery"
                       hitSlop={{ top: 9, bottom: 9, left: 6, right: 6 }}
                     >
-                      <ImageIcon size={14} color={COLORS.forestGreen} />
+                      <ImageIcon size={14} color={COLORS.coffee} />
                       <Text style={petCardStyles.photoActionText}>Gallery</Text>
                     </TouchableOpacity>
 
@@ -856,7 +856,7 @@ export const PetDossierModal = memo(function PetDossierModal({
                       accessibilityLabel="Take photo with camera"
                       hitSlop={{ top: 9, bottom: 9, left: 6, right: 6 }}
                     >
-                      <Camera size={14} color={COLORS.forestGreen} />
+                      <Camera size={14} color={COLORS.coffee} />
                       <Text style={petCardStyles.photoActionText}>Camera</Text>
                     </TouchableOpacity>
                   </>
@@ -940,7 +940,7 @@ export const PetDossierModal = memo(function PetDossierModal({
               >
                 <PawPrint size={15} color={COLORS.textLight} />
                 <Text style={petCardStyles.dobValueText}>{species}</Text>
-                <ChevronDown size={16} color={COLORS.forestGreen} style={speciesOpen ? { transform: [{ rotate: '180deg' }] } : undefined} />
+                <ChevronDown size={16} color={COLORS.coffee} style={speciesOpen ? { transform: [{ rotate: '180deg' }] } : undefined} />
               </TouchableOpacity>
               {speciesOpen && (
                 <View style={petCardStyles.speciesList} accessibilityRole="menu">
@@ -954,7 +954,7 @@ export const PetDossierModal = memo(function PetDossierModal({
                       accessibilityLabel={opt}
                     >
                       <Text style={[petCardStyles.speciesOptionText, opt === species && petCardStyles.speciesOptionTextActive]}>{opt}</Text>
-                      {opt === species && <Check size={15} color={COLORS.forestGreen} />}
+                      {opt === species && <Check size={15} color={COLORS.coffee} />}
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -1069,7 +1069,7 @@ export const PetDossierModal = memo(function PetDossierModal({
                     <X size={15} color={COLORS.textLight} />
                   </TouchableOpacity>
                 )}
-                <CalendarIcon size={16} color={COLORS.forestGreen} />
+                <CalendarIcon size={16} color={COLORS.coffee} />
               </TouchableOpacity>
             </View>
 
@@ -1461,7 +1461,7 @@ export const petCardStyles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     width: 20,
     height: 20,
     borderRadius: 10,
@@ -1621,7 +1621,7 @@ export const petCardStyles = StyleSheet.create({
   },
   recordNotesText: { fontSize: 11, color: COLORS.textMuted, lineHeight: 15, fontFamily: FONT_BODY },
   followUpRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  followUpText: { fontSize: 11, color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD },
+  followUpText: { fontSize: 11, color: COLORS.coffee, fontFamily: FONT_BODY_BOLD },
 
   // Modal Styles
   modalOverlay: {
@@ -1695,7 +1695,7 @@ export const petCardStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C6E2D1',
   },
-  photoActionText: { fontSize: 11, fontWeight: '700', color: COLORS.forestGreen, fontFamily: FONT_BODY_BOLD },
+  photoActionText: { fontSize: 11, fontWeight: '700', color: COLORS.coffee, fontFamily: FONT_BODY_BOLD },
   modalErrorBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1711,7 +1711,7 @@ export const petCardStyles = StyleSheet.create({
   // Same bold, mono, forest-green voice as the ledger card's own key labels
   // (SPECIES / BREED / GENDER…) — this form fills in that exact ledger.
   rowIcon: { width: 22, height: 22 },
-  fieldLabel: { fontSize: 10.5, fontWeight: '800', color: COLORS.forestGreen, letterSpacing: 1, fontFamily: LEDGER_MONO },
+  fieldLabel: { fontSize: 10.5, fontWeight: '800', color: COLORS.coffee, letterSpacing: 1, fontFamily: LEDGER_MONO },
   formDivider: {
     borderTopWidth: 1,
     borderTopColor: '#EDE3D2',
@@ -1735,7 +1735,7 @@ export const petCardStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1757,7 +1757,7 @@ export const petCardStyles = StyleSheet.create({
     justifyContent: 'center',
     height: 46,
     borderRadius: 10,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     marginTop: 8,
   },
   datePickerDoneText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
@@ -1785,11 +1785,11 @@ export const petCardStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 10,
     paddingVertical: 15,
     marginTop: 8,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -1798,8 +1798,8 @@ export const petCardStyles = StyleSheet.create({
   submitButtonText: { fontSize: 15.5, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.2, fontFamily: FONT_BODY_BOLD },
   buttonDisabled: { opacity: 0.6 },
   photoActionVisionPill: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   photoActionVisionText: {
     fontSize: 12,
@@ -1878,7 +1878,7 @@ export const petCardStyles = StyleSheet.create({
     width: '100%',
     height: 44,
     borderRadius: 10,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },

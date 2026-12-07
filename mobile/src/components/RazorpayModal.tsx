@@ -76,14 +76,14 @@ export default function RazorpayModal({
             align-items: center;
             justify-content: center;
             height: 90vh;
-            color: #2C1810;
+            color: #362820;
             text-align: center;
           }
           .title {
             font-size: 18px;
             font-weight: 800;
             margin-bottom: 8px;
-            color: #2C1810;
+            color: #362820;
           }
           .sub {
             font-size: 13px;
@@ -111,7 +111,7 @@ export default function RazorpayModal({
                   contact: "${cleanPhone}"
                 },
                 theme: {
-                  color: "#3F5E4D"
+                  color: "#362820"
                 },
                 handler: function(response) {
                   window.ReactNativeWebView.postMessage(JSON.stringify({
@@ -186,7 +186,7 @@ export default function RazorpayModal({
           {/* Header */}
           <View style={[styles.header, !isTablet && { paddingTop: 14 + insets.top }]}>
             <View style={styles.brandRow}>
-              <ShieldCheck size={18} color={COLORS.forestGreen} />
+              <ShieldCheck size={18} color={COLORS.coffee} />
               <Text style={styles.headerTitle}>Razorpay Secure Checkout</Text>
             </View>
             <TouchableOpacity onPress={handleDismiss} style={styles.closeBtn}>
@@ -228,7 +228,7 @@ export default function RazorpayModal({
           }}
           renderLoading={() => (
             <View style={styles.loaderContainer}>
-              <ActivityIndicator size="large" color={COLORS.forestGreen} />
+              <ActivityIndicator size="large" color={COLORS.coffee} />
               <Text style={styles.loaderText}>Connecting to Razorpay gateway...</Text>
             </View>
           )}

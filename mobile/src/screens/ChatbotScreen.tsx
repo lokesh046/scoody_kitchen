@@ -602,7 +602,7 @@ export default function ChatbotScreen({ navigation, route }: any) {
             <View style={styles.assistantHeaderRow}>
               <Text style={styles.assistantSenderName}>Bravo AI</Text>
               <View style={styles.verifiedPill}>
-                <ShieldCheck size={11} color={COLORS.forestGreen} />
+                <ShieldCheck size={11} color={COLORS.coffee} />
                 <Text style={styles.verifiedText}>AI Assistant</Text>
               </View>
             </View>
@@ -722,7 +722,7 @@ export default function ChatbotScreen({ navigation, route }: any) {
             <View style={styles.authGateContainer}>
               <View style={styles.authGateCard}>
                 <View style={styles.authLockIcon}>
-                  <Lock size={32} color={COLORS.forestGreen} strokeWidth={2.2} />
+                  <Lock size={32} color={COLORS.coffee} strokeWidth={2.2} />
                 </View>
                 <Text style={styles.authGateTitle}>Sign In to Talk to Bravo</Text>
                 <Text style={styles.authGateSubtitle}>
@@ -762,7 +762,7 @@ export default function ChatbotScreen({ navigation, route }: any) {
                 {/* Messages FlatList */}
                 {isLoadingHistory ? (
                   <View style={styles.historyLoadingBox}>
-                    <ActivityIndicator size="small" color={COLORS.forestGreen} />
+                    <ActivityIndicator size="small" color={COLORS.coffee} />
                     <Text style={styles.historyLoadingText}>Loading conversation…</Text>
                   </View>
                 ) : (
@@ -792,7 +792,7 @@ export default function ChatbotScreen({ navigation, route }: any) {
               >
                 <View style={styles.inputPillContainer}>
                   <View style={styles.inputLeftIcon}>
-                    <PawPrint size={18} color={COLORS.forestGreen} />
+                    <PawPrint size={18} color={COLORS.coffee} />
                   </View>
                   <TextInput
                     style={styles.textInput}
@@ -962,7 +962,7 @@ const styles = StyleSheet.create({
   },
   petContextBold: {
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   // WhatsApp Chat Canvas (Doodle-like warm background)
   chatCanvas: {
@@ -1022,7 +1022,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 6,
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
   assistantSenderName: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     letterSpacing: 0.2,
   },
   verifiedPill: {
@@ -1078,7 +1078,7 @@ const styles = StyleSheet.create({
   verifiedText: {
     fontSize: 9,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   // Text formatting
   formattedContainer: {
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
     color: '#213326',
   },
   assistantBullet: {
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   messageText: {
     fontSize: 14.5,
@@ -1194,7 +1194,7 @@ const styles = StyleSheet.create({
   productCardPrice: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     marginTop: 1,
   },
   productCardOutOfStock: {
@@ -1260,7 +1260,7 @@ const styles = StyleSheet.create({
     width: 6.5,
     height: 6.5,
     borderRadius: 3.5,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   typingText: {
     fontSize: 12,
@@ -1294,7 +1294,7 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   disclaimerFooter: {
     backgroundColor: '#F0F2F5',
@@ -1403,7 +1403,7 @@ const styles = StyleSheet.create({
   authGateTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#2C1810',
+    color: '#362820',
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -1415,11 +1415,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   authGateBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 12,
     paddingHorizontal: 28,
     borderRadius: 24,
-    shadowColor: COLORS.forestDark,
+    shadowColor: COLORS.coffeeDark,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,

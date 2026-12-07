@@ -34,7 +34,7 @@ const STATUS_LABEL: Record<SupportTicketStatus, string> = {
 const STATUS_COLORS: Record<SupportTicketStatus, { bg: string; text: string }> = {
   open: { bg: '#FFF8E8', text: COLORS.brandGold },
   in_progress: { bg: '#E8F0FE', text: '#1D5FBF' },
-  resolved: { bg: '#EDF5F0', text: COLORS.forestGreen },
+  resolved: { bg: '#EDF5F0', text: COLORS.coffee },
   closed: { bg: '#F1F1F1', text: COLORS.textMuted },
 };
 
@@ -92,7 +92,7 @@ export default function SupportTicketScreen({ navigation, route }: any) {
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <StackHeader title="Ticket" onBack={() => navigation.goBack()} />
         <View style={styles.centerFill}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
         </View>
       </SafeAreaView>
     );
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   staffBubble: { backgroundColor: COLORS.card, borderColor: COLORS.kraftBorder, alignSelf: 'flex-start' },
-  customerBubble: { backgroundColor: '#EDF5F0', borderColor: COLORS.forestGreen, alignSelf: 'flex-end' },
+  customerBubble: { backgroundColor: '#EDF5F0', borderColor: COLORS.coffee, alignSelf: 'flex-end' },
   messageMeta: { fontSize: 9.5, fontFamily: LEDGER_MONO, color: COLORS.textMuted, marginBottom: 4 },
   messageBody: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 18 },
   replyBar: {
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
   },

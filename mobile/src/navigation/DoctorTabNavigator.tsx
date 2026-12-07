@@ -28,7 +28,7 @@ export default function DoctorTabNavigator() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: [styles.tabBar, { height: tabBarHeight, paddingBottom: bottomInset }],
-        tabBarActiveTintColor: COLORS.forestGreen,
+        tabBarActiveTintColor: COLORS.coffee,
         tabBarInactiveTintColor: COLORS.textLight,
         tabBarLabelStyle: styles.tabLabel,
       }}

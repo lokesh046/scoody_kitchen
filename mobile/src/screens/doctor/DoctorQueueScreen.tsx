@@ -9,8 +9,8 @@ import { getDoctorConsultations, ConsultationResponse } from '../../api/doctor';
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   PENDING: { bg: COLORS.cardAlt, text: COLORS.brandGold },
-  APPROVED: { bg: COLORS.sageTintBadgeBg, text: COLORS.forestGreen },
-  CONFIRMED: { bg: COLORS.sageTintBadgeBg, text: COLORS.forestGreen },
+  APPROVED: { bg: COLORS.sageTintBadgeBg, text: COLORS.coffee },
+  CONFIRMED: { bg: COLORS.sageTintBadgeBg, text: COLORS.coffee },
   IN_PROGRESS: { bg: COLORS.sageTintBadgeBg, text: COLORS.navy },
   COMPLETED: { bg: COLORS.cardAlt, text: COLORS.textMuted },
   CANCELLED: { bg: COLORS.accentRedTintBg, text: COLORS.accentRedTintText },
@@ -113,7 +113,7 @@ export default function DoctorQueueScreen({ navigation }: any) {
 
       {loading ? (
         <View style={styles.centerFill}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
         </View>
       ) : error ? (
         <View style={styles.centerFill}>
@@ -133,7 +133,7 @@ export default function DoctorQueueScreen({ navigation }: any) {
           keyExtractor={(item) => String(item.id)}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={COLORS.forestGreen} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={COLORS.coffee} />}
           ListEmptyComponent={
             <View style={styles.centerFill}>
               <Text style={styles.emptyText}>No consultations booked yet.</Text>
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textMuted, textAlign: 'center' },
   emptyText: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textMuted },
   retryBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 10,

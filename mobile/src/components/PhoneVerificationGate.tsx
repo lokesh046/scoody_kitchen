@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   attemptsText: { fontFamily: FONT_BODY, fontSize: 14, color: COLORS.textMuted },
   primaryBtn: {
     minHeight: 52,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 12,
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: FONT_BODY_BOLD,
     fontSize: 14,
-    color: COLORS.forestDark,
+    color: COLORS.coffeeDark,
     textAlign: 'center',
   },
   rowCentered: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },

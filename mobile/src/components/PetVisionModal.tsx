@@ -334,7 +334,7 @@ export default function PetVisionModal({
 
                 <View style={styles.viewfinderCenter}>
                   <View style={styles.scanCenterBadge}>
-                    <Compass size={36} color={COLORS.forestGreen} />
+                    <Compass size={36} color={COLORS.coffee} />
                   </View>
                   <Text style={styles.viewfinderInstruction}>
                     Snap or upload a photo of your pet.
@@ -370,7 +370,7 @@ export default function PetVisionModal({
                 accessibilityLabel="Choose photo from gallery"
                 activeOpacity={0.85}
               >
-                <ImageIcon size={18} color={COLORS.forestGreen} strokeWidth={2.2} />
+                <ImageIcon size={18} color={COLORS.coffee} strokeWidth={2.2} />
                 <Text style={styles.secondaryCameraBtnText}>Choose Gallery</Text>
               </TouchableOpacity>
             </View>
@@ -388,7 +388,7 @@ export default function PetVisionModal({
           {/* Scanning Progress Banner */}
           {isScanning && (
             <View style={styles.scanningBanner}>
-              <ActivityIndicator size="small" color={COLORS.forestGreen} />
+              <ActivityIndicator size="small" color={COLORS.coffee} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.scanningBannerTitle}>Analyzing Pet Markers...</Text>
                 <Text style={styles.scanningBannerSub}>
@@ -477,7 +477,7 @@ export default function PetVisionModal({
                   <View style={styles.recipeRecommendation}>
                     <Text style={styles.recipeRecLabel}>Recommended Hearth & One Pouch:</Text>
                     <View style={styles.recipeRecBadge}>
-                      <Award size={14} color={COLORS.forestGreen} />
+                      <Award size={14} color={COLORS.coffee} />
                       <Text style={styles.recipeRecText}>
                         {result.care_insights.recommended_recipe}
                       </Text>
@@ -585,7 +585,7 @@ export default function PetVisionModal({
               {result.heritage && (
                 <View style={styles.heritageCard}>
                   <View style={styles.sectionTitleRow}>
-                    <Award size={18} color={COLORS.forestGreen} />
+                    <Award size={18} color={COLORS.coffee} />
                     <Text style={styles.sectionTitle}>
                       Heritage: {result.heritage.origin_country} {result.heritage.origin_flag}
                     </Text>
@@ -603,7 +603,7 @@ export default function PetVisionModal({
               {result.heritage && (
                 <View style={styles.passportExportCard}>
                   <View style={styles.sectionTitleRow}>
-                    <ShieldCheck size={18} color={COLORS.forestGreen} />
+                    <ShieldCheck size={18} color={COLORS.coffee} />
                     <Text style={styles.sectionTitle}>Export Heritage Passport</Text>
                   </View>
                   <Text style={styles.passportExportHint}>
@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 20,
     height: 20,
-    borderColor: COLORS.forestGreen,
+    borderColor: COLORS.coffee,
   },
   bracketTL: {
     top: 14,
@@ -886,8 +886,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   primaryCameraBtn: {
-    backgroundColor: COLORS.forestGreen,
-    shadowColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 5,
@@ -901,12 +901,12 @@ const styles = StyleSheet.create({
   secondaryCameraBtn: {
     backgroundColor: COLORS.card,
     borderWidth: 1.5,
-    borderColor: COLORS.forestGreen,
+    borderColor: COLORS.coffee,
   },
   secondaryCameraBtnText: {
     fontSize: 13,
     fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
 
   /* Scanning Status */
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 20,
@@ -1121,7 +1121,7 @@ const styles = StyleSheet.create({
   recipeRecText: {
     fontSize: 13,
     fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
 
   /* Superpowers */
@@ -1212,7 +1212,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   formatToggleBtnActive: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   formatToggleText: {
     fontSize: 12,
@@ -1251,10 +1251,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     borderRadius: 16,
-    shadowColor: COLORS.forestGreen,
+    shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 5,

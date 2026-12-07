@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
   },
   specialistStatLabel: {
     fontSize: 11, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
 
   // Top Segmented Switcher — one continuous pill (not two separate buttons)
@@ -52,8 +52,8 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.cardAlt,
   },
   segmentBtnActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   segmentBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   segmentBtnText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
@@ -73,8 +73,8 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.kraftBorder,
   },
   filterChipActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   // Cancelled gets its own active tone (matching the CANCELLED status badge's
   // red, not the generic forest-green every other active filter chip uses).
@@ -178,7 +178,7 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   notesHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  notesHeaderTitle: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen },
+  notesHeaderTitle: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee },
   doctorNotesText: { fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textCoffee, lineHeight: 17 },
 
   cardActionRow: {
@@ -193,7 +193,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 12,
     borderRadius: 12,
   },
@@ -213,7 +213,7 @@ export const styles = StyleSheet.create({
   completedStamp: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   completedStampText: {
     fontSize: 12, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   missedStamp: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   missedStampText: {
@@ -265,7 +265,7 @@ export const styles = StyleSheet.create({
   },
   bookNowBtn: {
     marginTop: 6,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 10,
@@ -340,13 +340,13 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   feeLabel: { fontSize: 9, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
-  feeVal: { fontSize: 16, fontFamily: LEDGER_MONO, color: COLORS.forestGreen },
+  feeVal: { fontSize: 16, fontFamily: LEDGER_MONO, color: COLORS.coffee },
   feeUnit: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   bookDocBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 13,
     minHeight: 44,
     justifyContent: 'center',
@@ -428,7 +428,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.canvas,
   },
   reviewSubmitBtn: {
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
@@ -463,7 +463,7 @@ export const styles = StyleSheet.create({
   },
   modalDocName: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   modalDocSpec: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.brandGold, },
-  modalDocFee: { fontSize: 11, fontFamily: LEDGER_MONO, color: COLORS.forestGreen, },
+  modalDocFee: { fontSize: 11, fontFamily: LEDGER_MONO, color: COLORS.coffee, },
 
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -484,7 +484,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 4,
   },
-  subDateHint: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen },
+  subDateHint: { fontSize: 11, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee },
 
   // Pet Selector
   noPetsWarning: {
@@ -510,8 +510,8 @@ export const styles = StyleSheet.create({
     marginRight: 8,
   },
   petCardSelected: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   petAvatarImg: {
     width: 32,
@@ -549,8 +549,8 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   dateItemSelected: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   dateDayName: { fontSize: 9, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   dateDayNameSelected: { color: '#E5E7EB' },
@@ -583,7 +583,7 @@ export const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     marginTop: 1,
   },
   dateOffBadge: {
@@ -612,7 +612,7 @@ export const styles = StyleSheet.create({
   // Time Slots
   selectedTimeBadge: {
     fontSize: 11, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     backgroundColor: '#EDF5F0',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -657,7 +657,7 @@ export const styles = StyleSheet.create({
     padding: 6,
     borderRadius: 6,
   },
-  slotsSourceText: { fontSize: 10, fontFamily: FONT_BODY_BOLD, color: COLORS.forestGreen, },
+  slotsSourceText: { fontSize: 10, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee, },
 
   // Slot Groups by Time of Day
   slotPeriodGroup: { gap: 6, marginTop: 4 },
@@ -682,8 +682,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeSlotChipSelected: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   timeSlotChipDisabled: {
     opacity: 0.35,
@@ -735,14 +735,14 @@ export const styles = StyleSheet.create({
   },
   summaryLabel: { fontSize: 10, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   summaryValue: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
-  summaryFee: { fontSize: 16, fontFamily: LEDGER_MONO, color: COLORS.forestGreen },
+  summaryFee: { fontSize: 16, fontFamily: LEDGER_MONO, color: COLORS.coffee },
 
   confirmBookBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingVertical: 15,
     borderRadius: 14,
     marginTop: 4,
@@ -783,7 +783,7 @@ export const styles = StyleSheet.create({
   },
   viewProfileOutlineBtnText: {
     fontSize: 12, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
 
   directorySheetHeader: { paddingHorizontal: 20, paddingBottom: 12 },
@@ -824,7 +824,7 @@ export const styles = StyleSheet.create({
     height: 88,
     borderRadius: 44,
     borderWidth: 3,
-    borderColor: COLORS.forestGreen,
+    borderColor: COLORS.coffee,
     marginBottom: 12,
   },
   profileHeroImgFallback: {
@@ -929,7 +929,7 @@ export const styles = StyleSheet.create({
   },
   profileScheduleTitle: {
     fontSize: 11, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   profileScheduleSub: {
     fontSize: 12, fontFamily: FONT_BODY_BOLD,
@@ -938,7 +938,7 @@ export const styles = StyleSheet.create({
   },
   reviewsCountBadge: {
     fontSize: 11, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   noReviewsBox: {
     padding: 16,
@@ -1015,7 +1015,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 14,
@@ -1073,12 +1073,12 @@ export const styles = StyleSheet.create({
     borderRadius: 21,
   },
   filterTriggerBtnActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   filterTriggerBtnText: {
     fontSize: 12, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   filterTriggerBtnTextActive: {
     color: '#FFFFFF',
@@ -1123,7 +1123,7 @@ export const styles = StyleSheet.create({
   },
   activeFilterChipText: {
     fontSize: 11, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   clearAllFiltersBtn: {
     paddingHorizontal: 8,
@@ -1166,7 +1166,7 @@ export const styles = StyleSheet.create({
   },
   resetSearchBtn: {
     marginTop: 14,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 12,
@@ -1219,13 +1219,13 @@ export const styles = StyleSheet.create({
     color: COLORS.textMuted,
   },
   filterSegmentTabTextActive: {
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
   },
   filterSegmentDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
   },
   filterSegmentPriceSymbol: {
     fontSize: 13, fontFamily: LEDGER_MONO,
@@ -1247,7 +1247,7 @@ export const styles = StyleSheet.create({
   },
   filterSectionCountBadge: {
     fontSize: 10, fontFamily: FONT_BODY_BOLD,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     backgroundColor: '#EDF5F0',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -1281,8 +1281,8 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
   },
   filterChoicePillActive: {
-    backgroundColor: COLORS.forestGreen,
-    borderColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
   },
   filterChoicePillText: {
     fontSize: 12, fontFamily: FONT_BODY_BOLD,
@@ -1293,7 +1293,7 @@ export const styles = StyleSheet.create({
   },
   filterCurrentLimitBadge: {
     fontSize: 11, fontFamily: LEDGER_MONO,
-    color: COLORS.forestGreen,
+    color: COLORS.coffee,
     backgroundColor: '#EDF5F0',
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -1323,7 +1323,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 14,

@@ -32,7 +32,7 @@ import { useFocusRefresh } from '../hooks/useFocusRefresh';
 const STATUS_COLORS: Record<SupportTicketStatus, { bg: string; text: string }> = {
   open: { bg: '#FFF8E8', text: COLORS.brandGold },
   in_progress: { bg: '#E8F0FE', text: '#1D5FBF' },
-  resolved: { bg: '#EDF5F0', text: COLORS.forestGreen },
+  resolved: { bg: '#EDF5F0', text: COLORS.coffee },
   closed: { bg: '#F1F1F1', text: COLORS.textMuted },
 };
 
@@ -311,7 +311,7 @@ export default function SupportScreen({ navigation }: any) {
 
         {loading ? (
           <View style={styles.centerFill}>
-            <ActivityIndicator size="large" color={COLORS.forestGreen} />
+            <ActivityIndicator size="large" color={COLORS.coffee} />
           </View>
         ) : error ? (
           <View style={styles.centerFill}>
@@ -326,7 +326,7 @@ export default function SupportScreen({ navigation }: any) {
             keyExtractor={(item) => String(item.id)}
             renderItem={renderItem}
             contentContainerStyle={styles.listContent}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={COLORS.forestGreen} />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={COLORS.coffee} />}
             ListEmptyComponent={
               <View style={styles.centerFill}>
                 <Text style={styles.emptyText}>No support tickets yet. Need help with something?</Text>
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   centerFill: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   errorText: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textMuted, textAlign: 'center' },
   emptyText: { fontSize: 13, fontFamily: FONT_BODY, color: COLORS.textMuted, textAlign: 'center' },
-  retryBtn: { backgroundColor: COLORS.forestGreen, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
+  retryBtn: { backgroundColor: COLORS.coffee, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
   retryBtnText: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   listContent: { padding: 16, gap: 12, flexGrow: 1 },
   card: {
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     minHeight: 70,
     textAlignVertical: 'top',
   },
-  submitBtn: { backgroundColor: COLORS.forestGreen, borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 2 },
+  submitBtn: { backgroundColor: COLORS.coffee, borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 2 },
   submitBtnText: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   btnDisabled: { opacity: 0.5 },
   pickerBox: {

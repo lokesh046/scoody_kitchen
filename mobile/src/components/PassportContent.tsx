@@ -22,7 +22,7 @@ const SKILLS = [
   { key: 'scent_radar' as const, label: 'Scent & Sniff Radar', icon: Flame, color: '#C0392B' },
   { key: 'stamina_speed' as const, label: 'Stamina & Athletic Speed', icon: Sparkles, color: COLORS.brandGold },
   { key: 'cuddle_index' as const, label: 'Lapdog Cuddle Index', icon: Heart, color: '#E11D48' },
-  { key: 'watchdog_instinct' as const, label: 'Watchdog Guarding', icon: Eye, color: COLORS.forestGreen },
+  { key: 'watchdog_instinct' as const, label: 'Watchdog Guarding', icon: Eye, color: COLORS.coffee },
   { key: 'swimming_affinity' as const, label: 'Water & Swimming Affinity', icon: Waves, color: '#2563EB' },
 ];
 
@@ -100,7 +100,7 @@ const PassportContent = forwardRef<View, PassportContentProps>(
               </View>
               <View style={styles.infoCard}>
                 <View style={styles.infoCardHeader}>
-                  <Award size={12} color={COLORS.forestGreen} />
+                  <Award size={12} color={COLORS.coffee} />
                   <Text style={styles.infoCardLabel}>Era of Discovery</Text>
                 </View>
                 <Text style={styles.infoCardValue}>{heritage.origin_era}</Text>

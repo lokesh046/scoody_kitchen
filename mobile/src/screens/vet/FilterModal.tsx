@@ -76,7 +76,7 @@ export function FilterModal({
           {/* Modal Header */}
           <View style={[styles.modalHeader, styles.directorySheetHeader]}>
             <View style={styles.profileHeaderBadgeRow}>
-              <SlidersHorizontal size={18} color={COLORS.forestGreen} />
+              <SlidersHorizontal size={18} color={COLORS.coffee} />
               <View>
                 <Text style={styles.modalTitle}>Filter Specialists</Text>
               </View>
@@ -97,7 +97,7 @@ export function FilterModal({
               style={[styles.filterSegmentTab, section === 'SPECIALIZATION' && styles.filterSegmentTabActive]}
               onPress={() => onChangeSection('SPECIALIZATION')}
             >
-              <Stethoscope size={14} color={section === 'SPECIALIZATION' ? COLORS.forestGreen : COLORS.textMuted} />
+              <Stethoscope size={14} color={section === 'SPECIALIZATION' ? COLORS.coffee : COLORS.textMuted} />
               <Text
                 style={[
                   styles.filterSegmentTabText,
@@ -113,7 +113,7 @@ export function FilterModal({
               style={[styles.filterSegmentTab, section === 'CITY' && styles.filterSegmentTabActive]}
               onPress={() => onChangeSection('CITY')}
             >
-              <MapPin size={14} color={section === 'CITY' ? COLORS.forestGreen : COLORS.textMuted} />
+              <MapPin size={14} color={section === 'CITY' ? COLORS.coffee : COLORS.textMuted} />
               <Text style={[styles.filterSegmentTabText, section === 'CITY' && styles.filterSegmentTabTextActive]}>
                 City
               </Text>

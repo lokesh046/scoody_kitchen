@@ -62,7 +62,7 @@ const DeliveryMapPicker = memo(function DeliveryMapPicker({
         body, html, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F9F6F0; }
         .leaflet-control-attribution { display: none !important; }
         .custom-marker {
-          background-color: #3F5E4D;
+          background-color: #362820;
           border: 2.5px solid #FFFFFF;
           border-radius: 50%;
           width: 22px;
@@ -133,7 +133,7 @@ const DeliveryMapPicker = memo(function DeliveryMapPicker({
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
-          <MapPin size={16} color={COLORS.forestGreen} />
+          <MapPin size={16} color={COLORS.coffee} />
           <Text style={styles.label}>Delivery Pin Location</Text>
         </View>
 
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: COLORS.forestGreen,
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,

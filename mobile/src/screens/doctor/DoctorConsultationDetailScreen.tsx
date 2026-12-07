@@ -139,7 +139,7 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
           <View style={{ width: 36 }} />
         </View>
         <View style={styles.centerFill}>
-          <ActivityIndicator size="large" color={COLORS.forestGreen} />
+          <ActivityIndicator size="large" color={COLORS.coffee} />
         </View>
       </SafeAreaView>
     );
@@ -337,9 +337,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
-  approveBtn: { backgroundColor: COLORS.forestGreen },
+  approveBtn: { backgroundColor: COLORS.coffee },
   declineBtn: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.ctaBrown },
-  joinBtn: { backgroundColor: COLORS.forestGreen },
+  joinBtn: { backgroundColor: COLORS.coffee },
   completeBtn: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.kraftBorder },
   actionBtnText: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   actionBtnTextDark: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },

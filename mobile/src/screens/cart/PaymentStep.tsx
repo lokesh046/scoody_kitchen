@@ -82,7 +82,7 @@ export const PaymentStep = memo(function PaymentStep({
         accessibilityRole="button"
         accessibilityLabel="Change delivery address"
       >
-        <ArrowLeft size={16} color={COLORS.forestGreen} />
+        <ArrowLeft size={16} color={COLORS.coffee} />
         <Text style={styles.stepBackText}>Change Delivery Address</Text>
       </TouchableOpacity>
 
@@ -90,7 +90,7 @@ export const PaymentStep = memo(function PaymentStep({
       <View style={styles.summaryAddressCard}>
         <View style={styles.summaryAddressHeader}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <MapPin size={16} color={COLORS.forestGreen} />
+            <MapPin size={16} color={COLORS.coffee} />
             <Text style={styles.summaryAddressTitle}>Delivery Destination</Text>
           </View>
           <TouchableOpacity
@@ -111,7 +111,7 @@ export const PaymentStep = memo(function PaymentStep({
           <Text style={styles.summaryPhoneText}>+{getCountry(country).dialCode} {phone}</Text>
           {user?.is_phone_verified && (
             <View style={styles.phoneVerifiedMini}>
-              <Check size={10} color={COLORS.forestGreen} />
+              <Check size={10} color={COLORS.coffee} />
               <Text style={styles.phoneVerifiedMiniText}>Verified</Text>
             </View>
           )}
@@ -126,7 +126,7 @@ export const PaymentStep = memo(function PaymentStep({
         </View>
         <View style={styles.deliveryScheduleBox}>
           <View style={styles.scheduleBadgeRow}>
-            <Truck size={16} color={COLORS.forestGreen} />
+            <Truck size={16} color={COLORS.coffee} />
             <Text style={styles.scheduleBadgeText}>
               Cold-Chain Express Delivery (1–2 Business Days)
             </Text>
@@ -148,12 +148,12 @@ export const PaymentStep = memo(function PaymentStep({
         {appliedCoupon && (
           <View style={styles.billRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Tag size={14} color={COLORS.forestGreen} />
-              <Text style={[styles.billLabel, { color: COLORS.forestGreen, fontWeight: '700' }]}>
+              <Tag size={14} color={COLORS.coffee} />
+              <Text style={[styles.billLabel, { color: COLORS.coffee, fontWeight: '700' }]}>
                 Coupon Discount ({appliedCoupon.code})
               </Text>
             </View>
-            <Text style={[styles.billVal, { color: COLORS.forestGreen, fontWeight: '800' }]}>
+            <Text style={[styles.billVal, { color: COLORS.coffee, fontWeight: '800' }]}>
               -₹{discountAmount.toFixed(2)}
             </Text>
           </View>
@@ -164,7 +164,7 @@ export const PaymentStep = memo(function PaymentStep({
           <Text
             style={[
               styles.billVal,
-              deliveryFee === 0 && { color: COLORS.forestGreen, fontWeight: '800' },
+              deliveryFee === 0 && { color: COLORS.coffee, fontWeight: '800' },
             ]}
           >
             {deliveryFee === 0 ? 'FREE (Orders > ₹999)' : `₹${deliveryFee.toFixed(2)}`}

@@ -92,7 +92,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
           <Image source={{ uri: docImg }} style={styles.doctorAvatar} />
         ) : (
           <View style={styles.doctorAvatarFallback}>
-            <Stethoscope size={22} color={COLORS.forestGreen} />
+            <Stethoscope size={22} color={COLORS.coffee} />
           </View>
         )}
         <View style={styles.doctorTextCol}>
@@ -132,7 +132,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
         <View style={styles.detailItem}>
           <Text style={styles.detailLabel}>SCHEDULED TIME</Text>
           <View style={styles.detailValueRow}>
-            <Clock size={13} color={COLORS.forestGreen} />
+            <Clock size={13} color={COLORS.coffee} />
             <Text style={styles.detailValueText}>{scheduledDateStr}</Text>
           </View>
         </View>
@@ -148,7 +148,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
       {isCompleted && (
         <View style={styles.doctorNotesBox}>
           <View style={styles.notesHeader}>
-            <FileText size={15} color={COLORS.forestGreen} />
+            <FileText size={15} color={COLORS.coffee} />
             <Text style={styles.notesHeaderTitle}>
               Doctor's Clinical Notes & Dietary Advice
             </Text>
@@ -195,7 +195,7 @@ export const ConsultationCardItem = memo(function ConsultationCardItem({
 
         {isCompleted && (
           <View style={styles.completedStamp}>
-            <CheckCircle2 size={14} color={COLORS.forestGreen} />
+            <CheckCircle2 size={14} color={COLORS.coffee} />
             <Text style={styles.completedStampText}>Consultation Completed</Text>
           </View>
         )}
@@ -248,14 +248,14 @@ export const DoctorDirectoryCard = memo(function DoctorDirectoryCard({
             <Image source={{ uri: docImg }} style={styles.docImg} />
           ) : (
             <View style={styles.docImgFallback}>
-              <Stethoscope size={26} color={COLORS.forestGreen} />
+              <Stethoscope size={26} color={COLORS.coffee} />
             </View>
           )}
           <View style={{ flex: 1 }}>
             <View style={styles.docNameRatingRow}>
               <View style={styles.verifiedRow}>
                 <Text style={styles.docCardName} numberOfLines={1}>{docName}</Text>
-                {doc.is_verified && <ShieldCheck size={16} color={COLORS.forestGreen} />}
+                {doc.is_verified && <ShieldCheck size={16} color={COLORS.coffee} />}
               </View>
               {doc.average_rating ? (
                 <View style={styles.ratingBadge}>
