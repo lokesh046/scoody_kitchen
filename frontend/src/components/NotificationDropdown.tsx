@@ -27,7 +27,7 @@ const getNotificationIcon = (type: string) => {
     return <Package className="w-3.5 h-3.5 text-herb" />;
   }
   if (norm.includes('CONSULTATION') || norm.includes('DOCTOR') || norm.includes('VET')) {
-    return <Stethoscope className="w-3.5 h-3.5 text-blue-700" />;
+    return <Stethoscope className="w-3.5 h-3.5 text-ink/70" />;
   }
   if (norm.includes('BROADCAST') || norm.includes('SYSTEM')) {
     return <Sparkles className="w-3.5 h-3.5 text-turmeric" />;

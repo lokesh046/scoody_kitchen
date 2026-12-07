@@ -20,8 +20,8 @@ const STATUS_LABEL: Record<VaccineStatus, string> = {
   complete: 'Complete',
 };
 const STATUS_CLASS: Record<VaccineStatus, string> = {
-  overdue: 'bg-red-50 text-red-800 border-red-200',
-  due_soon: 'bg-amber-50 text-amber-900 border-amber-200',
+  overdue: 'bg-navy/10 text-navy border-navy/15',
+  due_soon: 'bg-turmeric/10 text-turmeric border-turmeric/15',
   upcoming: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   optional: 'bg-paperLight text-ink border-cardboard',
   not_started: 'bg-paperLight text-ink border-cardboard',
@@ -93,8 +93,8 @@ export function VaccinationsPanel({ petId, petName, dob }: { petId: number; petN
   return (
     <div className="space-y-6">
       {needsVet.length > 0 && (
-        <div className="border border-red-200 bg-red-50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between" role="status">
-          <div className="min-w-0 font-body text-sm leading-relaxed text-red-900">
+        <div className="border border-navy/15 bg-navy/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between" role="status">
+          <div className="min-w-0 font-body text-sm leading-relaxed text-navy">
             <strong>{needMessage.lead}</strong> {needMessage.rest}
           </div>
           {nearbyOn ? (
@@ -124,8 +124,8 @@ export function VaccinationsPanel({ petId, petName, dob }: { petId: number; petN
       {view === 'status' && (
         <div className="space-y-6">
       {data.history_required && !data.history_complete && (
-        <div className="border border-amber-200 bg-amber-50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-          <span className="min-w-0 font-body text-sm leading-relaxed text-amber-900">
+        <div className="border border-turmeric/15 bg-turmeric/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+          <span className="min-w-0 font-body text-sm leading-relaxed text-turmeric">
             {petName}'s vaccination history isn't complete yet. Tell us the last dose for each core vaccine.
           </span>
           <button type="button" onClick={() => setShowHistory(true)} className="min-h-11 px-4 font-body text-sm font-semibold rounded-[12px] cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paprika bg-paprika text-white hover:bg-paprika/90 shrink-0">
@@ -335,7 +335,7 @@ function RecordRow({ petId, record, name, onChanged }: {
         </button>
         <button type="button" disabled={busy} aria-label="Delete this dose"
           onClick={() => { if (window.confirm('Delete this dose record?')) run(() => deleteVaccination(petId, record.id)); }}
-          className="w-11 h-11 border border-red-200 rounded-[12px] flex items-center justify-center cursor-pointer hover:bg-red-50 text-paprika disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paprika">
+          className="w-11 h-11 border border-navy/15 rounded-[12px] flex items-center justify-center cursor-pointer hover:bg-navy/10 text-paprika disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paprika">
           <Trash2 className="w-4 h-4" />
         </button>
       </div>

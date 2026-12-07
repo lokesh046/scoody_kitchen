@@ -523,8 +523,8 @@ export const AdminDoctorsPage: React.FC = () => {
                               <td className="py-4 px-2">
                                 <span className={`px-2.5 py-1 rounded-sm font-mono text-[10px] font-bold uppercase border ${
                                   app.status === 'APPROVED' ? 'bg-emerald-50 border-emerald-250 text-paprika' :
-                                  app.status === 'REJECTED' ? 'bg-red-50 border-red-200 text-red-700' :
-                                  'bg-amber-50 border-amber-200 text-amber-800 animate-pulse'
+                                  app.status === 'REJECTED' ? 'bg-navy/10 border-navy/15 text-navy' :
+                                  'bg-turmeric/10 border-turmeric/15 text-turmeric animate-pulse'
                                 }`}>
                                   {app.status}
                                 </span>
@@ -713,12 +713,12 @@ export const AdminDoctorsPage: React.FC = () => {
                               </div>
                               <div className="flex items-center space-x-2">
                                 <span className={`px-2.5 py-1 rounded-sm font-mono text-[10px] font-bold uppercase border ${
-                                  doc.is_verified ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-amber-50 border-amber-200 text-amber-800'
+                                  doc.is_verified ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-turmeric/10 border-turmeric/15 text-turmeric'
                                 }`}>
                                   {doc.is_verified ? 'VERIFIED' : 'UNVERIFIED'}
                                 </span>
                                 <span className={`px-2.5 py-1 rounded-sm font-mono text-[10px] font-bold uppercase border ${
-                                  doc.is_active ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-red-50 border-red-200 text-red-700'
+                                  doc.is_active ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-navy/10 border-navy/15 text-navy'
                                 }`}>
                                   {doc.is_active ? 'ACTIVE' : 'INACTIVE'}
                                 </span>
@@ -987,7 +987,7 @@ export const AdminDoctorsPage: React.FC = () => {
                             <div className="flex justify-between items-start">
                               <span className="font-display font-black text-ink text-sm block">{c.name}</span>
                               <span className={`px-2.5 py-1 rounded-sm font-mono text-[10px] font-bold uppercase border ${
-                                c.is_active ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-red-50 border-red-200 text-red-700'
+                                c.is_active ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-navy/10 border-navy/15 text-navy'
                               }`}>
                                 {c.is_active ? 'ACTIVE' : 'INACTIVE'}
                               </span>
@@ -1065,9 +1065,9 @@ export const AdminDoctorsPage: React.FC = () => {
                                 <td className="py-4 px-2">
                                   <span className={`px-2.5 py-1 rounded-sm font-mono text-[10px] font-bold uppercase border ${
                                     currentStatus === 'COMPLETED' ? 'bg-emerald-50 border-emerald-250 text-paprika' :
-                                    currentStatus === 'CONFIRMED' ? 'bg-blue-50 border-blue-250 text-sky-800' :
-                                    currentStatus === 'CANCELLED' ? 'bg-red-50 border-red-200 text-red-700' :
-                                    'bg-amber-50 border-amber-200 text-amber-800 animate-pulse'
+                                    currentStatus === 'CONFIRMED' ? 'bg-paper border-cardboard text-ink/80' :
+                                    currentStatus === 'CANCELLED' ? 'bg-navy/10 border-navy/15 text-navy' :
+                                    'bg-turmeric/10 border-turmeric/15 text-turmeric animate-pulse'
                                   }`}>
                                     {currentStatus}
                                   </span>

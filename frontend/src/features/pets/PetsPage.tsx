@@ -1066,7 +1066,7 @@ export const PetsPage: React.FC = () => {
                       <Trash2 size={14} /> Delete pet profile
                     </button>
                     {updateError && (
-                      <p className="text-xs text-rose-800 font-bold">{updateError}</p>
+                      <p className="text-xs text-navy font-bold">{updateError}</p>
                     )}
 
                     <button
@@ -1128,7 +1128,7 @@ export const PetsPage: React.FC = () => {
                 )}
               </div>
             ) : (
-              <p className="text-xs text-rose-800">Failed to load pet details.</p>
+              <p className="text-xs text-navy">Failed to load pet details.</p>
             )}
           </div>
         </div>
@@ -1352,7 +1352,7 @@ export const PetsPage: React.FC = () => {
                 </div>
               )
             ) : (
-              <p className="text-xs text-rose-800">Failed to load medical history details.</p>
+              <p className="text-xs text-navy">Failed to load medical history details.</p>
             )}
           </div>
         </div>

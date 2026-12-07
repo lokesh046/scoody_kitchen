@@ -723,16 +723,16 @@ export const ConsultationsPage: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status.toUpperCase()) {
       case 'PENDING':
-        return 'text-amber-800 bg-amber-50 border-amber-300';
+        return 'text-turmeric bg-turmeric/10 border-turmeric/25';
       case 'CONFIRMED':
       case 'IN_PROGRESS':
         return 'text-emerald-800 bg-emerald-50 border-emerald-300';
       case 'COMPLETED':
-        return 'text-sky-800 bg-sky-50 border-sky-300';
+        return 'text-ink/80 bg-paper border-cardboard';
       case 'CANCELLED':
-        return 'text-rose-800 bg-rose-50 border-rose-300';
+        return 'text-navy bg-navy/10 border-navy/25';
       default:
-        return 'text-ink bg-gray-50 border-gray-200';
+        return 'text-ink bg-paper border-cardboard';
     }
   };
 
@@ -976,7 +976,7 @@ export const ConsultationsPage: React.FC = () => {
         {/* LEFT: results */}
         <div className="space-y-4 min-w-0 order-2 lg:order-1">
           {searchError && (
-            <div className="text-[10px] text-paprika bg-rose-50 p-2.5 rounded-sm font-body">{searchError}</div>
+            <div className="text-[10px] text-paprika bg-navy/10 p-2.5 rounded-sm font-body">{searchError}</div>
           )}
 
           {hasSearchedNearby && nearbyClinics.length > 0 && (
@@ -1659,7 +1659,7 @@ export const ConsultationsPage: React.FC = () => {
             <div className="bg-paperLight border border-cardboard border-opacity-40 p-6 md:p-8 rounded-sm shadow-md space-y-6 relative overflow-hidden">
               
               {formError && (
-                <div className="text-xs text-rose-800 bg-rose-50 border border-rose-200 p-3 rounded-sm font-body">
+                <div className="text-xs text-navy bg-navy/10 border border-navy/15 p-3 rounded-sm font-body">
                   {formError}
                 </div>
               )}
@@ -1884,8 +1884,8 @@ export const ConsultationsPage: React.FC = () => {
                                     <div className="flex items-center space-x-1.5">
                                       <span className="font-display font-bold text-xs sm:text-sm text-ink block truncate">{doctorName}</span>
                                       {Number(d.average_rating) > 0 && (
-                                        <span className="font-mono text-[9px] text-amber-800 bg-amber-50 border border-amber-200 px-1 py-0.2 rounded-xs inline-flex items-center space-x-0.5">
-                                          <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
+                                        <span className="font-mono text-[9px] text-turmeric bg-turmeric/10 border border-turmeric/15 px-1 py-0.2 rounded-xs inline-flex items-center space-x-0.5">
+                                          <Star className="w-2.5 h-2.5 text-turmeric fill-turmeric" />
                                           <span>{Number(d.average_rating).toFixed(1)}</span>
                                         </span>
                                       )}
@@ -1994,7 +1994,7 @@ export const ConsultationsPage: React.FC = () => {
                             /* HORIZONTAL RECOVERY WORKSPACE (No Slots Available) */
                             <div className="space-y-4 animate-fade-in">
                               {/* Full-Width Notice Banner */}
-                              <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-sm text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="p-3.5 bg-turmeric/10 border border-turmeric/30 rounded-sm text-xs text-turmeric flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="flex items-center space-x-2.5">
                                   <AlertCircle className="w-5 h-5 text-paprika shrink-0" />
                                   <div>
@@ -2392,7 +2392,7 @@ export const ConsultationsPage: React.FC = () => {
 
                             {/* Payment Error Alert */}
                             {paymentError && (
-                              <div className="bg-rose-50 border border-rose-200 text-paprika p-3.5 rounded-sm text-xs font-body flex items-start space-x-2">
+                              <div className="bg-navy/10 border border-navy/15 text-paprika p-3.5 rounded-sm text-xs font-body flex items-start space-x-2">
                                 <AlertCircle className="w-4 h-4 text-paprika shrink-0 mt-0.5" />
                                 <div>
                                   <span className="font-bold block">Payment Incomplete</span>
@@ -2785,12 +2785,12 @@ export const ConsultationsPage: React.FC = () => {
                       )}
 
                       {!isLoading && clinicDetailsError && (
-                        <div className="bg-rose-50 border border-rose-200 rounded-md p-3 space-y-2">
-                          <p className="text-sm font-body text-rose-800">{clinicDetailsError}</p>
+                        <div className="bg-navy/10 border border-navy/15 rounded-md p-3 space-y-2">
+                          <p className="text-sm font-body text-navy">{clinicDetailsError}</p>
                           <button
                             type="button"
                             onClick={() => handleOpenClinicDrawer(inspectingClinic)}
-                            className="font-mono text-[9px] uppercase font-bold text-rose-800 underline cursor-pointer"
+                            className="font-mono text-[9px] uppercase font-bold text-navy underline cursor-pointer"
                           >
                             Try again
                           </button>
@@ -3050,7 +3050,7 @@ export const ConsultationsPage: React.FC = () => {
               </div>
 
               {reviewSubmitError && (
-                <div className="text-xs text-rose-800 bg-rose-50 border border-rose-200 p-2.5 rounded-sm font-body">
+                <div className="text-xs text-navy bg-navy/10 border border-navy/15 p-2.5 rounded-sm font-body">
                   {reviewSubmitError}
                 </div>
               )}

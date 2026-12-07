@@ -494,7 +494,7 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             {!product.is_active && (
-              <div className="bg-red-50 border border-turmeric border-opacity-35 p-4 rounded-sm flex items-start space-x-2.5 text-paprika text-xs font-body mb-4">
+              <div className="bg-navy/10 border border-turmeric border-opacity-35 p-4 rounded-sm flex items-start space-x-2.5 text-paprika text-xs font-body mb-4">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
                   <strong className="block font-bold">This product has been deactivated.</strong>
@@ -533,11 +533,11 @@ export const ProductDetailPage: React.FC = () => {
                 
                 {/* Stock Status Badge */}
                 {!product.is_active ? (
-                  <span className="font-mono text-[10px] font-bold text-paprika bg-red-50 border border-turmeric border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="font-mono text-[10px] font-bold text-paprika bg-navy/10 border border-turmeric border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
                     Deactivated
                   </span>
                 ) : isOutOfStock ? (
-                  <span className="font-mono text-[10px] font-bold text-paprika bg-red-50 border border-paprika border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="font-mono text-[10px] font-bold text-paprika bg-navy/10 border border-paprika border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
                     {activeWeight ? `${activeWeight} Sold Out` : 'Out of Stock'}
                   </span>
                 ) : (

@@ -234,8 +234,8 @@ export default function AdminOrdersPage() {
               order.status.toUpperCase() === 'COMPLETED' || order.status.toLowerCase() === 'delivered'
                 ? 'bg-green-100 text-green-800'
                 : order.status.toUpperCase() === 'CANCELLED'
-                ? 'bg-red-100 text-red-800'
-                : 'bg-yellow-100 text-yellow-800'
+                ? 'bg-navy/10 text-navy'
+                : 'bg-turmeric/15 text-turmeric'
             }`}>
               {order.status}
             </span>
@@ -669,8 +669,8 @@ export default function AdminOrdersPage() {
                     orderDetails.status.toUpperCase() === 'COMPLETED' || orderDetails.status.toLowerCase() === 'delivered'
                       ? 'text-herb bg-emerald-50 border-emerald-200'
                       : orderDetails.status.toUpperCase() === 'CANCELLED'
-                      ? 'text-paprika bg-red-50 border-red-200'
-                      : 'text-turmeric bg-amber-50 border-amber-200'
+                      ? 'text-navy bg-navy/10 border-navy/25'
+                      : 'text-turmeric bg-turmeric/10 border-turmeric/25'
                   }`}>
                     {orderDetails.status}
                   </span>

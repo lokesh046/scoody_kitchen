@@ -308,7 +308,7 @@ export const ProfilePage: React.FC = () => {
 
         {/* Alerts */}
         {errorMsg && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 font-body text-xs p-3 rounded-sm font-bold text-left">
+          <div className="bg-navy/10 border border-navy/15 text-navy font-body text-xs p-3 rounded-sm font-bold text-left">
             ⚠️ {errorMsg}
           </div>
         )}
@@ -449,7 +449,7 @@ export const ProfilePage: React.FC = () => {
                       <span>Phone Verified ✓</span>
                     </span>
                   ) : (
-                    <span className="font-mono text-[9px] text-amber-800 font-bold">
+                    <span className="font-mono text-[9px] text-turmeric font-bold">
                       {isEditingPhone ? "Modifying number..." : "Unverified"}
                     </span>
                   )}
@@ -546,8 +546,8 @@ export const ProfilePage: React.FC = () => {
               onClick={() => navigate('/pets/app')}
               className="flex items-center space-x-3 p-4 border border-cardboard border-opacity-35 hover:border-turmeric bg-paper hover:bg-paperLight rounded-sm transition-all text-ink text-left cursor-pointer shadow-xs"
             >
-              <div className="p-2.5 bg-amber-50 rounded-sm border border-amber-200">
-                <FolderHeart className="w-5 h-5 text-amber-700" />
+              <div className="p-2.5 bg-turmeric/10 rounded-sm border border-turmeric/15">
+                <FolderHeart className="w-5 h-5 text-turmeric" />
               </div>
               <div>
                 <span className="font-body font-bold text-xs block">My Pets Ledger</span>
@@ -565,8 +565,8 @@ export const ProfilePage: React.FC = () => {
                     : 'bg-paper text-ink opacity-50 cursor-pointer'
                 }`}
               >
-                <div className="p-2.5 bg-blue-50 rounded-sm border border-blue-200">
-                  <Stethoscope className="w-5 h-5 text-blue-700" />
+                <div className="p-2.5 bg-paper rounded-sm border border-cardboard">
+                  <Stethoscope className="w-5 h-5 text-ink/70" />
                 </div>
                 <div>
                   <span className="font-body font-bold text-xs flex items-center gap-1.5">
@@ -609,8 +609,8 @@ export const ProfilePage: React.FC = () => {
                   {supportUnreadCount > 9 ? '9+' : supportUnreadCount}
                 </span>
               )}
-              <div className="p-2.5 bg-rose-50 rounded-sm border border-rose-200">
-                <Headset className="w-5 h-5 text-rose-700" />
+              <div className="p-2.5 bg-navy/10 rounded-sm border border-navy/15">
+                <Headset className="w-5 h-5 text-navy" />
               </div>
               <div>
                 <span className="font-body font-bold text-xs block">Support</span>
@@ -624,8 +624,8 @@ export const ProfilePage: React.FC = () => {
                 onClick={() => navigate('/doctorpanel')}
                 className="flex items-center space-x-3 p-4 border border-cardboard border-opacity-35 hover:border-turmeric bg-paper hover:bg-paperLight rounded-sm transition-all text-ink text-left cursor-pointer shadow-xs"
               >
-                <div className="p-2.5 bg-indigo-50 rounded-sm border border-indigo-200">
-                  <Stethoscope className="w-5 h-5 text-indigo-700" />
+                <div className="p-2.5 bg-paper rounded-sm border border-cardboard">
+                  <Stethoscope className="w-5 h-5 text-ink/70" />
                 </div>
                 <div>
                   <span className="font-body font-bold text-xs block">Doctor Portal</span>
@@ -637,8 +637,8 @@ export const ProfilePage: React.FC = () => {
                 onClick={() => navigate('/admin')}
                 className="flex items-center space-x-3 p-4 border border-cardboard border-opacity-35 hover:border-turmeric bg-paper hover:bg-paperLight rounded-sm transition-all text-ink text-left cursor-pointer shadow-xs"
               >
-                <div className="p-2.5 bg-amber-50 rounded-sm border border-amber-200">
-                  <Lock className="w-5 h-5 text-amber-700" />
+                <div className="p-2.5 bg-turmeric/10 rounded-sm border border-turmeric/15">
+                  <Lock className="w-5 h-5 text-turmeric" />
                 </div>
                 <div>
                   <span className="font-body font-bold text-xs block">Admin Dashboard</span>
@@ -650,8 +650,8 @@ export const ProfilePage: React.FC = () => {
                 onClick={() => navigate('/apply-doctor')}
                 className="flex items-center space-x-3 p-4 border border-cardboard border-opacity-35 hover:border-turmeric bg-paper hover:bg-paperLight rounded-sm transition-all text-ink text-left cursor-pointer shadow-xs"
               >
-                <div className="p-2.5 bg-purple-50 rounded-sm border border-purple-200">
-                  <Stethoscope className="w-5 h-5 text-purple-700" />
+                <div className="p-2.5 bg-paper rounded-sm border border-cardboard">
+                  <Stethoscope className="w-5 h-5 text-ink/70" />
                 </div>
                 <div>
                   <span className="font-body font-bold text-xs block">Apply as Doctor</span>
@@ -663,14 +663,14 @@ export const ProfilePage: React.FC = () => {
             {/* Logout */}
             <button
               onClick={handleLogout}
-              className="flex items-center space-x-3 p-4 border border-rose-200 hover:border-rose-300 bg-rose-50/50 hover:bg-rose-50 rounded-sm transition-all text-rose-900 text-left cursor-pointer shadow-xs"
+              className="flex items-center space-x-3 p-4 border border-navy/15 hover:border-navy/25 bg-navy/50 hover:bg-navy/10 rounded-sm transition-all text-navy text-left cursor-pointer shadow-xs"
             >
-              <div className="p-2.5 bg-rose-100 rounded-sm border border-rose-200">
-                <LogOut className="w-5 h-5 text-rose-700" />
+              <div className="p-2.5 bg-navy/10 rounded-sm border border-navy/15">
+                <LogOut className="w-5 h-5 text-navy" />
               </div>
               <div>
                 <span className="font-body font-bold text-xs block">Exit Platform</span>
-                <span className="font-mono text-[9px] uppercase opacity-80 text-rose-800">Secure Logout</span>
+                <span className="font-mono text-[9px] uppercase opacity-80 text-navy">Secure Logout</span>
               </div>
             </button>
 
@@ -713,7 +713,7 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             {verifyError && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-800 font-body text-xs p-2.5 rounded-sm font-bold">
+              <div className="bg-navy/10 border border-navy/15 text-navy font-body text-xs p-2.5 rounded-sm font-bold">
                 ⚠️ {verifyError}
               </div>
             )}

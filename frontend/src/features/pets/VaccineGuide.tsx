@@ -23,8 +23,8 @@ const STATUS_LABEL: Record<GuideStatus, string> = {
 // Green = done, amber = due soon, red = overdue.
 const BADGE_CLASS: Record<GuideStatus, string> = {
   done: 'bg-emerald-700 text-white border-emerald-700',
-  overdue: 'bg-red-700 text-white border-red-700',
-  due_soon: 'bg-amber-300 text-amber-950 border-amber-400',
+  overdue: 'bg-navy text-white border-navy/60',
+  due_soon: 'bg-turmeric/25 text-turmeric border-turmeric/40',
   upcoming: 'bg-paper text-ink border-cardboard',
   not_recorded: 'bg-paper text-ink border-cardboard opacity-80',
   optional: 'bg-paper text-ink border-cardboard border-dashed',
@@ -32,8 +32,8 @@ const BADGE_CLASS: Record<GuideStatus, string> = {
 };
 const ROW_CLASS: Record<GuideStatus, string> = {
   done: 'bg-emerald-50',
-  overdue: 'bg-red-50',
-  due_soon: 'bg-amber-50',
+  overdue: 'bg-navy/10',
+  due_soon: 'bg-turmeric/10',
   upcoming: '',
   not_recorded: '',
   optional: '',
@@ -56,8 +56,8 @@ function Legend() {
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-[11px] text-ink">
       <span className="inline-flex items-center gap-1"><i className="w-3 h-3 rounded-full bg-emerald-700" />Done</span>
-      <span className="inline-flex items-center gap-1"><i className="w-3 h-3 rounded-full bg-amber-300 border border-amber-400" />Due soon (within 30 days)</span>
-      <span className="inline-flex items-center gap-1"><i className="w-3 h-3 rounded-full bg-red-700" />Overdue</span>
+      <span className="inline-flex items-center gap-1"><i className="w-3 h-3 rounded-full bg-turmeric/25 border border-turmeric/40" />Due soon (within 30 days)</span>
+      <span className="inline-flex items-center gap-1"><i className="w-3 h-3 rounded-full bg-navy" />Overdue</span>
     </p>
   );
 }

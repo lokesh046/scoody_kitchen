@@ -158,7 +158,7 @@ export function PhotoAdjustModal({ file, onApply, onClose }: {
           <button type="button" onClick={() => changeZoom(zoom + 0.2)} aria-label="Zoom in" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cardboard text-ink cursor-pointer hover:bg-paper ${FOCUS}`}><Plus aria-hidden="true" className="h-4 w-4" /></button>
         </div>
 
-        {error && <p role="alert" className="mt-3 font-body text-sm text-rose-800">{error}</p>}
+        {error && <p role="alert" className="mt-3 font-body text-sm text-navy">{error}</p>}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={reset} className={`inline-flex min-h-11 items-center gap-1.5 rounded px-2 font-body text-sm font-bold text-ink/80 cursor-pointer hover:text-ink ${FOCUS}`}><RotateCcw aria-hidden="true" className="h-4 w-4" />Reset</button>

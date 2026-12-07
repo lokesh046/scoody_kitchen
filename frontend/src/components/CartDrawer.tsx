@@ -136,7 +136,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                       onClose();
                       navigate('/shop/app');
                     }}
-                    className="w-full max-w-xs bg-turmeric hover:bg-amber-400 text-ink font-display font-black text-xs uppercase py-3.5 px-6 rounded-xl tracking-wider transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center space-x-2 border border-ink/10 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                    className="w-full max-w-xs bg-turmeric hover:bg-turmeric/40 text-ink font-display font-black text-xs uppercase py-3.5 px-6 rounded-xl tracking-wider transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center space-x-2 border border-ink/10 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
                   >
                     <span>Start Sourcing Recipes</span>
                     <ArrowRight className="w-4 h-4 text-ink" />
@@ -161,7 +161,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                       key={item.id}
                       className={`border rounded-sm p-4 bg-paperLight bg-opacity-80 flex items-start space-x-3 text-left relative transition-all duration-200 ${
                         isOutOfStock || exceedsStock 
-                          ? 'border-red-300 bg-red-50/30' 
+                          ? 'border-navy/25 bg-navy/30' 
                           : 'border-cardboard hover:border-turmeric/50'
                       }`}
                     >
@@ -196,18 +196,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                           {/* Stock Micro-Badge */}
                           <div className="pt-1 flex items-center gap-1.5 flex-wrap">
                             {isOutOfStock ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-red-700 bg-red-100/80 border border-red-200 px-2 py-0.5 rounded-sm">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-navy bg-navy/80 border border-navy/15 px-2 py-0.5 rounded-sm">
                                 <AlertCircle className="w-3 h-3 shrink-0" />
                                 Out of Stock
                               </span>
                             ) : exceedsStock ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-900 bg-amber-100/90 border border-amber-300 px-2 py-0.5 rounded-sm">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-turmeric bg-turmeric/90 border border-turmeric/25 px-2 py-0.5 rounded-sm">
                                 <AlertCircle className="w-3 h-3 shrink-0" />
                                 Only {item.available_stock} in batch (adjust qty)
                               </span>
                             ) : isLowStock ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-sm">
-                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-turmeric bg-turmeric/10 border border-turmeric/15 px-2 py-0.5 rounded-sm">
+                                <span className="w-1.5 h-1.5 rounded-full bg-turmeric/50 animate-pulse"></span>
                                 Only {item.available_stock} left in batch
                               </span>
                             ) : hasStockInfo ? (
@@ -280,7 +280,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                         title="Remove item"
                         aria-label={`Remove ${item.name} from cart`}
                       >
-                        <Trash2 className="w-3.5 h-3.5 hover:text-red-700" />
+                        <Trash2 className="w-3.5 h-3.5 hover:text-navy" />
                       </button>
                     </div>
                   );
@@ -390,9 +390,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
 
               {/* Stock Warning Notice if items exceed batch capacity */}
               {hasStockError && (
-                <div className="bg-red-50 border border-red-200 rounded-sm p-3 flex items-start space-x-2 text-left">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <div className="text-[11px] text-red-800 font-body leading-relaxed">
+                <div className="bg-navy/10 border border-navy/15 rounded-sm p-3 flex items-start space-x-2 text-left">
+                  <AlertCircle className="w-4 h-4 text-navy/60 shrink-0 mt-0.5" />
+                  <div className="text-[11px] text-navy font-body leading-relaxed">
                     <strong className="block font-bold">Pantry Stock Limit Exceeded</strong>
                     Some items in your ledger exceed the available batch inventory. Please adjust quantities or remove out-of-stock items before checkout.
                   </div>
@@ -405,7 +405,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose }) => {
                 className={`w-full font-body font-bold text-xs uppercase py-3.5 rounded-sm tracking-wide transition-all shadow-sm flex items-center justify-center space-x-2 ${
                   hasStockError
                     ? 'bg-cardboard text-ink/40 cursor-not-allowed'
-                    : 'bg-turmeric hover:bg-amber-400 text-ink cursor-pointer'
+                    : 'bg-turmeric hover:bg-turmeric/40 text-ink cursor-pointer'
                 }`}
               >
                 <span>{hasStockError ? 'Adjust Quantities to Proceed' : 'Proceed to Checkout'}</span>

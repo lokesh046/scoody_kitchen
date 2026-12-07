@@ -612,7 +612,7 @@ export default function ApplyDoctorPage() {
             <hr className="border-t border-dashed border-cardboard pl-4" />
 
             {application?.status === 'REJECTED' && (
-              <div className="p-4 bg-red-50 border border-turmeric border-opacity-30 rounded-sm space-y-1.5 ml-4 animate-slide-in">
+              <div className="p-4 bg-navy/10 border border-turmeric border-opacity-30 rounded-sm space-y-1.5 ml-4 animate-slide-in">
                 <span className="font-mono text-[9px] uppercase font-bold text-paprika block flex items-center">
                   <AlertCircle className="w-3.5 h-3.5 mr-1" />
                   <span>Previous Application Rejected</span>
@@ -624,7 +624,7 @@ export default function ApplyDoctorPage() {
             )}
 
             {errorMsg && (
-              <div className="p-3 bg-red-50 border border-turmeric border-opacity-30 rounded-sm text-xs font-body text-paprika ml-4 animate-slide-in">
+              <div className="p-3 bg-navy/10 border border-turmeric border-opacity-30 rounded-sm text-xs font-body text-paprika ml-4 animate-slide-in">
                 {errorMsg}
               </div>
             )}
@@ -788,7 +788,7 @@ export default function ApplyDoctorPage() {
                           <button
                             type="button"
                             onClick={() => removeEducationEntry(idx)}
-                            className="absolute top-2.5 right-2.5 p-1.5 text-paprika hover:bg-red-50 hover:bg-opacity-50 rounded-sm cursor-pointer transition-colors"
+                            className="absolute top-2.5 right-2.5 p-1.5 text-paprika hover:bg-navy/10 hover:bg-opacity-50 rounded-sm cursor-pointer transition-colors"
                             title="Remove degree"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

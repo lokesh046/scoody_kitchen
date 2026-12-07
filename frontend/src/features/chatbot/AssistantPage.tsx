@@ -539,7 +539,7 @@ export const AssistantPage: React.FC = () => {
 
         {/* Emergency health warning banner */}
         {showEmergencyAlert && (
-          <div className="bg-red-50 border border-turmeric p-4 rounded-xl mb-6 flex items-start space-x-3 text-paprika font-body text-xs text-left animate-pulse">
+          <div className="bg-navy/10 border border-turmeric p-4 rounded-xl mb-6 flex items-start space-x-3 text-paprika font-body text-xs text-left animate-pulse">
             <ShieldAlert className="w-6 h-6 shrink-0 text-paprika mt-0.5" />
             <div>
               <span className="font-display font-bold text-sm block">🚨 EMERGENCY HEALTH WARNING</span>
@@ -592,7 +592,7 @@ export const AssistantPage: React.FC = () => {
                       msg.role === 'user'
                         ? 'bg-turmeric bg-opacity-10 text-ink border-turmeric border-opacity-40 text-left font-body text-xs'
                         : msg.id.endsWith('_error')
-                        ? 'bg-red-50 text-paprika border-turmeric border-opacity-45 text-left'
+                        ? 'bg-navy/10 text-paprika border-turmeric border-opacity-45 text-left'
                         : 'bg-paperLight text-ink border-cardboard border-opacity-45 text-left relative'
                     }`}>
                       {msg.id.endsWith('_error') ? (
@@ -679,7 +679,7 @@ export const AssistantPage: React.FC = () => {
 
                       {/* Sensitive HITL action confirmation dialogs */}
                       {msg.hasActionConfirmation && msg.hasActionConfirmation.confirmed === undefined && (
-                        <div className="mt-4 p-3 bg-red-50 border border-turmeric border-opacity-40 rounded-xl space-y-3">
+                        <div className="mt-4 p-3 bg-navy/10 border border-turmeric border-opacity-40 rounded-xl space-y-3">
                           <div className="flex items-start space-x-2 text-paprika">
                             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                             <span className="font-mono text-xs uppercase font-bold tracking-wider leading-tight">
@@ -738,7 +738,7 @@ export const AssistantPage: React.FC = () => {
               </div>
               <button
                 onClick={() => { setSelectedImage(null); setImagePreview(''); }}
-                className="ml-auto p-1.5 text-paprika hover:bg-red-50 rounded-sm"
+                className="ml-auto p-1.5 text-paprika hover:bg-navy/10 rounded-sm"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

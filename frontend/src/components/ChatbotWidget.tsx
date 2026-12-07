@@ -486,7 +486,7 @@ export const ChatbotWidget: React.FC = () => {
             <div className="flex items-center space-x-2">
               <button 
                 onClick={clearChat}
-                className="p-1 text-paprika hover:bg-red-50 rounded-full"
+                className="p-1 text-paprika hover:bg-navy/10 rounded-full"
                 title="Clear Conversation"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -502,7 +502,7 @@ export const ChatbotWidget: React.FC = () => {
 
           {/* Emergency Alert */}
           {showEmergencyAlert && (
-            <div className="bg-red-50 border-y border-turmeric px-4 py-2 flex items-start space-x-2 text-paprika text-[10px] pl-6 animate-pulse">
+            <div className="bg-navy/10 border-y border-turmeric px-4 py-2 flex items-start space-x-2 text-paprika text-[10px] pl-6 animate-pulse">
               <ShieldAlert className="w-4 h-4 shrink-0 text-paprika mt-0.5" />
               <div>
                 <span className="font-bold block">🚨 EMERGENCY MEDICAL ALERT</span>
@@ -594,7 +594,7 @@ export const ChatbotWidget: React.FC = () => {
                     )}
 
                     {msg.hasActionConfirmation && msg.hasActionConfirmation.confirmed === undefined && (
-                      <div className="mt-2.5 p-2 bg-red-50 border border-turmeric border-opacity-40 rounded-xl space-y-2 text-[11px]">
+                      <div className="mt-2.5 p-2 bg-navy/10 border border-turmeric border-opacity-40 rounded-xl space-y-2 text-[11px]">
                         <span className="font-mono font-bold text-paprika block">⚠️ AUTHORIZE CANCELLATION</span>
                         <div className="flex space-x-1.5">
                           <button

@@ -201,7 +201,7 @@ export function RecipeCalculatorPage() {
               <button
                 type="button"
                 onClick={startCalculating}
-                className="pet-profile-cta cta-glow relative isolate overflow-hidden inline-flex items-center gap-2 bg-turmeric text-ink font-body font-bold text-xs uppercase px-8 py-4 tracking-wider rounded-[4px] border border-[#E5BB8E] hover:-translate-y-0.5 active:translate-y-[1px] transition-transform duration-300 cursor-pointer motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+                className="pet-profile-cta cta-glow relative isolate overflow-hidden inline-flex items-center gap-2 bg-turmeric text-ink font-body font-bold text-xs uppercase px-8 py-4 tracking-wider rounded-[4px] border border-turmeric/70 hover:-translate-y-0.5 active:translate-y-[1px] transition-transform duration-300 cursor-pointer motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
               >
                 <span className="relative">Calculate their needs</span>
                 <ArrowUpRight aria-hidden="true" className="relative w-4 h-4" />

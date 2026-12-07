@@ -457,7 +457,7 @@ export const DoctorDashboard: React.FC = () => {
 
         {/* Global Feature Flag Advisory Banner if Disabled by Admin */}
         {!isConsultationsEnabled && (
-          <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-sm text-xs text-amber-900 flex items-center justify-between gap-3 text-left">
+          <div className="mb-6 p-4 bg-turmeric/10 border border-turmeric/30 rounded-sm text-xs text-turmeric flex items-center justify-between gap-3 text-left">
             <div className="flex items-center space-x-2.5">
               <AlertTriangle className="w-5 h-5 text-paprika shrink-0" />
               <div>
@@ -487,7 +487,7 @@ export const DoctorDashboard: React.FC = () => {
           >
             <Calendar className="w-4 h-4 text-turmeric" />
             <span>Consultations Ledger</span>
-            <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-sm font-mono font-bold">
+            <span className="text-[10px] bg-turmeric/10 text-turmeric border border-turmeric/25 px-2 py-0.5 rounded-sm font-mono font-bold">
               {consultations?.length || 0}
             </span>
           </button>
@@ -527,7 +527,7 @@ export const DoctorDashboard: React.FC = () => {
                 : 'border-transparent text-ink opacity-60 hover:opacity-100 hover:text-turmeric'
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-blue-700" />
+            <ShieldCheck className="w-4 h-4 text-ink/70" />
             <span>Verify Log & Status</span>
           </button>
         </div>
@@ -619,10 +619,10 @@ export const DoctorDashboard: React.FC = () => {
                               <td className="p-3.5">
                                 <span className={`font-mono text-[8.5px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm font-bold inline-block border ${
                                   c.status?.toUpperCase() === 'COMPLETED' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' :
-                                  c.status?.toUpperCase() === 'CANCELLED' ? 'bg-rose-50 text-rose-800 border-rose-300' :
-                                  c.status?.toUpperCase() === 'CONFIRMED' ? 'bg-blue-50 text-blue-800 border-blue-300' :
-                                  c.status?.toUpperCase() === 'IN_PROGRESS' ? 'bg-indigo-50 text-indigo-800 border-indigo-300' :
-                                  'bg-amber-50 text-amber-800 border-amber-300'
+                                  c.status?.toUpperCase() === 'CANCELLED' ? 'bg-navy/10 text-navy border-navy/25' :
+                                  c.status?.toUpperCase() === 'CONFIRMED' ? 'bg-paper text-ink/80 border-cardboard' :
+                                  c.status?.toUpperCase() === 'IN_PROGRESS' ? 'bg-paper text-ink/80 border-cardboard' :
+                                  'bg-turmeric/10 text-turmeric border-turmeric/25'
                                 }`}>
                                   {c.status}
                                 </span>
@@ -640,7 +640,7 @@ export const DoctorDashboard: React.FC = () => {
                                     <button
                                       onClick={() => updateStatusMutation.mutate({ id: c.id, status: 'cancelled' })}
                                       disabled={updateStatusMutation.isPending}
-                                      className="bg-rose-50 hover:bg-rose-100 text-rose-800 font-mono text-[9px] uppercase px-2.5 py-1 font-bold rounded-sm border border-rose-300 cursor-pointer disabled:opacity-50"
+                                      className="bg-navy/10 hover:bg-navy/10 text-navy font-mono text-[9px] uppercase px-2.5 py-1 font-bold rounded-sm border border-navy/25 cursor-pointer disabled:opacity-50"
                                     >
                                       Cancel
                                     </button>
@@ -659,14 +659,14 @@ export const DoctorDashboard: React.FC = () => {
                                     <button
                                       onClick={() => updateStatusMutation.mutate({ id: c.id, status: 'in_progress' })}
                                       disabled={updateStatusMutation.isPending}
-                                      className="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-mono text-[9px] uppercase px-2.5 py-1 font-bold rounded-sm border border-indigo-300 cursor-pointer disabled:opacity-50"
+                                      className="bg-paper hover:bg-paper text-ink/80 font-mono text-[9px] uppercase px-2.5 py-1 font-bold rounded-sm border border-cardboard cursor-pointer disabled:opacity-50"
                                     >
                                       Start
                                     </button>
                                     <button
                                       onClick={() => updateStatusMutation.mutate({ id: c.id, status: 'cancelled' })}
                                       disabled={updateStatusMutation.isPending}
-                                      className="bg-rose-50 hover:bg-rose-100 text-rose-800 font-mono text-[9px] uppercase px-2 py-1 font-bold rounded-sm border border-rose-300 cursor-pointer disabled:opacity-50"
+                                      className="bg-navy/10 hover:bg-navy/10 text-navy font-mono text-[9px] uppercase px-2 py-1 font-bold rounded-sm border border-navy/25 cursor-pointer disabled:opacity-50"
                                     >
                                       Cancel
                                     </button>
@@ -1160,7 +1160,7 @@ export const DoctorDashboard: React.FC = () => {
                     <div className="flex justify-between py-1.5">
                       <span className="text-ink opacity-70">Verification Status:</span>
                       <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
-                        profile.is_verified ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-amber-50 text-amber-800 border border-amber-300'
+                        profile.is_verified ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-turmeric/10 text-turmeric border border-turmeric/25'
                       }`}>
                         {profile.is_verified ? 'Verified ✓' : 'Pending Review'}
                       </span>
@@ -1173,19 +1173,19 @@ export const DoctorDashboard: React.FC = () => {
                         <div className="space-y-1.5 font-mono text-[10px]">
                           <div className="flex justify-between items-center">
                             <span className="text-ink opacity-70">Aadhaar Card Record:</span>
-                            <span className={application.aadhaar_card_url ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
+                            <span className={application.aadhaar_card_url ? "text-emerald-700 font-bold" : "text-navy font-bold"}>
                               {application.aadhaar_card_url ? "✓ Logged" : "✗ Missing"}
                             </span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="text-ink opacity-70">PAN Card Record:</span>
-                            <span className={application.pan_card_url ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
+                            <span className={application.pan_card_url ? "text-emerald-700 font-bold" : "text-navy font-bold"}>
                               {application.pan_card_url ? "✓ Logged" : "✗ Missing"}
                             </span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="text-ink opacity-70">Medical Certificate:</span>
-                            <span className={application.medical_certificate_url ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
+                            <span className={application.medical_certificate_url ? "text-emerald-700 font-bold" : "text-navy font-bold"}>
                               {application.medical_certificate_url ? "✓ Logged" : "✗ Missing"}
                             </span>
                           </div>
@@ -1256,7 +1256,7 @@ export const DoctorDashboard: React.FC = () => {
                             <span>Documents Logged</span>
                           </div>
                         ) : (
-                          <div className="flex items-center space-x-1.5 text-amber-700 font-bold mt-2 text-[9px]">
+                          <div className="flex items-center space-x-1.5 text-turmeric font-bold mt-2 text-[9px]">
                             <AlertTriangle className="w-4 h-4 text-turmeric" />
                             <span>Incomplete Uploads</span>
                           </div>
@@ -1275,12 +1275,12 @@ export const DoctorDashboard: React.FC = () => {
                             <span>Approved & Active</span>
                           </div>
                         ) : application.status?.toUpperCase() === 'REJECTED' ? (
-                          <div className="flex items-center space-x-1.5 text-rose-800 font-bold mt-2 text-[9px]">
+                          <div className="flex items-center space-x-1.5 text-navy font-bold mt-2 text-[9px]">
                             <AlertTriangle className="w-4 h-4 text-paprika" />
                             <span>Rejected</span>
                           </div>
                         ) : (
-                          <div className="flex items-center space-x-1.5 text-amber-700 font-bold mt-2 text-[9px]">
+                          <div className="flex items-center space-x-1.5 text-turmeric font-bold mt-2 text-[9px]">
                             <Clock className="w-4 h-4 text-turmeric animate-spin" />
                             <span>Pending Review</span>
                           </div>
@@ -1616,10 +1616,10 @@ export const DoctorDashboard: React.FC = () => {
                     </div>
                     <span className={`font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold border ${
                       doctorConsultationDetails.status?.toUpperCase() === 'COMPLETED' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
-                      doctorConsultationDetails.status?.toUpperCase() === 'CANCELLED' ? 'bg-rose-50 text-rose-800 border-rose-200' :
-                      doctorConsultationDetails.status?.toUpperCase() === 'CONFIRMED' ? 'bg-blue-50 text-blue-800 border-blue-200' :
-                      doctorConsultationDetails.status?.toUpperCase() === 'IN_PROGRESS' ? 'bg-indigo-50 text-indigo-800 border-indigo-200' :
-                      'bg-amber-50 text-amber-800 border-amber-200'
+                      doctorConsultationDetails.status?.toUpperCase() === 'CANCELLED' ? 'bg-navy/10 text-navy border-navy/15' :
+                      doctorConsultationDetails.status?.toUpperCase() === 'CONFIRMED' ? 'bg-paper text-ink/80 border-cardboard' :
+                      doctorConsultationDetails.status?.toUpperCase() === 'IN_PROGRESS' ? 'bg-paper text-ink/80 border-cardboard' :
+                      'bg-turmeric/10 text-turmeric border-turmeric/15'
                     }`}>
                       {doctorConsultationDetails.status}
                     </span>

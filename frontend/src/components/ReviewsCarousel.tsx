@@ -230,7 +230,7 @@ export function ReviewsCarousel({ dark = false }: { dark?: boolean }) {
               onClick={() => setReviewFilter('doctor')}
               className={`px-3.5 py-1.5 rounded-sm transition-colors cursor-pointer flex items-center space-x-1.5 ${
                 reviewFilter === 'doctor'
-                  ? (chipSelected || 'bg-blue-700 text-white shadow-xs')
+                  ? (chipSelected || 'bg-ink/70 text-white shadow-xs')
                   : chipUnselected
               }`}
             >

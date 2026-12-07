@@ -172,7 +172,7 @@ export function AdminVaccineRulesPage() {
                       <span className="text-[10px] font-mono uppercase opacity-60">{r.category === 'core' ? 'Core' : 'Optional'}</span>
                       {r.vet_reviewed
                         ? <span className="flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-emerald-700"><CheckCircle2 className="w-3.5 h-3.5" /> Vet reviewed</span>
-                        : <span className="flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-amber-700"><ShieldAlert className="w-3.5 h-3.5" /> Draft</span>}
+                        : <span className="flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-turmeric"><ShieldAlert className="w-3.5 h-3.5" /> Draft</span>}
                       {!r.is_active && <span className="text-[10px] font-mono uppercase font-bold text-paprika">Inactive</span>}
                     </div>
                     <div className="font-body text-xs text-ink opacity-75 mt-1">

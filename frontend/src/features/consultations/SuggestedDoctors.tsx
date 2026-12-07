@@ -172,8 +172,8 @@ const SuggestedDoctorCard: React.FC<{
             ₹{parseFloat(doctor.consultation_fee || '0').toFixed(2)}
           </span>
           {Number(doctor.average_rating) > 0 && (
-            <span className="font-mono text-[9px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-sm inline-flex items-center space-x-0.5 mt-0.5">
-              <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
+            <span className="font-mono text-[9px] text-turmeric bg-turmeric/10 border border-turmeric/15 px-1.5 py-0.5 rounded-sm inline-flex items-center space-x-0.5 mt-0.5">
+              <Star className="w-2.5 h-2.5 text-turmeric fill-turmeric" />
               <span>{Number(doctor.average_rating).toFixed(1)}</span>
             </span>
           )}

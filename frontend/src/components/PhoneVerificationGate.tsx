@@ -175,7 +175,7 @@ export const PhoneVerificationGate: React.FC = () => {
         </div>
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 font-body text-xs p-2.5 rounded-sm font-bold">
+          <div className="bg-navy/10 border border-navy/15 text-navy font-body text-xs p-2.5 rounded-sm font-bold">
             {error}
           </div>
         )}

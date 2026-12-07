@@ -576,8 +576,8 @@ export const VideoCallPage: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2">
               <span className="relative flex h-2 w-2">
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${webrtcStatus === 'connected' ? 'bg-emerald-400' : webrtcStatus === 'error' ? 'bg-red-400' : 'bg-amber-400'}`}></span>
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${webrtcStatus === 'connected' ? 'bg-emerald-500' : webrtcStatus === 'error' ? 'bg-red-500' : 'bg-amber-500'}`}></span>
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${webrtcStatus === 'connected' ? 'bg-emerald-400' : webrtcStatus === 'error' ? 'bg-navy/40' : 'bg-turmeric/40'}`}></span>
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${webrtcStatus === 'connected' ? 'bg-emerald-500' : webrtcStatus === 'error' ? 'bg-navy/50' : 'bg-turmeric/50'}`}></span>
               </span>
               <span className="font-mono text-[9px] uppercase tracking-widest text-herb font-bold">Telehealth Video Room</span>
               <span className="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/10 border border-cardboard">
@@ -624,12 +624,12 @@ export const VideoCallPage: React.FC = () => {
           {/* Diagnostic Overlay when an error occurs or while loading */}
           {joinError && (
             <div className="absolute inset-0 flex items-center justify-center flex-col space-y-4 bg-[#121c17]/95 z-20 p-6 text-center">
-              <div className="p-6 bg-paper rounded-sm border-2 border-red-500 max-w-md w-full shadow-2xl text-left space-y-3">
-                <div className="flex items-center space-x-2 text-red-600">
+              <div className="p-6 bg-paper rounded-sm border-2 border-navy/50 max-w-md w-full shadow-2xl text-left space-y-3">
+                <div className="flex items-center space-x-2 text-navy/60">
                   <ShieldAlert className="w-6 h-6 shrink-0" />
                   <h3 className="font-display font-bold text-base text-ink">Connection Issue Encountered</h3>
                 </div>
-                <div className="bg-red-50 border border-red-200 p-3 rounded text-xs font-mono text-red-800 break-words">
+                <div className="bg-navy/10 border border-navy/15 p-3 rounded text-xs font-mono text-navy break-words">
                   {joinError}
                 </div>
                 <p className="text-xs font-body text-ink opacity-80 leading-relaxed">
@@ -642,7 +642,7 @@ export const VideoCallPage: React.FC = () => {
                       setJoinCredentials(null);
                       setIsJoining(false);
                     }}
-                    className="flex-1 bg-paprika hover:bg-red-700 text-white font-mono text-[10px] uppercase font-bold py-2.5 px-3 rounded text-center transition-colors cursor-pointer"
+                    className="flex-1 bg-paprika hover:bg-navy text-white font-mono text-[10px] uppercase font-bold py-2.5 px-3 rounded text-center transition-colors cursor-pointer"
                   >
                     🔄 Retry Connection
                   </button>
@@ -719,7 +719,7 @@ export const VideoCallPage: React.FC = () => {
               </button>
               <button
                 onClick={endCall}
-                className="w-11 h-11 rounded-full flex items-center justify-center bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
+                className="w-11 h-11 rounded-full flex items-center justify-center bg-navy/60 hover:bg-navy text-white transition-colors cursor-pointer"
                 title="End call"
               >
                 <PhoneOff className="w-4 h-4" />
@@ -736,7 +736,7 @@ export const VideoCallPage: React.FC = () => {
               </div>
               <div className="flex-1 overflow-y-auto space-y-1 mt-2 text-left pr-1 select-text">
                 {connectionLogs.map((log, idx) => (
-                  <div key={idx} className={log.includes('ERROR') ? 'text-red-400 font-bold' : log.includes('STEP') ? 'text-emerald-400' : 'text-paperLight'}>
+                  <div key={idx} className={log.includes('ERROR') ? 'text-navy/40 font-bold' : log.includes('STEP') ? 'text-emerald-400' : 'text-paperLight'}>
                     {log}
                   </div>
                 ))}

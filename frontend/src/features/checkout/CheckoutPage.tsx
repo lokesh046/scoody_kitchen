@@ -47,7 +47,7 @@ const triggerCheckoutConfetti = () => {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  const colors = ['#D09E6B', '#362820', '#8FA89B', '#F9F6F0', '#17233D'];
+  const colors = ['#D09E6B', '#362820', '#EBE0D0', '#F9F6F0', '#17233D'];
   interface Particle {
     x: number;
     y: number;
@@ -908,7 +908,7 @@ export const CheckoutPage: React.FC = () => {
               )}
 
               {errorMessage && (
-                <div className="border border-turmeric border-opacity-35 bg-red-50 p-3 rounded-none flex items-start space-x-2 text-paprika font-body text-xs">
+                <div className="border border-turmeric border-opacity-35 bg-navy/10 p-3 rounded-none flex items-start space-x-2 text-paprika font-body text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{errorMessage}</span>
                 </div>
@@ -937,7 +937,7 @@ export const CheckoutPage: React.FC = () => {
                   <button
                     onClick={() => handlePayment(false)}
                     disabled={paymentStatus === 'PROCESSING'}
-                    className="border border-cardboard text-ink hover:bg-red-50 font-body font-bold text-xs uppercase py-3.5 rounded-none tracking-wide transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer hover-bounce"
+                    className="border border-cardboard text-ink hover:bg-navy/10 font-body font-bold text-xs uppercase py-3.5 rounded-none tracking-wide transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer hover-bounce"
                   >
                     <span>⚠️ Simulate Failure</span>
                   </button>
@@ -1247,7 +1247,7 @@ export const CheckoutPage: React.FC = () => {
                 </div>
 
                 {errorMessage && (
-                  <div className="border border-turmeric border-opacity-35 bg-red-50 p-3 rounded-none flex items-start space-x-2 text-paprika font-body text-xs">
+                  <div className="border border-turmeric border-opacity-35 bg-navy/10 p-3 rounded-none flex items-start space-x-2 text-paprika font-body text-xs">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{errorMessage}</span>
                   </div>
@@ -1545,7 +1545,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {verifyError && (
-              <div className="bg-red-50 border border-turmeric text-paprika font-body text-xs p-2.5 rounded-none font-bold">
+              <div className="bg-navy/10 border border-turmeric text-paprika font-body text-xs p-2.5 rounded-none font-bold">
                 ⚠️ {verifyError}
               </div>
             )}

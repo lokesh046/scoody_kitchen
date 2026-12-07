@@ -976,9 +976,9 @@ export const AdminDashboard: React.FC = () => {
                                   y={y}
                                   width="45"
                                   height={height}
-                                  fill="#D4AF37"
+                                  fill="#D09E6B"
                                   fillOpacity="0.25"
-                                  stroke="#2E2418"
+                                  stroke="#362820"
                                   strokeWidth="1.5"
                                   className="transition-all duration-300 hover:fill-opacity-45 cursor-pointer"
                                 />
@@ -1006,7 +1006,7 @@ export const AdminDashboard: React.FC = () => {
                         })()}
                         
                         {/* X-Axis baseline */}
-                        <line x1="50" y1="180" x2="480" y2="180" stroke="#2E2418" strokeWidth="1.5" />
+                        <line x1="50" y1="180" x2="480" y2="180" stroke="#362820" strokeWidth="1.5" />
                       </svg>
                     </div>
 
@@ -1072,11 +1072,11 @@ export const AdminDashboard: React.FC = () => {
                                   strokeDasharray={`${stroke1} ${100 - stroke1}`} strokeDashoffset={offset1} />
                               )}
                               {activePct > 0 && (
-                                <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#D4AF37" strokeWidth="3.2" 
+                                <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#D09E6B" strokeWidth="3.2" 
                                   strokeDasharray={`${stroke2} ${100 - stroke2}`} strokeDashoffset={offset2} />
                               )}
                               {pendingPct > 0 && (
-                                <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#A63A2B" strokeWidth="3.2" 
+                                <circle cx="18" cy="18" r="15.915" fill="transparent" stroke="#17233D" strokeWidth="3.2" 
                                   strokeDasharray={`${stroke3} ${100 - stroke3}`} strokeDashoffset={offset3} />
                               )}
                             </>
@@ -1710,7 +1710,7 @@ export const AdminDashboard: React.FC = () => {
 
                       <div className="flex flex-col items-end space-y-3 shrink-0">
                         <span className={`font-mono text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm font-bold ${
-                          prod.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                          prod.is_active ? 'bg-green-100 text-green-800' : 'bg-navy/10 text-navy'
                         }`}>
                           {prod.is_active ? 'Active' : 'Inactive'}
                         </span>
@@ -1867,16 +1867,16 @@ export const AdminDashboard: React.FC = () => {
                                           key={opt.weight}
                                           className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm border font-mono text-[10px] ${
                                             isOos
-                                              ? 'bg-red-50 text-red-700 border-red-200 font-bold'
+                                              ? 'bg-navy/10 text-navy border-navy/15 font-bold'
                                               : isLow
-                                              ? 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
+                                              ? 'bg-turmeric/10 text-turmeric border-turmeric/15 font-bold'
                                               : 'bg-paper text-ink border-cardboard'
                                           }`}
                                           title={`${opt.weight} (₹${opt.price}): ${vStock ?? '—'} physical, ${vRes} reserved, ${vAvail ?? '—'} available to buy`}
                                         >
                                           <span className="font-bold text-herb">{opt.weight}</span>
                                           <span className="text-ink/20">|</span>
-                                          <span className={isOos ? 'text-red-600 font-bold' : isLow ? 'text-amber-700 font-bold' : 'text-ink font-semibold'}>
+                                          <span className={isOos ? 'text-navy/60 font-bold' : isLow ? 'text-turmeric font-bold' : 'text-ink font-semibold'}>
                                             {vAvail !== null ? `${vAvail} left` : 'untracked'}
                                           </span>
                                         </span>
@@ -1929,11 +1929,11 @@ export const AdminDashboard: React.FC = () => {
                               <td className="p-4 text-center align-top">
                                 <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
                                   !prod.is_active
-                                    ? 'bg-red-100 text-red-800'
+                                    ? 'bg-navy/10 text-navy'
                                     : !isRegistered
-                                    ? 'bg-red-50 text-red-700 border border-red-200 border-dashed'
+                                    ? 'bg-navy/10 text-navy border border-navy/15 border-dashed'
                                     : lowStock
-                                    ? 'bg-yellow-100 text-yellow-800 animate-pulse'
+                                    ? 'bg-turmeric/10 text-turmeric animate-pulse'
                                     : 'bg-green-100 text-green-800'
                                 }`}>
                                   {!prod.is_active ? 'Inactive' : !isRegistered ? '⚠️ Unregistered' : lowStock ? '⚠️ Low Stock' : '✅ Good'}
@@ -2026,7 +2026,7 @@ export const AdminDashboard: React.FC = () => {
                                             </div>
                                             <div className="pt-1 border-t border-cardboard/50 flex justify-between text-[10px] font-bold">
                                               <span>Available:</span>
-                                              <span className={vAvail === 0 ? 'text-red-600' : 'text-herb'}>
+                                              <span className={vAvail === 0 ? 'text-navy/60' : 'text-herb'}>
                                                 {vAvail ?? '—'} to buy
                                               </span>
                                             </div>
@@ -2453,7 +2453,7 @@ export const AdminDashboard: React.FC = () => {
                               <td className="p-4 text-center font-mono text-[11px] font-bold">{b.display_order}</td>
                               <td className="p-4 text-center">
                                 <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
-                                  b.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                  b.is_active ? 'bg-green-100 text-green-800' : 'bg-navy/10 text-navy'
                                 }`}>
                                   {b.is_active ? 'Active' : 'Disabled'}
                                 </span>
@@ -2693,7 +2693,7 @@ export const AdminDashboard: React.FC = () => {
                               <td className="p-4 text-center font-mono text-[11px] font-bold">{f.display_order}</td>
                               <td className="p-4 text-center">
                                 <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
-                                  f.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                                  f.is_active ? 'bg-green-100 text-green-800' : 'bg-navy/10 text-navy'
                                 }`}>
                                   {f.is_active ? 'Active' : 'Disabled'}
                                 </span>
@@ -2814,7 +2814,7 @@ export const AdminDashboard: React.FC = () => {
                           </td>
                           <td className="p-4 text-center">
                             <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
-                              post.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+                              post.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-turmeric/10 text-turmeric'
                             }`}>
                               {post.status}
                             </span>
@@ -2886,7 +2886,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="sticky top-0 bg-paperLight border-b border-cardboard px-6 py-4 flex items-center justify-between z-10">
                     <div>
                       <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
-                        previewPost.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+                        previewPost.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-turmeric/10 text-turmeric'
                       }`}>
                         {previewPost.status}
                       </span>
@@ -2994,7 +2994,7 @@ export const AdminDashboard: React.FC = () => {
                           <td className="p-4 font-mono text-[10px] text-herb">{s.source || '—'}</td>
                           <td className="p-4 text-center">
                             <span className={`font-mono text-[8px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold ${
-                              s.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                              s.is_active ? 'bg-green-100 text-green-800' : 'bg-navy/10 text-navy'
                             }`}>
                               {s.is_active ? 'Active' : 'Unsubscribed'}
                             </span>
@@ -3330,7 +3330,7 @@ export const AdminDashboard: React.FC = () => {
                   resetCouponForm();
                   setShowCouponModal(true);
                 }}
-                className="bg-turmeric hover:bg-amber-400 text-ink font-body font-bold text-xs uppercase px-5 py-3 rounded-sm tracking-wider transition-all duration-200 shadow-sm flex items-center space-x-2 shrink-0 cursor-pointer"
+                className="bg-turmeric hover:bg-turmeric/40 text-ink font-body font-bold text-xs uppercase px-5 py-3 rounded-sm tracking-wider transition-all duration-200 shadow-sm flex items-center space-x-2 shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create Promo Code</span>
@@ -3905,7 +3905,7 @@ export const AdminDashboard: React.FC = () => {
                   <div className="flex justify-between items-center text-[10px] font-mono">
                     <span className="text-ink font-bold">STOCK HEALTH STATE</span>
                     <span className={`px-2 py-0.5 rounded-sm font-bold uppercase text-[8px] ${
-                      productInventoryDetails.low_stock ? 'bg-yellow-100 text-yellow-800 animate-pulse' : 'bg-green-100 text-green-800'
+                      productInventoryDetails.low_stock ? 'bg-turmeric/10 text-turmeric animate-pulse' : 'bg-green-100 text-green-800'
                     }`}>
                       {productInventoryDetails.low_stock ? '⚠️ Low Stock warning' : '✅ Stock Level Good'}
                     </span>
@@ -4427,7 +4427,7 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   type="submit"
                   disabled={createCouponMutation.isPending}
-                  className="px-5 py-2 bg-turmeric hover:bg-amber-400 text-ink font-mono text-[9px] uppercase font-bold rounded-xs tracking-wider cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
+                  className="px-5 py-2 bg-turmeric hover:bg-turmeric/40 text-ink font-mono text-[9px] uppercase font-bold rounded-xs tracking-wider cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
                 >
                   {createCouponMutation.isPending ? (
                     <>

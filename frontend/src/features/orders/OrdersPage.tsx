@@ -177,7 +177,7 @@ export const OrdersPage: React.FC = () => {
   const getStatusStyle = (status: string) => {
     switch (status.toUpperCase()) {
       case 'PENDING':
-        return 'text-amber-800 bg-amber-50 border-amber-300';
+        return 'text-turmeric bg-turmeric/10 border-turmeric/25';
       case 'PAID':
       case 'CONFIRMED':
       case 'PROCESSING':
@@ -185,15 +185,15 @@ export const OrdersPage: React.FC = () => {
       case 'IN_TRANSIT':
       case 'OUT_FOR_DELIVERY':
       case 'SHIPPED':
-        return 'text-blue-800 bg-blue-50 border-blue-300';
+        return 'text-ink/80 bg-paper border-cardboard';
       case 'DELIVERED':
       case 'COMPLETED':
         return 'text-emerald-800 bg-emerald-50 border-emerald-300';
       case 'CANCELLED':
       case 'DELIVERY_FAILED':
-        return 'text-rose-800 bg-rose-50 border-rose-300';
+        return 'text-navy bg-navy/10 border-navy/25';
       default:
-        return 'text-ink bg-gray-50 border-gray-200';
+        return 'text-ink bg-paper border-cardboard';
     }
   };
 
@@ -208,7 +208,7 @@ export const OrdersPage: React.FC = () => {
       case 'COMPLETED':
         return <CheckCircle2 className="w-3.5 h-3.5 text-herb" />;
       default:
-        return <Truck className="w-3.5 h-3.5 text-blue-600" />;
+        return <Truck className="w-3.5 h-3.5 text-ink/60" />;
     }
   };
 
@@ -262,7 +262,7 @@ export const OrdersPage: React.FC = () => {
             <Truck className="w-4 h-4 text-turmeric" />
             <span>Active & In-Transit</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-sm font-mono font-bold ${
-              getOrdersCountByTab('active') > 0 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-cardboard/30 text-ink'
+              getOrdersCountByTab('active') > 0 ? 'bg-turmeric/10 text-turmeric border border-turmeric/25' : 'bg-cardboard/30 text-ink'
             }`}>
               {getOrdersCountByTab('active')}
             </span>
@@ -445,7 +445,7 @@ export const OrdersPage: React.FC = () => {
                         type="button"
                         onClick={() => cancelMutation.mutate(order.id)}
                         disabled={cancelMutation.isPending}
-                        className="border border-rose-300 text-rose-800 bg-rose-50 hover:bg-rose-100 font-body font-bold text-xs uppercase py-2 px-3 rounded-sm tracking-wider transition-colors disabled:opacity-50 cursor-pointer"
+                        className="border border-navy/25 text-navy bg-navy/10 hover:bg-navy/10 font-body font-bold text-xs uppercase py-2 px-3 rounded-sm tracking-wider transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         {cancelMutation.isPending && cancelMutation.variables === order.id ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -517,10 +517,10 @@ export const OrdersPage: React.FC = () => {
                           </span>
                           <span className={`font-mono text-[9px] font-bold px-2.5 py-0.5 border uppercase tracking-wider rounded-sm ${
                             isCancelled 
-                              ? 'text-rose-800 bg-rose-50 border-rose-200' 
+                              ? 'text-navy bg-navy/10 border-navy/15' 
                               : activeStep === 5
                                 ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
-                                : 'text-amber-800 bg-amber-50 border-amber-200'
+                                : 'text-turmeric bg-turmeric/10 border-turmeric/15'
                           }`}>
                             {trackingData.order_status.replace('_', ' ')}
                           </span>
@@ -792,7 +792,7 @@ export const OrdersPage: React.FC = () => {
                         ) : (
                           <>
                             {reviewSubmitError && (
-                              <div className="p-2 bg-rose-50 border border-rose-200 text-rose-800 rounded-sm text-xs">
+                              <div className="p-2 bg-navy/10 border border-navy/15 text-navy rounded-sm text-xs">
                                 {reviewSubmitError}
                               </div>
                             )}

@@ -106,7 +106,7 @@ export function AdminBroadcastCard() {
           )}
 
           {errorMsg && (
-            <div className="p-3 bg-red-500 bg-opacity-10 border border-red-500 text-red-700 flex items-center space-x-2 text-xs rounded-sm">
+            <div className="p-3 bg-navy/50 bg-opacity-10 border border-navy/50 text-navy flex items-center space-x-2 text-xs rounded-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>

@@ -48,36 +48,36 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
     if (!ctx) return '';
 
     // 1. Vintage Passport Background
-    ctx.fillStyle = '#181411'; // ink
+    ctx.fillStyle = '#362820'; // ink
     ctx.fillRect(0, 0, width, height);
 
     // Inner Cream Document Card
-    ctx.fillStyle = '#F8F4EE';
+    ctx.fillStyle = '#F9F6F0';
     ctx.fillRect(24, 24, width - 48, height - 48);
 
     // Guilloche security border
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#D99B26'; // turmeric
+    ctx.strokeStyle = '#D09E6B'; // turmeric
     ctx.strokeRect(36, 36, width - 72, height - 72);
 
     ctx.lineWidth = 1;
-    ctx.strokeStyle = '#2B2520';
+    ctx.strokeStyle = '#362820';
     ctx.strokeRect(42, 42, width - 84, height - 84);
 
     // Header Band
-    ctx.fillStyle = '#181411';
+    ctx.fillStyle = '#362820';
     ctx.fillRect(42, 42, width - 84, 90);
 
     // Header Text
-    ctx.fillStyle = '#D99B26';
+    ctx.fillStyle = '#D09E6B';
     ctx.font = 'bold 28px serif';
     ctx.fillText("OFFICIAL PET HERITAGE PASSPORT", 70, 85);
 
-    ctx.fillStyle = '#F8F4EE';
+    ctx.fillStyle = '#F9F6F0';
     ctx.font = 'bold 13px monospace';
     ctx.fillText("HEARTH & ONE BIOLOGICAL CANINE & FELINE ARCHIVE", 70, 112);
 
-    ctx.fillStyle = '#D99B26';
+    ctx.fillStyle = '#D09E6B';
     ctx.font = 'bold 14px monospace';
     ctx.fillText(`DOC NO: ${passportCode}`, width - 360, 95);
 
@@ -87,9 +87,9 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
     const photoW = 280;
     const photoH = 340;
 
-    ctx.fillStyle = '#E8DFD3';
+    ctx.fillStyle = '#EBE0D0';
     ctx.fillRect(photoX, photoY, photoW, photoH);
-    ctx.strokeStyle = '#2B2520';
+    ctx.strokeStyle = '#362820';
     ctx.lineWidth = 2;
     ctx.strokeRect(photoX, photoY, photoW, photoH);
 
@@ -171,10 +171,10 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
     ctx.save();
     ctx.translate(photoX + photoW - 50, photoY + photoH - 40);
     ctx.rotate(-0.25);
-    ctx.strokeStyle = '#D99B26';
+    ctx.strokeStyle = '#D09E6B';
     ctx.lineWidth = 2;
     ctx.strokeRect(-60, -30, 120, 60);
-    ctx.fillStyle = '#D99B26';
+    ctx.fillStyle = '#D09E6B';
     ctx.font = 'bold 11px monospace';
     ctx.fillText("CERTIFIED", -40, -10);
     ctx.fillText("HERITAGE", -38, 5);
@@ -182,25 +182,25 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
     ctx.restore();
 
     // Pet Identity Ledger
-    ctx.fillStyle = '#181411';
+    ctx.fillStyle = '#362820';
     ctx.font = 'bold 30px serif';
     ctx.fillText(displayName.toUpperCase(), 385, 190);
 
-    ctx.fillStyle = '#6E6359';
+    ctx.fillStyle = '#897C6E';
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(`BREED: ${breedName} (${species})`, 385, 220);
 
-    ctx.fillStyle = '#2B2520';
+    ctx.fillStyle = '#362820';
     ctx.font = 'bold 13px monospace';
     ctx.fillText(`HOMELAND: ${heritage.origin_flag} ${heritage.origin_country}`, 385, 250);
     ctx.fillText(`ERA OF ORIGIN: ${heritage.origin_era}`, 385, 275);
 
     // Mutation & Evolutionary Lore summary
-    ctx.fillStyle = '#181411';
+    ctx.fillStyle = '#362820';
     ctx.font = 'bold 14px serif';
     ctx.fillText("EVOLUTIONARY HERITAGE & TRAIT MUTATION:", 385, 320);
 
-    ctx.fillStyle = '#403831';
+    ctx.fillStyle = '#362820';
     ctx.font = '13px sans-serif';
     const words = heritage.mutation_story.split(' ');
     let line = '';
@@ -220,10 +220,10 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
     if (line && lineY <= 430) ctx.fillText(line, 385, lineY);
 
     // Superpower Skills Radar Bar (Bottom section)
-    ctx.fillStyle = '#181411';
+    ctx.fillStyle = '#362820';
     ctx.fillRect(42, 530, width - 84, 210);
 
-    ctx.fillStyle = '#D99B26';
+    ctx.fillStyle = '#D09E6B';
     ctx.font = 'bold 15px monospace';
     ctx.fillText("🎖️ BIOLOGICAL SUPERPOWERS & SKILL RATINGS", 70, 565);
 
@@ -239,20 +239,20 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
       const colX = i < 3 ? 70 : 640;
       const rowY = i < 3 ? 600 + i * 40 : 600 + (i - 3) * 40;
 
-      ctx.fillStyle = '#F8F4EE';
+      ctx.fillStyle = '#F9F6F0';
       ctx.font = 'bold 12px monospace';
       ctx.fillText(`${s.name}:`, colX, rowY);
 
       // Score text
-      ctx.fillStyle = '#D99B26';
+      ctx.fillStyle = '#D09E6B';
       ctx.fillText(`${s.val}/10`, colX + 220, rowY);
 
       // Progress bar track
-      ctx.fillStyle = '#332B25';
+      ctx.fillStyle = '#362820';
       ctx.fillRect(colX + 280, rowY - 11, 180, 12);
 
       // Progress bar fill
-      ctx.fillStyle = '#D99B26';
+      ctx.fillStyle = '#D09E6B';
       ctx.fillRect(colX + 280, rowY - 11, (s.val / 10) * 180, 12);
     });
 
@@ -294,7 +294,7 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
       {/* Visual Heritage Passport Card */}
       <div className="relative rounded-[20px] bg-paperLight border-2 border-turmeric p-5 sm:p-7 md:p-8 shadow-xl overflow-hidden font-body text-ink">
         {/* Background Guilloche Texture Accent */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#181411_1.5px,transparent_1.5px)] bg-[size:12px_12px]" />
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#362820_1.5px,transparent_1.5px)] bg-[size:12px_12px]" />
 
         {/* Top Passport Header Band */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-5 border-b-2 border-dashed border-cardboard">
@@ -463,13 +463,13 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
             <div className="bg-paper p-3.5 rounded-[12px] border border-cardboard space-y-2">
               <div className="flex justify-between items-center text-xs font-bold">
                 <span className="flex items-center gap-1.5 text-ink">
-                  <Heart className="w-3.5 h-3.5 text-rose-500" /> Lapdog Cuddle Index
+                  <Heart className="w-3.5 h-3.5 text-navy/50" /> Lapdog Cuddle Index
                 </span>
                 <span className="font-mono text-turmeric">{heritage.superpowers.cuddle_index}/10</span>
               </div>
               <div className="w-full bg-cardboard/30 h-2 rounded-full overflow-hidden">
                 <div 
-                  className="bg-rose-500 h-full rounded-full transition-all duration-700" 
+                  className="bg-navy/50 h-full rounded-full transition-all duration-700" 
                   style={{ width: `${(heritage.superpowers.cuddle_index / 10) * 100}%` }}
                 />
               </div>
@@ -495,13 +495,13 @@ export const PetHeritagePassport: React.FC<PetHeritagePassportProps> = ({
             <div className="bg-paper p-3.5 rounded-[12px] border border-cardboard space-y-2 sm:col-span-2 lg:col-span-2">
               <div className="flex justify-between items-center text-xs font-bold">
                 <span className="flex items-center gap-1.5 text-ink">
-                  <Waves className="w-3.5 h-3.5 text-blue-500" /> Water & Swimming Affinity
+                  <Waves className="w-3.5 h-3.5 text-ink/50" /> Water & Swimming Affinity
                 </span>
                 <span className="font-mono text-turmeric">{heritage.superpowers.swimming_affinity}/10</span>
               </div>
               <div className="w-full bg-cardboard/30 h-2 rounded-full overflow-hidden">
                 <div 
-                  className="bg-blue-500 h-full rounded-full transition-all duration-700" 
+                  className="bg-cardboard h-full rounded-full transition-all duration-700" 
                   style={{ width: `${(heritage.superpowers.swimming_affinity / 10) * 100}%` }}
                 />
               </div>

@@ -137,7 +137,7 @@ export function AddPetWizard(props: AddPetWizardProps) {
     ...(value.species.toLowerCase() === 'dog' ? [['Category', category || ''] as [string, string]] : []),
   ];
 
-  const fieldError = (field: keyof PetDraft) => errors[field] ? <p id={`pet-${field}-error`} role="alert" className="mt-2 font-body text-xs text-rose-800">{errors[field]}</p> : null;
+  const fieldError = (field: keyof PetDraft) => errors[field] ? <p id={`pet-${field}-error`} role="alert" className="mt-2 font-body text-xs text-navy">{errors[field]}</p> : null;
 
   return (
     <div className="mx-auto max-w-6xl pb-8">
@@ -235,8 +235,8 @@ export function AddPetWizard(props: AddPetWizardProps) {
 
             {props.isScanning && <p role="status" className="font-body text-sm text-ink/70">Finding possible breed matches. Please keep this page open.</p>}
             {props.isUploading && <p role="status" className="font-body text-sm text-ink/70">Uploading your pet’s photo…</p>}
-            {props.scanError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 font-body text-sm text-rose-800">{props.scanError} You can try another photo or continue without a scan.</p>}
-            {props.saveError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 font-body text-sm text-rose-800">{props.saveError}</p>}
+            {props.scanError && <p role="alert" className="rounded-lg border border-navy/15 bg-navy/10 p-3 font-body text-sm text-navy">{props.scanError} You can try another photo or continue without a scan.</p>}
+            {props.saveError && <p role="alert" className="rounded-lg border border-navy/15 bg-navy/10 p-3 font-body text-sm text-navy">{props.saveError}</p>}
           </fieldset>
 
           <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 rounded-b-2xl border-t border-cardboard bg-white p-4 sm:px-8 lg:static [padding-bottom:max(1rem,env(safe-area-inset-bottom))]">

@@ -140,7 +140,7 @@ export const DeleteAccountPage: React.FC = () => {
                   placeholder="DELETE"
                 />
                 {error && (
-                  <p className="text-sm text-red-700" role="alert">
+                  <p className="text-sm text-navy" role="alert">
                     {error}{' '}
                     {needsSignIn && (
                       <Link to="/login" className="font-bold underline" onClick={() => clearAuth()}>
@@ -153,7 +153,7 @@ export const DeleteAccountPage: React.FC = () => {
                   type="button"
                   onClick={submit}
                   disabled={!canConfirm}
-                  className="bg-red-700 text-white font-bold text-sm px-5 py-3 rounded-lg disabled:opacity-40"
+                  className="bg-navy text-white font-bold text-sm px-5 py-3 rounded-lg disabled:opacity-40"
                 >
                   {busy ? 'Deleting...' : 'Delete my account'}
                 </button>
