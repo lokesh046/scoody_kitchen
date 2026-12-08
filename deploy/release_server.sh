@@ -17,13 +17,19 @@
 #   HEALTH_URL       e.g. https://api.hearthandone.com/health
 #   SITE_URL         e.g. https://hearthandone.com
 #   FORCE_FLAGS      "true" for beta only (beta forces every flag on, see scripts/deploy-beta.sh)
+#   VITE_MODE        "beta" for beta only -- makes Vite load .env.beta (API base
+#                    https://api-beta.hearthandone.com) instead of defaulting to "production"
+#                    mode's .env.production (api.hearthandone.com). Leave unset for production:
+#                    a plain `vite build` is already correct there. Omitting this for a beta
+#                    deploy is how beta's website silently ended up calling the production API
+#                    for everything, including admin panel feature-flag toggles.
 #   SKIP_BACKEND     "1" = website only, do not touch the backend
 #   MARKER           text that must appear in the new website bundle to prove it is the new build
 set -euo pipefail
 
 ROOT="${ROOT:?}"; COMPOSE_FILE="${COMPOSE_FILE:?}"; BACKEND_SERVICE="${BACKEND_SERVICE:?}"
 BACKEND_CONTAINER="${BACKEND_CONTAINER:?}"; HEALTH_URL="${HEALTH_URL:?}"; SITE_URL="${SITE_URL:?}"
-FORCE_FLAGS="${FORCE_FLAGS:-}"; MARKER="${MARKER:-}"
+FORCE_FLAGS="${FORCE_FLAGS:-}"; MARKER="${MARKER:-}"; VITE_MODE="${VITE_MODE:-}"
 TS=$(date +%Y%m%d-%H%M%S)
 
 cd "$ROOT"
@@ -77,7 +83,12 @@ cd "$BUILD"
 echo "   building (this takes a few minutes; it runs at low priority)..."
 export SITE_URL
 [ -n "$FORCE_FLAGS" ] && export VITE_FORCE_FLAGS_ENABLED="$FORCE_FLAGS"
-nice -n 10 npm run build > "$BUILD/build.log" 2>&1 || { echo "STOP: the website build failed. Last lines:"; tail -15 "$BUILD/build.log"; echo "The live site was NOT changed."; exit 1; }
+if [ -n "$VITE_MODE" ]; then
+  echo "   using --mode $VITE_MODE (.env.$VITE_MODE)"
+  nice -n 10 npm run build -- --mode "$VITE_MODE" > "$BUILD/build.log" 2>&1 || { echo "STOP: the website build failed. Last lines:"; tail -15 "$BUILD/build.log"; echo "The live site was NOT changed."; exit 1; }
+else
+  nice -n 10 npm run build > "$BUILD/build.log" 2>&1 || { echo "STOP: the website build failed. Last lines:"; tail -15 "$BUILD/build.log"; echo "The live site was NOT changed."; exit 1; }
+fi
 [ -s "$BUILD/dist/index.html" ] || { echo "STOP: build produced no index.html. The live site was NOT changed."; exit 1; }
 FILES=$(find "$BUILD/dist" -type f | wc -l)
 echo "   built: $FILES files"

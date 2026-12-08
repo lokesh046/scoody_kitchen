@@ -45,6 +45,7 @@ jobs:
       HEALTH_URL: https://api-beta.hearthandone.com/health
       SITE_URL: https://beta.hearthandone.com
       FORCE_FLAGS: "true"
+      VITE_MODE: beta
     steps:
       - uses: webfactory/ssh-agent@v0.9.0
         with:
@@ -62,7 +63,7 @@ jobs:
           ssh root@${{ secrets.VPS_HOST }} \
             "ROOT='$REPO' COMPOSE_FILE='$COMPOSE_FILE' BACKEND_SERVICE='$BACKEND_SERVICE' \
              BACKEND_CONTAINER='$BACKEND_CONTAINER' HEALTH_URL='$HEALTH_URL' SITE_URL='$SITE_URL' \
-             FORCE_FLAGS='$FORCE_FLAGS' bash '$REPO/deploy/release_server.sh'"
+             FORCE_FLAGS='$FORCE_FLAGS' VITE_MODE='${VITE_MODE:-}' bash '$REPO/deploy/release_server.sh'"
 
   deploy-production:
     if: github.event_name == 'workflow_dispatch' && inputs.environment == 'production'
