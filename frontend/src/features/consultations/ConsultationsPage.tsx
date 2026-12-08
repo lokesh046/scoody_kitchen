@@ -846,7 +846,7 @@ export const ConsultationsPage: React.FC = () => {
                     setPageMode('consult');
                     setActiveSection('directory');
                   }}
-                  className="min-h-11 disabled:opacity-60 disabled:cursor-not-allowed bg-[#123d29] hover:bg-[#0c3020] text-white font-body text-sm px-5 py-2.5 font-bold rounded-sm flex items-center gap-2 cursor-pointer transition-colors"
+                  className="min-h-11 disabled:opacity-60 disabled:cursor-not-allowed bg-paprika hover:bg-paprika/90 text-white font-body text-sm px-5 py-2.5 font-bold rounded-sm flex items-center gap-2 cursor-pointer transition-colors"
                 >
                   <Video className="w-4 h-4" />
                   <span>Consult online{!isBookingEnabled && (vet.booking === 'coming_soon' ? ' · Coming soon' : ' · Unavailable')}</span>
@@ -863,7 +863,7 @@ export const ConsultationsPage: React.FC = () => {
                   type="button"
                   disabled={!isGpsEnabled}
                   onClick={() => setPageMode('nearby')}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-[#123d29] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0c3020] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-paprika px-5 py-2.5 text-sm font-bold text-white hover:bg-paprika/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Compass className="h-4 w-4" />
                   Find a vet nearby
