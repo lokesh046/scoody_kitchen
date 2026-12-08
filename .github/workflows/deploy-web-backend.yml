@@ -72,7 +72,7 @@ jobs:
       REPO: /var/www/scooby_pets
       MODE: merge
       TAG: prod
-      KEEP_MODIFIED: "chatbot-service/agents/supervisor.py chatbot-service/graph/workflow.py frontend/package-lock.json frontend/src/components/SiteFooter.tsx pet-vision-service/app/services/pipeline.py"
+      KEEP_MODIFIED: "chatbot-service/agents/supervisor.py chatbot-service/graph/workflow.py frontend/package-lock.json pet-vision-service/app/services/pipeline.py"
       KEEP_UNTRACKED: "chatbot-service/agents/greeting_agent.py docker-compose.prod.yml"
       COMPOSE_FILE: docker-compose.prod.yml
       BACKEND_SERVICE: backend
