@@ -35,7 +35,7 @@ const PROFILE_DETAILS = [
 const DEFAULT_HERO = {
   image: DEFAULT_HERO_IMAGE,
   title: 'Everything about your pet, in one place',
-  subtitle: "Build a profile that captures your pet's essential details, unique characteristics, and everyday needs.",
+  subtitle: "Build your dog's health passport: microchip ID, breed ID photo scanner, vaccination records, and everyday needs, all in one place.",
 };
 
 const DEFAULT_FAQS = [
@@ -45,7 +45,11 @@ const DEFAULT_FAQS = [
   },
   {
     q: 'What information can I add to a pet profile?',
-    a: "You can add the details supported by the app, such as your pet's name, species, breed, age, and other relevant information.",
+    a: "You can add the details supported by the app, such as your pet's name, species, breed, age, microchip ID, and vaccination and health records — building up your dog's own health passport.",
+  },
+  {
+    q: 'Can the app identify my dog\'s breed from a photo?',
+    a: "Yes — snap a photo and the breed scanner suggests your dog's breed as a starting point for their profile. You can always edit it afterwards.",
   },
   {
     q: 'Can I create profiles for multiple pets?',
@@ -76,17 +80,30 @@ export function PetsLandingPage() {
   const hero = useLandingHero('pets_hero', DEFAULT_HERO);
 
   useDocumentMetadata(
-    'Know Your Pet',
-    'Create a profile for your pet and explore information about their characteristics, breed traits, and everyday needs.'
+    'Know Your Pet | Dog Health Passport & Breed Scanner',
+    "Build your dog's health passport: microchip ID, breed ID photo scanner, vaccination records, and everyday needs, all in one place."
   );
 
   useStructuredData({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Know Your Pet',
-    description: 'Create a profile for your pet and explore information about their characteristics, breed traits, and everyday needs.',
+    name: 'Know Your Pet | Dog Health Passport & Breed Scanner',
+    description: "Build your dog's health passport: microchip ID, breed ID photo scanner, vaccination records, and everyday needs, all in one place.",
     url: window.location.origin + window.location.pathname,
     isPartOf: { '@type': 'WebSite', name: 'Hearth & One', url: window.location.origin },
+  });
+
+  // Mirrors the Service schema added to the Locate Your Vet page (same reasoning: tells
+  // Google what kind of feature this is, beyond what it can infer from the page text alone).
+  // No areaServed here — unlike the vet locator, this is a record-keeping tool, not tied to a
+  // served region.
+  useStructuredData({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    serviceType: 'Pet health passport and breed identification',
+    provider: { '@type': 'Organization', name: 'Hearth & One', url: window.location.origin },
+    audience: { '@type': 'Audience', audienceType: 'Pet owners' },
+    url: window.location.origin + window.location.pathname,
   });
 
   useStructuredData({

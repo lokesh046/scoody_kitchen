@@ -40,17 +40,21 @@ export function SiteFooter({ className = 'bg-midnight' }: { className?: string }
           <div className="space-y-3.5">
             <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.15em] text-turmeric font-bold">Explore</p>
             <ul className="space-y-2.5 font-body text-sm text-paper opacity-80">
+              {/* Real <a href> links, not buttons+navigate() — a button with no href is
+                  invisible to crawlers, so these were never discoverable from the footer at
+                  all. Trailing slash matches the canonical prerendered URL (see Header.tsx's
+                  navLinks comment) so this also never routes through a redirect. */}
               {isKnowYourPetEnabled && (
-                <li><button onClick={() => navigate('/pets')} className="hover:text-turmeric hover:opacity-100 transition-colors cursor-pointer">Know Your Pet</button></li>
+                <li><Link to="/pets/" className="hover:text-turmeric hover:opacity-100 transition-colors">Know Your Pet</Link></li>
               )}
               {isConsultationsEnabled && (
-                <li><button onClick={() => navigate('/consultations')} className="hover:text-turmeric hover:opacity-100 transition-colors cursor-pointer">Locate Your Vet</button></li>
+                <li><Link to="/consultations/" className="hover:text-turmeric hover:opacity-100 transition-colors">Locate Your Vet</Link></li>
               )}
               {isCalorieCounterEnabled && (
-                <li><button onClick={() => navigate('/recipe-calculator')} className="hover:text-turmeric hover:opacity-100 transition-colors cursor-pointer">Count Their Calories</button></li>
+                <li><Link to="/recipe-calculator/" className="hover:text-turmeric hover:opacity-100 transition-colors">Count Their Calories</Link></li>
               )}
               {journalEntry.visible && (
-                <li><button onClick={() => navigate('/blog')} className="hover:text-turmeric hover:opacity-100 transition-colors cursor-pointer">Journal &amp; Resources{journalEntry.label ? ` · ${journalEntry.label}` : ''}</button></li>
+                <li><Link to="/blog/" className="hover:text-turmeric hover:opacity-100 transition-colors">Journal &amp; Resources{journalEntry.label ? ` · ${journalEntry.label}` : ''}</Link></li>
               )}
             </ul>
           </div>
@@ -68,7 +72,7 @@ export function SiteFooter({ className = 'bg-midnight' }: { className?: string }
             <ul className="space-y-2.5 font-body text-sm text-paper opacity-80">
               <li><Link to="/contact" className="hover:text-turmeric hover:opacity-100 transition-colors">Contact Us</Link></li>
               <li><a href="mailto:support@hearthandone.com" className="break-words hover:text-turmeric hover:opacity-100 transition-colors">support@hearthandone.com</a></li>
-              <li><a href="https://www.instagram.com/hearth__and__hound/" target="_blank" rel="noopener noreferrer" className="hover:text-turmeric hover:opacity-100 transition-colors">Instagram</a></li>
+              <li><a href="https://www.instagram.com/hearth_and_one/" target="_blank" rel="noopener noreferrer" className="hover:text-turmeric hover:opacity-100 transition-colors">Instagram</a></li>
             </ul>
           </div>
     
@@ -88,7 +92,7 @@ export function SiteFooter({ className = 'bg-midnight' }: { className?: string }
         </p>
         <div className="flex items-center gap-3">
           <a
-            href="https://www.instagram.com/hearth__and__hound/"
+            href="https://www.instagram.com/hearth_and_one/"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Hearth & One on Instagram"

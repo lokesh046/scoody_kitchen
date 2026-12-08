@@ -40,7 +40,7 @@ const STEPS = [
 const DEFAULT_HERO = {
   image: DEFAULT_HERO_IMAGE,
   title: 'The right care starts closer than you think',
-  subtitle: 'Find veterinary clinics in your area and take the next step towards getting your pet the care they need.',
+  subtitle: 'Find veterinary clinics near you by city, area, or PIN code, and take the next step towards getting your pet the care they need.',
 };
 
 const DEFAULT_FAQS = [
@@ -196,17 +196,33 @@ export function VetLandingPage() {
   const hero = useLandingHero('vet_hero', DEFAULT_HERO);
 
   useDocumentMetadata(
-    'Locate Your Vet',
-    'Find veterinary clinics in your area and take the next step towards getting your pet the care they need.'
+    'Locate Your Vet | Find a Vet Near You',
+    'Find veterinary clinics near you by city, area, or PIN code — or use your current location. Compare nearby vets and take the next step towards getting your pet the care they need, anywhere in India.'
   );
 
   useStructuredData({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Locate Your Vet',
-    description: 'Find veterinary clinics in your area and take the next step towards getting your pet the care they need.',
+    name: 'Locate Your Vet | Find a Vet Near You',
+    description: 'Find veterinary clinics near you by city, area, or PIN code — or use your current location. Compare nearby vets and take the next step towards getting your pet the care they need, anywhere in India.',
     url: window.location.origin + window.location.pathname,
     isPartOf: { '@type': 'WebSite', name: 'Hearth & One', url: window.location.origin },
+  });
+
+  // "Service"/areaServed schema is the local-SEO signal for a locator feature like this one:
+  // it tells Google the page represents a vet-finding service available across India (not a
+  // single physical clinic, which is why this isn't a LocalBusiness entry), which is what
+  // qualifies location-intent queries ("vet near me", "find a vet") for this page rather than
+  // only exact-match ones. Keep areaServed at country level — no specific city/area is
+  // confirmed as a served region yet (see store/google-play.md's delivery-area [CONFIRM]).
+  useStructuredData({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    serviceType: 'Veterinary clinic locator',
+    provider: { '@type': 'Organization', name: 'Hearth & One', url: window.location.origin },
+    areaServed: { '@type': 'Country', name: 'India' },
+    audience: { '@type': 'Audience', audienceType: 'Pet owners' },
+    url: window.location.origin + window.location.pathname,
   });
 
   useStructuredData({

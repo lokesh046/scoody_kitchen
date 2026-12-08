@@ -121,13 +121,20 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onCartToggle, overlay
   const isKnowYourPetEnabled = useFeatureFlag('pets_know_your_pet', true);
 
   // Header links always open the feature's landing page (`path`). The home page cards' main button goes straight to the feature.
+  // Public, prerendered pages (the sitemap/robots/prerender canonical set — see
+  // scripts/generate-sitemap.js) link with a trailing slash here, directly at the
+  // canonical URL. These render as real <a href> tags below, so this is what Googlebot
+  // actually crawls from every page; linking the no-slash form made it fetch e.g. /shop,
+  // get a 301 to /shop/, and log that as a "Page with redirect" instead of just finding
+  // /shop/ directly (confirmed via Search Console). /orders and /assistant are signed-in-only
+  // and already disallowed in robots.txt, so trailing-slash canonicalization doesn't apply.
   const navLinks: { id: string; label: string; path: string; badge?: string | null }[] = [
-    ...(isKnowYourPetEnabled ? [{ id: 'pets', label: 'Know Your Pet', path: '/pets' }] : []),
-    ...(vetAccess.navVisible ? [{ id: 'consultations', label: 'Locate Your Vet', path: '/consultations', badge: vetAccess.navLabel }] : []),
-    ...(shopEntry.visible ? [{ id: 'shop', label: 'Shop', path: '/shop', badge: shopEntry.label }] : []),
-    ...(calculatorEntry.visible ? [{ id: 'calculator', label: 'Count Their Calories', path: '/recipe-calculator', badge: calculatorEntry.label }] : []),
+    ...(isKnowYourPetEnabled ? [{ id: 'pets', label: 'Know Your Pet', path: '/pets/' }] : []),
+    ...(vetAccess.navVisible ? [{ id: 'consultations', label: 'Locate Your Vet', path: '/consultations/', badge: vetAccess.navLabel }] : []),
+    ...(shopEntry.visible ? [{ id: 'shop', label: 'Shop', path: '/shop/', badge: shopEntry.label }] : []),
+    ...(calculatorEntry.visible ? [{ id: 'calculator', label: 'Count Their Calories', path: '/recipe-calculator/', badge: calculatorEntry.label }] : []),
     ...(showOrdersLink ? [{ id: 'orders', label: 'My Orders', path: '/orders' }] : []),
-    ...(isMealPlannerEnabled ? [{ id: 'onboarding', label: 'Meal Planner', path: '/onboarding' }] : []),
+    ...(isMealPlannerEnabled ? [{ id: 'onboarding', label: 'Meal Planner', path: '/onboarding/' }] : []),
     ...(isChatbotEnabled && showAssistantLink ? [{ id: 'assistant', label: 'AI Assistant', path: '/assistant' }] : []),
   ];
 

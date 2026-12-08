@@ -658,7 +658,7 @@ export default function HomePage() {
               </div>
 
               <a
-                href="https://www.instagram.com/hearth__and__hound/"
+                href="https://www.instagram.com/hearth_and_one/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Hearth & One on Instagram"

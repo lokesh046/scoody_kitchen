@@ -413,7 +413,7 @@ export function ReviewsCarousel({ dark = false }: { dark?: boolean }) {
                 </span>
                 {selectedReview.type === 'product' ? (
                   <Link
-                    to={`/product/${selectedReview.reviewed_item_id}`}
+                    to={`/product/${selectedReview.reviewed_item_id}/`}
                     onClick={() => setSelectedReview(null)}
                     className="font-display font-bold text-xs sm:text-sm text-herb hover:underline inline-flex items-center space-x-1"
                   >
