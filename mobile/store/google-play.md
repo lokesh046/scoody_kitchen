@@ -7,7 +7,7 @@ Copy rule: the food is made in batches, frozen and shipped cold. Never write "co
 
 | Field | Value |
 |---|---|
-| App name (max 30) | Hearth & One: Pet Care |
+| App name (max 30) | Hearth & One: Dog Food & Vet |
 | Package | com.scooby.kitchen (cannot change after the first upload) |
 | Default language | English (India) |
 | Category | Shopping (alternative: Lifestyle) |
@@ -18,20 +18,20 @@ Copy rule: the food is made in batches, frozen and shipped cold. Never write "co
 | Free or paid | Free (no in-app purchases; real-world goods are paid through Razorpay) |
 | Ads | No ads |
 
-### Short description (80 characters, this is 79)
-Frozen dog meals, pet health passport, vet video calls and an AI feeding guide.
+### Short description (80 characters, this is 71)
+Frozen dog meals, find a vet near you, pet passport & AI feeding guide.
 
 ### Full description (max 4000)
-Hearth & One brings your dog's food, health records and vet care into one app.
+Hearth & One brings your dog's food, health records, and a vet near you into one app.
 
-SHOP FROZEN DOG MEALS
+SHOP FROZEN DOG MEALS, DELIVERED
 Browse recipes made in small batches, frozen and delivered cold. See exactly what is inside every recipe, filter by sensitivities such as beef, chicken or grain, and reorder in a few taps. Track every order from checkout to your door. **[CONFIRM delivery area, e.g. "Delivery across India" or the list of cities.]**
 
-KNOW YOUR PET
+KNOW YOUR PET: A HEALTH PASSPORT FOR YOUR DOG
 Create a Pet Heritage Passport with your dog's name, breed, birth date, weight and photos. Snap a photo and the pet scanner suggests the breed. Keep consultation notes and records together, and share or save the passport as an image.
 
-VET VIDEO CONSULTATIONS
-Book a video consultation with a verified veterinarian from home. Find clinics near you on the map.
+LOCATE YOUR VET: FIND A VETERINARY CLINIC NEAR YOU
+Search by city, area, or PIN code — or use your current location — to find nearby veterinary clinics on the map, anywhere in India. Book a video consultation with a verified veterinarian from home when you need one.
 
 MEAL PLANNER AND AI FEEDING GUIDE
 Build a meal plan from your dog's profile, and ask the AI nutrition assistant everyday feeding questions. The assistant gives general information and does not replace advice from a licensed veterinarian.

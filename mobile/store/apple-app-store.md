@@ -16,8 +16,8 @@ Copy rule: the food is made in batches, frozen and shipped cold. Never write "co
 
 | Field | Value |
 |---|---|
-| App name (max 30) | Hearth & One: Pet Care |
-| Subtitle (max 30) | Dog meals, vet care, one app |
+| App name (max 30) | Hearth & One: Dog Food & Vet |
+| Subtitle (max 30) | Meal plans, pet passport, AI |
 | Primary category | Shopping |
 | Secondary category | Lifestyle |
 | Price | Free |
@@ -29,10 +29,18 @@ Copy rule: the food is made in batches, frozen and shipped cold. Never write "co
 | Copyright | 2026 Synara Vitality LLP (Apple Developer team name; confirm this is the legal entity to show) |
 
 ### Promotional text (max 170, can be changed any time without review)
-Frozen dog meals made in small batches and delivered cold, a health passport for your dog, and video visits with a verified vet.
+Frozen dog meals made in small batches and delivered cold, a health passport for your dog, and video visits with a verified vet near you.
 
 ### Keywords (max 100 characters, comma separated, no spaces)
-dog food,pet care,vet,frozen,meal plan,pet passport,dog health,puppy,pet shop
+pet care,frozen food,puppy,health,telehealth,nutrition,breed scanner,clinic,nearby,delivery,india
+
+Rewritten so the title ("Dog Food & Vet"), subtitle ("Meal plans, pet
+passport, AI") and this field each cover **different** words — Apple indexes
+title/subtitle/keywords together, so repeating a word already in the title
+(e.g. the old field repeated "dog food" and "vet") wastes characters instead
+of reaching new searches. "Nearby"/"clinic" target the same near-me searches
+the web app's Locate Your Vet page is now also optimized for (see the
+frontend's VetLandingPage changes, same session).
 
 ### Description (max 4000)
 Same text as the Google Play full description (see google-play.md). Apple reviewers also read it, so keep the AI disclaimer: "The assistant gives general information and does not replace advice from a licensed veterinarian."
