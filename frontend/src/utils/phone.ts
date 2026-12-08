@@ -1,4 +1,4 @@
-import { isValidPhoneNumber } from 'libphonenumber-js';
+import { isValidPhoneNumber } from 'libphonenumber-js/min';
 import { COUNTRIES, DEFAULT_COUNTRY_ISO2 } from '../constants/countries';
 
 export function getCountry(iso2: string) {

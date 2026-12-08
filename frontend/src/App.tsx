@@ -7,7 +7,9 @@ import { Loader2 } from 'lucide-react';
 import { useCartStore } from './store/cart';
 import { RequireAuth } from './components/RequireAuth';
 import { ChatbotWidget } from './components/ChatbotWidget';
-import { PhoneVerificationGate } from './components/PhoneVerificationGate';
+// Lazy: pulls in libphonenumber-js (~100KB+ min), only needed once a user is actually
+// logged in with an unverified phone, not on every anonymous page view (home/shop/blog/etc).
+const PhoneVerificationGate = lazy(() => import('./components/PhoneVerificationGate').then((m) => ({ default: m.PhoneVerificationGate })));
 import { ScrollToTop } from './components/ScrollToTop';
 import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
 import { VersionUpdateToast } from './components/VersionUpdateToast';
@@ -202,7 +204,9 @@ export default function App() {
           <AuthEventListener />
           <DarkLandingBackground />
           <WebSocketNotificationListener />
-          <PhoneVerificationGate />
+          <Suspense fallback={null}>
+            <PhoneVerificationGate />
+          </Suspense>
           <ChunkErrorBoundary>
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>

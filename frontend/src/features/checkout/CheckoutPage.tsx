@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { Map, MapMarker, MapControls, type MapRefHandle } from '../../components/ui/map';
 import { fetchIpLocation, reverseGeocode as apiReverseGeocode, lookupPincode as apiLookupPincode } from '../../api/geo';
 import { useAuthStore } from '../../store/auth';
