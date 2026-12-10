@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Plus, Trash2, CalendarClock } from 'lucide-react-native';
+import { Plus, Trash2, Pencil, CalendarClock } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
 import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import {
@@ -43,6 +43,9 @@ export default function DoctorAvailabilityScreen() {
   const [newStart, setNewStart] = useState('09:00');
   const [newEnd, setNewEnd] = useState('17:00');
   const [saving, setSaving] = useState(false);
+  const [editingSlotId, setEditingSlotId] = useState<number | null>(null);
+  const [editStart, setEditStart] = useState('09:00');
+  const [editEnd, setEditEnd] = useState('17:00');
 
   const lastFetchedRef = useRef(0);
   const load = useCallback(async (force = false) => {
@@ -84,6 +87,30 @@ export default function DoctorAvailabilityScreen() {
       setNewEnd('17:00');
     } catch (err: any) {
       Alert.alert('Error', err?.response?.data?.detail || 'Failed to add slot.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleStartEdit = (slot: DoctorAvailabilityResponse) => {
+    setAddingDay(null);
+    setEditingSlotId(slot.id);
+    setEditStart(slot.start_time.slice(0, 5));
+    setEditEnd(slot.end_time.slice(0, 5));
+  };
+
+  const handleSaveEdit = async (slot: DoctorAvailabilityResponse) => {
+    if (!TIME_PATTERN.test(editStart) || !TIME_PATTERN.test(editEnd)) {
+      Alert.alert('Invalid Time', 'Enter times as 24-hour HH:MM, e.g. 09:00 and 17:00.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const updated = await updateDoctorAvailabilitySlot(slot.id, { start_time: editStart, end_time: editEnd });
+      setSlots((prev) => prev.map((s) => (s.id === slot.id ? updated : s)));
+      setEditingSlotId(null);
+    } catch (err: any) {
+      Alert.alert('Error', err?.response?.data?.detail || 'Failed to update slot.');
     } finally {
       setSaving(false);
     }
@@ -140,8 +167,12 @@ export default function DoctorAvailabilityScreen() {
                 <View style={styles.dayHeaderRow}>
                   <Text style={styles.dayTitle}>{day.label}</Text>
                   <TouchableOpacity
-                    onPress={() => setAddingDay(addingDay === day.key ? null : day.key)}
+                    onPress={() => {
+                      setEditingSlotId(null);
+                      setAddingDay(addingDay === day.key ? null : day.key);
+                    }}
                     style={styles.addSlotBtn}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     accessibilityRole="button"
                     accessibilityLabel={`Add availability slot on ${day.label}`}
                   >
@@ -153,27 +184,79 @@ export default function DoctorAvailabilityScreen() {
                   <Text style={styles.noSlotsText}>No slots set</Text>
                 )}
 
-                {daySlots.map((slot) => (
-                  <View key={slot.id} style={styles.slotRow}>
-                    <Text style={styles.slotTime}>{slot.start_time} – {slot.end_time}</Text>
-                    <View style={styles.slotActions}>
-                      <Switch
-                        value={slot.is_available}
-                        onValueChange={() => handleToggleSlot(slot)}
-                        trackColor={{ false: COLORS.kraftBorder, true: COLORS.coffee }}
-                        accessibilityLabel={`Slot ${slot.start_time} to ${slot.end_time} ${slot.is_available ? 'enabled' : 'disabled'}`}
-                      />
-                      <TouchableOpacity
-                        onPress={() => handleDeleteSlot(slot.id)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Remove slot ${slot.start_time} to ${slot.end_time}`}
-                      >
-                        <Trash2 size={15} color={COLORS.ctaBrown} />
-                      </TouchableOpacity>
+                {daySlots.map((slot) =>
+                  editingSlotId === slot.id ? (
+                    <View key={slot.id} style={styles.addForm}>
+                      <View style={styles.addFormRow}>
+                        <TextInput
+                          value={editStart}
+                          onChangeText={setEditStart}
+                          placeholder="09:00"
+                          placeholderTextColor={COLORS.textLight}
+                          style={styles.timeInput}
+                          maxLength={5}
+                        />
+                        <Text style={styles.toText}>to</Text>
+                        <TextInput
+                          value={editEnd}
+                          onChangeText={setEditEnd}
+                          placeholder="17:00"
+                          placeholderTextColor={COLORS.textLight}
+                          style={styles.timeInput}
+                          maxLength={5}
+                        />
+                      </View>
+                      <View style={styles.editActionsRow}>
+                        <TouchableOpacity
+                          style={styles.cancelEditBtn}
+                          onPress={() => setEditingSlotId(null)}
+                          disabled={saving}
+                          accessibilityRole="button"
+                          accessibilityLabel="Cancel editing slot"
+                        >
+                          <Text style={styles.cancelEditBtnText}>Cancel</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={[styles.saveSlotBtn, styles.saveEditBtn, saving && styles.btnDisabled]}
+                          onPress={() => handleSaveEdit(slot)}
+                          disabled={saving}
+                          accessibilityRole="button"
+                          accessibilityLabel="Save edited slot"
+                        >
+                          {saving ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.saveSlotBtnText}>Save</Text>}
+                        </TouchableOpacity>
+                      </View>
                     </View>
-                  </View>
-                ))}
+                  ) : (
+                    <View key={slot.id} style={styles.slotRow}>
+                      <Text style={styles.slotTime}>{slot.start_time} – {slot.end_time}</Text>
+                      <View style={styles.slotActions}>
+                        <Switch
+                          value={slot.is_available}
+                          onValueChange={() => handleToggleSlot(slot)}
+                          trackColor={{ false: COLORS.kraftBorder, true: COLORS.coffee }}
+                          accessibilityLabel={`Slot ${slot.start_time} to ${slot.end_time} ${slot.is_available ? 'enabled' : 'disabled'}`}
+                        />
+                        <TouchableOpacity
+                          onPress={() => handleStartEdit(slot)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Edit slot ${slot.start_time} to ${slot.end_time}`}
+                        >
+                          <Pencil size={15} color={COLORS.textMuted} />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteSlot(slot.id)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove slot ${slot.start_time} to ${slot.end_time}`}
+                        >
+                          <Trash2 size={15} color={COLORS.ctaBrown} />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )
+                )}
 
                 {addingDay === day.key && (
                   <View style={styles.addForm}>
@@ -271,5 +354,17 @@ const styles = StyleSheet.create({
   toText: { fontSize: 11, fontFamily: FONT_BODY, color: COLORS.textMuted },
   saveSlotBtn: { backgroundColor: COLORS.coffee, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
   saveSlotBtnText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
+  editActionsRow: { flexDirection: 'row', gap: 8 },
+  saveEditBtn: { flex: 1 },
+  cancelEditBtn: {
+    flex: 1,
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    backgroundColor: COLORS.canvas,
+  },
+  cancelEditBtnText: { fontSize: 12, fontFamily: FONT_BODY_BOLD, color: COLORS.textMuted },
   btnDisabled: { opacity: 0.5 },
 });

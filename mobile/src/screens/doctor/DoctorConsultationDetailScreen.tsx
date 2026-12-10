@@ -19,9 +19,9 @@ import {
   getDoctorConsultationById,
   updateConsultationStatus,
   createHealthRecord,
+  joinDoctorConsultation,
   ConsultationResponse,
 } from '../../api/doctor';
-import { joinConsultation } from '../../api/consultations';
 
 function formatWhen(iso: string): string {
   try {
@@ -80,7 +80,7 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
     if (!consultation) return;
     setJoining(true);
     try {
-      const joinData = await joinConsultation(consultation.id);
+      const joinData = await joinDoctorConsultation(consultation.id);
 
       // Open the call, passing the Agora credentials straight through —
       // the token is already scoped to this exact channel server-side.

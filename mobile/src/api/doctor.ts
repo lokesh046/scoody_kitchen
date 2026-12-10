@@ -170,6 +170,23 @@ export const getDoctorConsultations = async (): Promise<ConsultationResponse[]> 
   return response.data.items;
 };
 
+export interface DoctorConsultationJoinResponse {
+  meeting_room_id: string;
+  room_name: string;
+  agora_app_id: string;
+  agora_token: string;
+  channel_name: string;
+  uid: number;
+  is_moderator: boolean;
+  role: string;
+  expires_at?: string | null;
+}
+
+export const joinDoctorConsultation = async (id: number): Promise<DoctorConsultationJoinResponse> => {
+  const response = await apiClient.post<DoctorConsultationJoinResponse>(`/doctor/consultations/${id}/join`);
+  return response.data;
+};
+
 export const getDoctorConsultationById = async (id: number): Promise<ConsultationResponse> => {
   const response = await apiClient.get<ConsultationResponse>(`/doctor/consultations/${id}`);
   return response.data;
@@ -190,5 +207,72 @@ export const createHealthRecord = async (
   data: CreateHealthRecordPayload
 ): Promise<HealthRecord> => {
   const response = await apiClient.post<HealthRecord>(`/doctor/pets/${petId}/health-records`, data);
+  return response.data;
+};
+
+export type DoctorEarningStatus = 'pending' | 'paid' | 'no_show';
+
+export interface DoctorEarningResponse {
+  id: number;
+  consultation_id: number;
+  doctor_id: number;
+  amount: string;
+  status: DoctorEarningStatus;
+  paid_at: string | null;
+  paid_by_admin_id: number | null;
+  created_at: string;
+  consultation_scheduled_at: string | null;
+  pet_name: string | null;
+  customer_name: string | null;
+  attendance_note: string | null;
+}
+
+export interface PaginatedDoctorEarnings {
+  items: DoctorEarningResponse[];
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+  has_next: boolean;
+  has_prev: boolean;
+}
+
+export interface MyEarningsSummary {
+  pending_count: number;
+  pending_amount: string;
+  paid_count: number;
+  paid_amount: string;
+  total_amount: string;
+}
+
+export const getMyEarningsSummary = async (): Promise<MyEarningsSummary> => {
+  const response = await apiClient.get<MyEarningsSummary>('/doctor/me/earnings/summary');
+  return response.data;
+};
+
+export const getMyEarnings = async (
+  page = 1,
+  limit = 20,
+  statusFilter?: DoctorEarningStatus
+): Promise<PaginatedDoctorEarnings> => {
+  const response = await apiClient.get<PaginatedDoctorEarnings>('/doctor/me/earnings', {
+    params: { page, limit, status_filter: statusFilter },
+  });
+  return response.data;
+};
+
+export interface DoctorApplicationResponse {
+  id: number;
+  status: string;
+  license_number: string;
+  aadhaar_card_url: string | null;
+  pan_card_url: string | null;
+  medical_certificate_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const getMyApplicationStatus = async (): Promise<DoctorApplicationResponse | null> => {
+  const response = await apiClient.get<DoctorApplicationResponse | null>('/doctor-applications/status');
   return response.data;
 };
