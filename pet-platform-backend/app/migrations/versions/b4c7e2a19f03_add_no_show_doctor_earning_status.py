@@ -24,6 +24,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    op.execute("ALTER TABLE doctor_earnings ALTER COLUMN status DROP DEFAULT")
     op.execute("ALTER TABLE doctor_earnings ALTER COLUMN status TYPE VARCHAR(20) USING status::text")
     op.execute("DROP TYPE doctor_earning_status")
     op.execute("CREATE TYPE doctor_earning_status AS ENUM ('pending', 'paid', 'no_show')")
@@ -47,6 +48,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.execute("DELETE FROM doctor_earnings WHERE status = 'no_show'")
+    op.execute("ALTER TABLE doctor_earnings ALTER COLUMN status DROP DEFAULT")
     op.execute("ALTER TABLE doctor_earnings ALTER COLUMN status TYPE VARCHAR(20) USING status::text")
     op.execute("DROP TYPE doctor_earning_status")
     op.execute("CREATE TYPE doctor_earning_status AS ENUM ('pending', 'paid')")
