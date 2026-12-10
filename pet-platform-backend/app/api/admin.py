@@ -467,6 +467,8 @@ from app.services.consultation_service import get_consultation_by_id, update_con
 from app.core.pagination import paginate_query
 from sqlalchemy.orm import joinedload
 from sqlalchemy import select
+from app.schemas.doctor_availability import DoctorAvailabilityResponse
+from app.services.doctor_availability_service import get_doctor_availabilities
 
 @router.get(
     "/consultations",
@@ -476,6 +478,7 @@ def list_all_consultations_admin(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
     status_filter: ConsultationStatus | None = Query(default=None, alias="status"),
+    doctor_id: int | None = Query(default=None),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.ADMIN)),
 ):
@@ -488,8 +491,25 @@ def list_all_consultations_admin(
     )
     if status_filter is not None:
         query = query.where(Consultation.status == status_filter)
+    if doctor_id is not None:
+        query = query.where(Consultation.doctor_id == doctor_id)
     query = query.order_by(Consultation.created_at.desc())
     return paginate_query(db, query, page=page, limit=limit)
+
+
+@router.get(
+    "/doctors/{doctor_id}/availability",
+    response_model=list[DoctorAvailabilityResponse],
+)
+def get_doctor_availability_admin(
+    doctor_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+):
+    doctor = get_doctor(db, doctor_id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor not found")
+    return get_doctor_availabilities(db, doctor_id)
 
 
 @router.patch(
