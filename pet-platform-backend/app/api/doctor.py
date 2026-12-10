@@ -28,6 +28,15 @@ from app.services.consultation_service import (
     update_consultation_status,
 )
 from app.core.agora_token import generate_agora_token
+from app.schemas.doctor_earning import (
+    MyEarningsSummaryResponse,
+    PaginatedDoctorEarningResponse,
+)
+from app.services.doctor_earning_service import (
+    get_earnings_paginated,
+    get_my_earnings_summary,
+)
+from app.models.enums import DoctorEarningStatus
 
 from app.schemas.doctor_availability import (
     BulkScheduleCreate,
@@ -550,3 +559,47 @@ def update_doctor_health_record(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+# ==========================================================
+# A doctor's own earnings — visibility only, same ledger the admin
+# "Doctor Earnings" console reads, scoped to the logged-in doctor.
+# Marking an earning paid stays admin-only (app/api/admin.py); a doctor
+# can see what they're owed here but can't change its status.
+# ==========================================================
+
+@router.get(
+    "/me/earnings",
+    response_model=PaginatedDoctorEarningResponse,
+)
+def get_my_earnings(
+    page: int = 1,
+    limit: int = 20,
+    status_filter: DoctorEarningStatus | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+    return get_earnings_paginated(
+        db=db,
+        page=page,
+        limit=limit,
+        doctor_id=doctor.id,
+        status_filter=status_filter,
+    )
+
+
+@router.get(
+    "/me/earnings/summary",
+    response_model=MyEarningsSummaryResponse,
+)
+def get_my_earnings_summary_route(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+    return get_my_earnings_summary(db, doctor.id)

@@ -37,3 +37,11 @@ class DoctorEarningSummaryItem(BaseModel):
 
 class MarkEarningsPaidRequest(BaseModel):
     earning_ids: list[int]
+
+
+class MyEarningsSummaryResponse(BaseModel):
+    pending_count: int
+    pending_amount: Decimal
+    paid_count: int
+    paid_amount: Decimal
+    total_amount: Decimal

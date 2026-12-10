@@ -101,6 +101,32 @@ def get_earnings_summary(db: Session) -> list[dict]:
     return sorted(summary.values(), key=lambda e: e["pending_amount"], reverse=True)
 
 
+def get_my_earnings_summary(db: Session, doctor_id: int) -> dict:
+    """Pending vs paid totals for a single doctor's own earnings view."""
+    rows = db.execute(
+        select(DoctorEarning.status, func.count(DoctorEarning.id), func.coalesce(func.sum(DoctorEarning.amount), 0))
+        .where(DoctorEarning.doctor_id == doctor_id)
+        .group_by(DoctorEarning.status)
+    ).all()
+
+    summary = {
+        "pending_count": 0,
+        "pending_amount": Decimal("0.00"),
+        "paid_count": 0,
+        "paid_amount": Decimal("0.00"),
+        "total_amount": Decimal("0.00"),
+    }
+    for status_value, count, amount in rows:
+        if status_value == DoctorEarningStatus.PENDING:
+            summary["pending_count"] = count
+            summary["pending_amount"] = Decimal(amount)
+        elif status_value == DoctorEarningStatus.PAID:
+            summary["paid_count"] = count
+            summary["paid_amount"] = Decimal(amount)
+    summary["total_amount"] = summary["pending_amount"] + summary["paid_amount"]
+    return summary
+
+
 def mark_earnings_paid(db: Session, earning_ids: list[int], admin_user_id: int) -> list[DoctorEarning]:
     earnings = db.scalars(
         select(DoctorEarning).where(DoctorEarning.id.in_(earning_ids))
