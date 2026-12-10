@@ -3,10 +3,21 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.dependencies.auth import require_role
-from app.models.enums import UserRole
+from app.models.enums import DoctorEarningStatus, UserRole
 from app.models.order import OrderStatus
 from app.models.user import User
+from app.schemas.doctor_earning import (
+    DoctorEarningResponse,
+    DoctorEarningSummaryItem,
+    MarkEarningsPaidRequest,
+    PaginatedDoctorEarningResponse,
+)
 from app.schemas.order import OrderResponse, OrderStatusUpdate
+from app.services.doctor_earning_service import (
+    get_earnings_paginated,
+    get_earnings_summary,
+    mark_earnings_paid,
+)
 from app.services.order_service import (
     cancel_order,
     confirm_order,
@@ -636,3 +647,62 @@ def delete_coupon_admin(
         )
     delete_coupon(db, coupon)
     return {"message": "Coupon deleted successfully", "coupon_id": coupon_id}
+
+
+# ==========================================================
+# Doctor Earnings Ledger
+#
+# The platform collects the full consultation fee itself (Razorpay, no
+# per-doctor split transfer exists). These endpoints are the ledger of
+# what's owed to each doctor and let an admin mark it paid once the
+# business actually pays them out (bank transfer, etc.) — they don't move
+# any money themselves.
+# ==========================================================
+
+@router.get(
+    "/doctor-earnings",
+    response_model=PaginatedDoctorEarningResponse,
+)
+def list_doctor_earnings_admin(
+    page: int = 1,
+    limit: int = 20,
+    doctor_id: int | None = None,
+    status_filter: DoctorEarningStatus | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+):
+    return get_earnings_paginated(
+        db=db,
+        page=page,
+        limit=limit,
+        doctor_id=doctor_id,
+        status_filter=status_filter,
+    )
+
+
+@router.get(
+    "/doctor-earnings/summary",
+    response_model=list[DoctorEarningSummaryItem],
+)
+def get_doctor_earnings_summary_admin(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+):
+    return get_earnings_summary(db)
+
+
+@router.post(
+    "/doctor-earnings/mark-paid",
+    response_model=list[DoctorEarningResponse],
+)
+def mark_doctor_earnings_paid_admin(
+    payload: MarkEarningsPaidRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.ADMIN)),
+):
+    if not payload.earning_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="earning_ids must not be empty",
+        )
+    return mark_earnings_paid(db, payload.earning_ids, current_user.id)

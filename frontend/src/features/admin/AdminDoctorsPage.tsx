@@ -4,38 +4,48 @@ import { useNavigate } from 'react-router-dom';
 import { Eyebrow } from '../../components/Eyebrow';
 import { formatNaiveDateTime } from '../../utils/date';
 import { Header } from '../../components/Header';
-import { 
-  fetchAdminClinics, 
-  createAdminClinic, 
-  fetchAdminDoctors, 
-  createAdminDoctor, 
-  verifyAdminDoctor, 
+import {
+  fetchAdminClinics,
+  createAdminClinic,
+  fetchAdminDoctors,
+  createAdminDoctor,
+  verifyAdminDoctor,
   updateAdminDoctorStatus,
   updateAdminClinicStatus,
   updateAdminDoctor,
   fetchAdminConsultations,
   updateAdminConsultationStatus,
-  exportAdminDoctorsCsv
+  exportAdminDoctorsCsv,
+  fetchDoctorEarnings,
+  fetchDoctorEarningsSummary,
+  markDoctorEarningsPaid
 } from '../../api/admin';
-import { 
-  fetchDoctorApplications, 
-  updateApplicationStatus, 
-  exportDoctorApplicationsCsv, 
-  importDoctorApplicationsCsv 
+import {
+  fetchDoctorApplications,
+  updateApplicationStatus,
+  exportDoctorApplicationsCsv,
+  importDoctorApplicationsCsv
 } from '../../api/doctor_applications';
-import { 
-  Loader2, 
-  ClipboardList, 
-  Hospital, 
+import {
+  Loader2,
+  ClipboardList,
+  Hospital,
   Calendar,
   User,
-  ShoppingBag
+  ShoppingBag,
+  Wallet
 } from 'lucide-react';
 
 export const AdminDoctorsPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<'applications' | 'vets' | 'clinics' | 'consultations'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'vets' | 'clinics' | 'consultations' | 'earnings'>('applications');
+
+  // Form States - Doctor Earnings Ledger
+  const [earningsDoctorFilter, setEarningsDoctorFilter] = useState<string>('');
+  const [earningsStatusFilter, setEarningsStatusFilter] = useState<'' | 'pending' | 'paid'>('pending');
+  const [earningsPage, setEarningsPage] = useState(1);
+  const [selectedEarningIds, setSelectedEarningIds] = useState<number[]>([]);
 
   // Form States - Doctor Onboarding Applications
   const [appStatusFilter, setAppStatusFilter] = useState<string>('');
@@ -92,9 +102,27 @@ export const AdminDoctorsPage: React.FC = () => {
     enabled: activeTab === 'applications',
   });
 
+  const { data: earningsSummary, isLoading: earningsSummaryLoading } = useQuery({
+    queryKey: ['adminDoctorEarningsSummary'],
+    queryFn: () => fetchDoctorEarningsSummary(),
+    enabled: activeTab === 'earnings',
+  });
+
+  const { data: earningsData, isLoading: earningsLoading } = useQuery({
+    queryKey: ['adminDoctorEarnings', earningsPage, earningsDoctorFilter, earningsStatusFilter],
+    queryFn: () => fetchDoctorEarnings(
+      earningsPage,
+      20,
+      earningsDoctorFilter ? Number(earningsDoctorFilter) : undefined,
+      earningsStatusFilter || undefined
+    ),
+    enabled: activeTab === 'earnings',
+  });
+
   const adminConsultations = adminConsultationsData?.items || [];
   const clinics = clinicsData?.items || [];
   const doctors = doctorsData?.items || [];
+  const earnings = earningsData?.items || [];
 
   // Mutations
   const updateAppStatusMutation = useMutation({
@@ -198,7 +226,7 @@ export const AdminDoctorsPage: React.FC = () => {
   });
 
   const updateAdminConsultationStatusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: string }) => 
+    mutationFn: ({ id, status }: { id: number; status: string }) =>
       updateAdminConsultationStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminConsultations'] });
@@ -206,6 +234,19 @@ export const AdminDoctorsPage: React.FC = () => {
     },
     onError: (err: any) => {
       alert(`Failed to update status: ${err?.response?.data?.detail || err.message}`);
+    }
+  });
+
+  const markEarningsPaidMutation = useMutation({
+    mutationFn: (earningIds: number[]) => markDoctorEarningsPaid(earningIds),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ['adminDoctorEarnings'] });
+      queryClient.invalidateQueries({ queryKey: ['adminDoctorEarningsSummary'] });
+      setSelectedEarningIds([]);
+      alert(`Marked ${updated.length} earning(s) as paid.`);
+    },
+    onError: (err: any) => {
+      alert(`Failed to mark earnings paid: ${err?.response?.data?.detail || err.message}`);
     }
   });
 
@@ -256,6 +297,7 @@ export const AdminDoctorsPage: React.FC = () => {
               { id: 'vets', label: 'Active Vets', icon: User },
               { id: 'clinics', label: 'Clinics Directory', icon: Hospital },
               { id: 'consultations', label: 'Consultations Ledger', icon: Calendar },
+              { id: 'earnings', label: 'Doctor Earnings', icon: Wallet },
             ];
 
             return items.map((item) => {
@@ -1125,6 +1167,225 @@ export const AdminDoctorsPage: React.FC = () => {
                         </tbody>
                       </table>
                     </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: DOCTOR EARNINGS LEDGER */}
+            {activeTab === 'earnings' && (
+              <div className="space-y-8 text-left w-full animate-fade-in-up">
+
+                {/* Per-doctor Summary */}
+                <div className="border border-cardboard bg-paperLight p-6 rounded-none space-y-4">
+                  <div className="border-b border-cardboard border-dashed pb-3">
+                    <span className="font-mono text-[9px] uppercase font-bold text-herb tracking-widest block">Payout Ledger</span>
+                    <h4 className="font-display font-bold text-md text-ink mt-0.5">What's Owed, Per Doctor</h4>
+                    <p className="font-body text-xs text-ink opacity-70 mt-1">
+                      The platform collects the full consultation fee itself — nothing here moves money.
+                      Pay the doctor outside the app, then mark the entries below as paid.
+                    </p>
+                  </div>
+
+                  {earningsSummaryLoading ? (
+                    <div className="py-12 text-center">
+                      <Loader2 className="w-6 h-6 text-turmeric animate-spin mx-auto" />
+                    </div>
+                  ) : !earningsSummary || earningsSummary.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-cardboard font-mono uppercase">
+                      No completed consultations recorded yet.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto w-full">
+                      <table className="w-full text-left font-body text-xs border-collapse">
+                        <thead>
+                          <tr className="border-b border-cardboard font-mono text-[11px] uppercase tracking-wider text-ink font-bold">
+                            <th className="py-3 px-2">Doctor</th>
+                            <th className="py-3 px-2">Pending</th>
+                            <th className="py-3 px-2">Paid</th>
+                            <th className="py-3 px-2">Total</th>
+                            <th className="py-3 px-2 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-cardboard divide-opacity-30">
+                          {earningsSummary.map((row) => (
+                            <tr key={row.doctor_id} className="hover:bg-paper hover:bg-opacity-20 transition-colors">
+                              <td className="py-4 px-2">
+                                <span className="font-display font-black text-ink block text-sm">{row.doctor_name}</span>
+                                <span className="text-xs text-ink text-opacity-80 block font-mono">{row.specialization}</span>
+                              </td>
+                              <td className="py-4 px-2 font-mono">
+                                <span className="font-bold text-turmeric block">₹{parseFloat(row.pending_amount).toFixed(2)}</span>
+                                <span className="text-ink opacity-60 block">{row.pending_count} consult(s)</span>
+                              </td>
+                              <td className="py-4 px-2 font-mono">
+                                <span className="font-bold text-herb block">₹{parseFloat(row.paid_amount).toFixed(2)}</span>
+                                <span className="text-ink opacity-60 block">{row.paid_count} consult(s)</span>
+                              </td>
+                              <td className="py-4 px-2 font-mono font-bold text-ink">₹{parseFloat(row.total_amount).toFixed(2)}</td>
+                              <td className="py-4 px-2 text-right">
+                                {row.pending_count > 0 && (
+                                  <button
+                                    onClick={() => {
+                                      setEarningsDoctorFilter(String(row.doctor_id));
+                                      setEarningsStatusFilter('pending');
+                                      setEarningsPage(1);
+                                      setSelectedEarningIds([]);
+                                    }}
+                                    className="bg-ink hover:bg-opacity-95 text-paperLight font-mono text-[11px] uppercase px-3 py-2 font-bold rounded-sm cursor-pointer"
+                                  >
+                                    Review & Pay
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {/* Earnings Ledger List */}
+                <div className="border border-cardboard bg-paperLight p-6 rounded-none space-y-4">
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-cardboard border-dashed pb-3">
+                    <h4 className="font-display font-bold text-md text-ink">Earnings Register</h4>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <select
+                        value={earningsDoctorFilter}
+                        onChange={(e) => { setEarningsDoctorFilter(e.target.value); setEarningsPage(1); setSelectedEarningIds([]); }}
+                        className="px-2 py-1 border border-cardboard rounded-sm bg-paper font-mono text-[9px] cursor-pointer"
+                      >
+                        <option value="">All Doctors</option>
+                        {doctors.map((d: any) => (
+                          <option key={d.id} value={d.id}>
+                            Dr. {d.user?.first_name || ''} {d.user?.last_name || ''}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={earningsStatusFilter}
+                        onChange={(e) => { setEarningsStatusFilter(e.target.value as any); setEarningsPage(1); setSelectedEarningIds([]); }}
+                        className="px-2 py-1 border border-cardboard rounded-sm bg-paper font-mono text-[9px] cursor-pointer"
+                      >
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                      </select>
+                      {selectedEarningIds.length > 0 && (
+                        <button
+                          onClick={() => markEarningsPaidMutation.mutate(selectedEarningIds)}
+                          disabled={markEarningsPaidMutation.isPending}
+                          className="bg-herb hover:bg-opacity-95 text-paperLight font-mono text-[10px] uppercase px-3 py-2 font-bold rounded-sm cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                        >
+                          {markEarningsPaidMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          <span>Mark {selectedEarningIds.length} Paid</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {earningsLoading ? (
+                    <div className="py-12 text-center">
+                      <Loader2 className="w-6 h-6 text-turmeric animate-spin mx-auto" />
+                    </div>
+                  ) : earnings.length === 0 ? (
+                    <div className="py-12 text-center text-xs text-cardboard font-mono uppercase">
+                      No earnings match this filter.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="overflow-x-auto w-full">
+                        <table className="w-full text-left font-body text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-cardboard font-mono text-[11px] uppercase tracking-wider text-ink font-bold">
+                              <th className="py-3 px-2 w-8">
+                                <input
+                                  type="checkbox"
+                                  className="cursor-pointer"
+                                  checked={earnings.filter((e) => e.status === 'pending').length > 0 && earnings.filter((e) => e.status === 'pending').every((e) => selectedEarningIds.includes(e.id))}
+                                  onChange={(e) => {
+                                    const pendingIds = earnings.filter((row) => row.status === 'pending').map((row) => row.id);
+                                    setSelectedEarningIds(e.target.checked ? pendingIds : []);
+                                  }}
+                                />
+                              </th>
+                              <th className="py-3 px-2">Consultation</th>
+                              <th className="py-3 px-2">Doctor</th>
+                              <th className="py-3 px-2">Amount</th>
+                              <th className="py-3 px-2">Status</th>
+                              <th className="py-3 px-2">Created</th>
+                              <th className="py-3 px-2">Paid At</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-cardboard divide-opacity-30">
+                            {earnings.map((row) => {
+                              const doc: any = doctors.find((d: any) => d.id === row.doctor_id);
+                              return (
+                                <tr key={row.id} className="hover:bg-paper hover:bg-opacity-20 transition-colors">
+                                  <td className="py-4 px-2">
+                                    {row.status === 'pending' && (
+                                      <input
+                                        type="checkbox"
+                                        className="cursor-pointer"
+                                        checked={selectedEarningIds.includes(row.id)}
+                                        onChange={(e) => {
+                                          setSelectedEarningIds((prev) =>
+                                            e.target.checked ? [...prev, row.id] : prev.filter((id) => id !== row.id)
+                                          );
+                                        }}
+                                      />
+                                    )}
+                                  </td>
+                                  <td className="py-4 px-2 font-mono font-bold text-ink">#{row.consultation_id}</td>
+                                  <td className="py-4 px-2">
+                                    <span className="font-display font-black text-ink block text-xs">
+                                      {doc ? `Dr. ${doc.user?.first_name || ''} ${doc.user?.last_name || ''}`.trim() : `Vet #${row.doctor_id}`}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-2 font-mono font-bold text-ink">₹{parseFloat(row.amount).toFixed(2)}</td>
+                                  <td className="py-4 px-2">
+                                    <span className={`px-2.5 py-1 rounded-sm font-mono text-[10px] font-bold uppercase border ${
+                                      row.status === 'paid' ? 'bg-emerald-50 border-emerald-250 text-paprika' : 'bg-turmeric/10 border-turmeric/15 text-turmeric'
+                                    }`}>
+                                      {row.status}
+                                    </span>
+                                  </td>
+                                  <td className="py-4 px-2 font-mono text-xs text-ink opacity-80">
+                                    {formatNaiveDateTime(row.created_at).date}
+                                  </td>
+                                  <td className="py-4 px-2 font-mono text-xs text-ink opacity-80">
+                                    {row.paid_at ? formatNaiveDateTime(row.paid_at).date : '—'}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div className="flex justify-between items-center pt-2">
+                        <span className="font-mono text-[10px] text-ink opacity-60 uppercase">
+                          Page {earningsData?.page || 1} of {earningsData?.total_pages || 1}
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            disabled={!earningsData?.has_prev}
+                            onClick={() => setEarningsPage((p) => Math.max(1, p - 1))}
+                            className="border border-cardboard text-ink font-mono text-[10px] uppercase px-3 py-1.5 font-bold rounded-sm disabled:opacity-40 cursor-pointer"
+                          >
+                            Prev
+                          </button>
+                          <button
+                            disabled={!earningsData?.has_next}
+                            onClick={() => setEarningsPage((p) => p + 1)}
+                            className="border border-cardboard text-ink font-mono text-[10px] uppercase px-3 py-1.5 font-bold rounded-sm disabled:opacity-40 cursor-pointer"
+                          >
+                            Next
+                          </button>
+                        </div>
+                      </div>
+                    </>
                   )}
                 </div>
               </div>

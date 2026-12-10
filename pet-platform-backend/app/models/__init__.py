@@ -32,6 +32,8 @@ from app.models.coupon import Coupon, DiscountType
 from app.models.feature_flag import FeatureFlag
 from app.models.deleted_account_archive import DeletedAccountArchive
 from app.models.vaccination import VaccineSchedule, PetVaccination, VaccinationReminder, PetVaccineDeclaration
+from app.models.doctor_earning import DoctorEarning
+from app.models.enums import DoctorEarningStatus
 
 
 __all__ = [
@@ -73,4 +75,6 @@ __all__ = [
     "Notification",
     "DoctorReview",
     "ProductReview",
+    "DoctorEarning",
+    "DoctorEarningStatus",
 ]

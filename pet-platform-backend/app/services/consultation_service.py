@@ -525,6 +525,18 @@ def update_consultation_status(
 
     # Dispatch real-time WebSocket notification when status transitions
     if old_status != new_status:
+        # Record what the platform owes the doctor the moment a consultation
+        # completes — the only point at which it's clear the service was
+        # actually delivered. Idempotent, so every COMPLETED transition path
+        # (doctor, admin, auto-conclude) can safely call this.
+        if new_status == ConsultationStatus.COMPLETED:
+            try:
+                from app.services.doctor_earning_service import record_doctor_earning
+                record_doctor_earning(db, consultation)
+            except Exception as e:
+                import logging
+                logging.getLogger("app.consultation").warning(f"Failed to record doctor earning: {e}")
+
         # Invalidate consultation detail cache key
         try:
             from app.core.cache import cache

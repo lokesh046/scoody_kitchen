@@ -243,3 +243,66 @@ export const exportAdminDoctorsCsv = async (): Promise<Blob> => {
   return new Blob([response.data], { type: 'text/csv' });
 };
 
+// ==========================================================
+// Doctor Earnings Ledger — what the platform owes each doctor per
+// completed consultation. The platform collects the full fee itself;
+// these endpoints only track and let an admin mark a payout as done,
+// they never move money themselves.
+// ==========================================================
+
+export interface DoctorEarningResponse {
+  id: number;
+  consultation_id: number;
+  doctor_id: number;
+  amount: string;
+  status: 'pending' | 'paid';
+  paid_at: string | null;
+  paid_by_admin_id: number | null;
+  created_at: string;
+}
+
+export interface PaginatedDoctorEarnings {
+  items: DoctorEarningResponse[];
+  total_items: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+  has_next: boolean;
+  has_prev: boolean;
+}
+
+export interface DoctorEarningSummaryItem {
+  doctor_id: number;
+  doctor_name: string;
+  specialization: string;
+  pending_count: number;
+  pending_amount: string;
+  paid_count: number;
+  paid_amount: string;
+  total_amount: string;
+}
+
+export const fetchDoctorEarnings = async (
+  page: number = 1,
+  limit: number = 20,
+  doctorId?: number,
+  statusFilter?: 'pending' | 'paid'
+): Promise<PaginatedDoctorEarnings> => {
+  const response = await apiClient.get<PaginatedDoctorEarnings>('/admin/doctor-earnings', {
+    params: { page, limit, doctor_id: doctorId, status_filter: statusFilter }
+  });
+  return response.data;
+};
+
+export const fetchDoctorEarningsSummary = async (): Promise<DoctorEarningSummaryItem[]> => {
+  const response = await apiClient.get<DoctorEarningSummaryItem[]>('/admin/doctor-earnings/summary');
+  return response.data;
+};
+
+export const markDoctorEarningsPaid = async (earningIds: number[]): Promise<DoctorEarningResponse[]> => {
+  const response = await apiClient.post<DoctorEarningResponse[]>('/admin/doctor-earnings/mark-paid', {
+    earning_ids: earningIds,
+  });
+  return response.data;
+};
+
