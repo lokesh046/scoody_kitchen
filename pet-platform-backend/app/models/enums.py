@@ -28,6 +28,7 @@ class ConsultationStatus(str, Enum):
 class DoctorEarningStatus(str, Enum):
     PENDING = "pending"
     PAID = "paid"
+    NO_SHOW = "no_show"
 
 
 class SupportTicketStatus(str, Enum):

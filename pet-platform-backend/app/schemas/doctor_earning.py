@@ -16,6 +16,10 @@ class DoctorEarningResponse(BaseModel):
     paid_at: datetime | None
     paid_by_admin_id: int | None
     created_at: datetime
+    consultation_scheduled_at: datetime | None = None
+    pet_name: str | None = None
+    customer_name: str | None = None
+    attendance_note: str | None = None
 
     model_config = {"from_attributes": True}
 

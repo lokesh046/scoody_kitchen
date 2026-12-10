@@ -74,3 +74,30 @@ class DoctorEarning(Base):
     consultation = relationship("Consultation")
     doctor = relationship("Doctor")
     paid_by_admin = relationship("User")
+
+    # Computed passthroughs so the API response can expose consultation
+    # context (when it happened, who was in it) without duplicating that
+    # data onto this row. Callers should eager-load consultation/pet/customer
+    # to avoid a lazy-load per row.
+    @property
+    def consultation_scheduled_at(self) -> datetime | None:
+        return self.consultation.scheduled_at if self.consultation else None
+
+    @property
+    def pet_name(self) -> str | None:
+        return self.consultation.pet.name if self.consultation and self.consultation.pet else None
+
+    @property
+    def customer_name(self) -> str | None:
+        if not self.consultation or not self.consultation.customer:
+            return None
+        user = self.consultation.customer
+        full = f"{user.first_name or ''} {user.last_name or ''}".strip()
+        return full or None
+
+    @property
+    def attendance_note(self) -> str | None:
+        """The no-show reason recorded on the consultation, if any."""
+        if self.status != DoctorEarningStatus.NO_SHOW:
+            return None
+        return self.consultation.doctor_notes if self.consultation else None

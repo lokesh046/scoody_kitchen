@@ -536,6 +536,13 @@ def update_consultation_status(
             except Exception as e:
                 import logging
                 logging.getLogger("app.consultation").warning(f"Failed to record doctor earning: {e}")
+        elif new_status == ConsultationStatus.NO_SHOW:
+            try:
+                from app.services.doctor_earning_service import record_no_show_earning
+                record_no_show_earning(db, consultation)
+            except Exception as e:
+                import logging
+                logging.getLogger("app.consultation").warning(f"Failed to record no-show earning: {e}")
 
         # Invalidate consultation detail cache key
         try:

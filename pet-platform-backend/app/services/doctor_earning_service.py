@@ -41,6 +41,35 @@ def record_doctor_earning(db: Session, consultation: Consultation) -> DoctorEarn
     return earning
 
 
+def record_no_show_earning(db: Session, consultation: Consultation) -> DoctorEarning | None:
+    """
+    Create a NO_SHOW ledger row for a consultation neither side paid out for.
+    Kept in the same ledger as PENDING/PAID rows (so a doctor/admin can see the
+    full history and who was responsible — see Consultation.doctor_notes), but
+    excluded from payable totals since no one is owed money for a missed session.
+    """
+    existing = db.scalar(
+        select(DoctorEarning).where(DoctorEarning.consultation_id == consultation.id)
+    )
+    if existing is not None:
+        return existing
+
+    doctor = consultation.doctor
+    if doctor is None:
+        return None
+
+    earning = DoctorEarning(
+        consultation_id=consultation.id,
+        doctor_id=doctor.id,
+        amount=doctor.consultation_fee,
+        status=DoctorEarningStatus.NO_SHOW,
+    )
+    db.add(earning)
+    db.commit()
+    db.refresh(earning)
+    return earning
+
+
 def get_earnings_paginated(
     db: Session,
     page: int = 1,
@@ -49,7 +78,9 @@ def get_earnings_paginated(
     status_filter: DoctorEarningStatus | None = None,
 ) -> dict:
     query = select(DoctorEarning).options(
-        joinedload(DoctorEarning.doctor).joinedload(Doctor.user)
+        joinedload(DoctorEarning.doctor).joinedload(Doctor.user),
+        joinedload(DoctorEarning.consultation).joinedload(Consultation.pet),
+        joinedload(DoctorEarning.consultation).joinedload(Consultation.customer),
     )
     if doctor_id is not None:
         query = query.where(DoctorEarning.doctor_id == doctor_id)
