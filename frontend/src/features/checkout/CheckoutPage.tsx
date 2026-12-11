@@ -625,6 +625,7 @@ export const CheckoutPage: React.FC = () => {
     setState('');
     setCountry('');
     setPincode('');
+    navigate('/orders');
   };
 
   const handlePayment = async (simulateSuccess: boolean) => {
