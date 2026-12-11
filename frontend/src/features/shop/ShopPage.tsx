@@ -8,11 +8,10 @@ import { useCartStore } from '../../store/cart';
 import { fetchProducts, fetchCategoryTree } from '../../api/products';
 import type { CategoryTreeNode } from '../../api/products';
 import type { ProductResponse } from '../../types/product';
-import { Eyebrow } from '../../components/Eyebrow';
-import { JournalCard } from '../../components/JournalCard';
 import { RecipeCard } from '../../components/RecipeCard';
 import { CartDrawer } from '../../components/CartDrawer';
 import { Header } from '../../components/Header';
+import { ShopAppHeroBanner } from '../../components/ShopAppHeroBanner';
 
 import { useDocumentMetadata } from '../../hooks/useDocumentMetadata';
 import { useFeatureFlag, useFeatureFlagFallback, useFlagEntry } from '../../hooks/useFeatureFlag';
@@ -320,73 +319,31 @@ export default function ShopPage() {
       {/* Main Landing Content */}
       <main className="flex-grow w-full">
         
-        {/* Editorial Hero Section */}
-        <section className="bg-gradient-to-br from-ink via-ink to-ink/90 text-paper py-24 px-4 md:px-8 border-b border-cardboard relative overflow-hidden text-left mb-12">
-          {/* Subtle blueprint graph background overlays */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#EBE0D0 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
-          <div className="absolute left-1/3 top-0 bottom-0 border-l border-dashed border-cardboard border-opacity-10 hidden md:block"></div>
+        {/* Flat Banner Hero -- wide strip, warm brand gradient, headline left / recipe pack artwork right, admin-manageable carousel */}
+        <section className="px-4 md:px-8 pt-8 pb-6 bg-paper">
+          <div className="max-w-7xl mx-auto">
+            <ShopAppHeroBanner />
 
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-            <div className="lg:col-span-7 space-y-6 animate-fade-in-up">
-              {/* Pulsing Active Ticker Badge */}
-              <div className="inline-flex items-center space-x-2 bg-paperLight bg-opacity-5 border border-cardboard border-opacity-25 px-3 py-1.5 rounded-none select-none">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="font-mono text-[8px] font-bold uppercase tracking-wider text-turmeric">KITCHEN LEDGER BATCH: ONLINE & ACTIVE 🟢</span>
-              </div>
-
-              <div className="border-t border-b border-dashed border-cardboard border-opacity-30 py-4 space-y-4">
-                <Eyebrow label="est. 2019 — batch ledger cooking" />
-                <h1 className="font-display text-4xl md:text-6xl font-extrabold text-turmeric leading-tight tracking-tight">
-                  Honest Ingredients<br/>
-                  <span className="text-paperLight italic font-normal">
-                    Zero Filler Secrets
-                  </span>
-                </h1>
-              </div>
-
-              <p className="font-body text-sm md:text-base text-paper opacity-85 leading-relaxed max-w-xl">
-                We formulated Hearth & One because transparency shouldn't require a magnifying glass.
-                We cook human-grade pet meals in documented small batches. No synthetic powders, 
-                no rendering plant meals, and no hidden starches. Just real food prepared for families 
-                who hold their dogs' nutrition to the same standards as their own.
-              </p>
-
-              <div className="pt-4 flex flex-wrap gap-4">
-                <button 
-                  onClick={() => {
-                    const el = document.getElementById('product-ledger-heading');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="bg-turmeric text-ink hover:bg-opacity-95 font-body font-bold text-xs uppercase px-8 py-4 rounded-none tracking-wider transition-all shadow-sm active:translate-y-[1px] hover-bounce cursor-pointer"
-                >
-                  Explore Shop Recipes
-                </button>
-                {isCalorieCounterEnabled && (
-                  <button
-                    onClick={() => {
-                      navigate('/recipe-calculator#fit-calculator');
-                    }}
-                    className="border border-cardboard border-opacity-40 text-paper hover:bg-paperLight hover:bg-opacity-10 font-body font-bold text-xs uppercase px-8 py-4 rounded-none tracking-wider transition-colors flex items-center cursor-pointer"
-                  >
-                    Configure My Dog's Diet
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 hover:scale-[1.02] hover:-rotate-1 transition-all duration-300 relative">
-              <JournalCard
-                tabLabel="DIAGNOSTIC NOTEBOOK"
-                title="Kitchen Standard 01"
-                stats={[
-                  { label: 'HUMAN GRADE STATUS', value: '100% CERTIFIED' },
-                  { label: 'BATCH LOG RECORDS', value: 'BLOCKCHAIN TRACEABLE' },
-                  { label: 'REV. ARCHIVE COUNT', value: '400+ KITCHEN TRIALS' },
-                  { label: 'TASTE COMPLIANCE', value: '100% TAIL WAG RATE' },
-                ]}
+            <div className="pt-6 flex flex-wrap gap-4">
+              <button
+                onClick={() => {
+                  const el = document.getElementById('product-ledger-heading');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="bg-turmeric text-ink hover:bg-opacity-95 font-body font-bold text-xs uppercase px-8 py-4 rounded-sm tracking-wider transition-all shadow-sm active:translate-y-[1px] hover-bounce cursor-pointer"
               >
-                "Every batch is cooked under the direct supervision of veterinary diet consultants, guaranteeing maximum bio-availability and zero allergen cross-contamination."
-              </JournalCard>
+                Explore Shop Recipes
+              </button>
+              {isCalorieCounterEnabled && (
+                <button
+                  onClick={() => {
+                    navigate('/recipe-calculator#fit-calculator');
+                  }}
+                  className="border border-cardboard border-opacity-40 text-ink hover:bg-ink hover:bg-opacity-5 font-body font-bold text-xs uppercase px-8 py-4 rounded-sm tracking-wider transition-colors flex items-center cursor-pointer"
+                >
+                  Configure My Dog's Diet
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -446,13 +403,12 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {/* Category Explorer — round icon badges, moving the cursor over
-            one shows its subcategories AND recipes right there, below the
-            whole row, matching the reference design. "All Items" is open
-            by default; hovering a different category swaps the panel to
-            it and it stays there, even after the cursor leaves the whole
-            region -- only hovering or tapping a different category moves
-            it again. */}
+        {/* Category Explorer — main categories as a vertical list (a
+            sidebar column on larger screens), subcategories as a row of
+            tabs beside/below it. Hovering or tapping a different category
+            swaps the panel to it and it stays there, even after the
+            cursor leaves the whole region -- only hovering or tapping a
+            different category moves it again. */}
         <div
           className="space-y-5"
           onMouseLeave={cancelScheduledHover}
@@ -461,62 +417,70 @@ export default function ShopPage() {
             <PawPrint className="w-3 h-3 mr-1" /> Browse by Category
           </span>
 
-          <div className="flex flex-nowrap items-start gap-8 md:gap-12 overflow-x-auto pb-1 -mx-1 px-1">
-            {!categoriesLoading &&
-              explorerEntries.map((entry) => {
-                const isOpen = entry.key === openKey;
-                const Icon = entry.icon;
-                return (
-                  <div
-                    key={entry.key}
-                    className="flex flex-col items-center gap-2 shrink-0"
-                    onMouseEnter={() => scheduleHover(entry.key)}
-                    onMouseLeave={cancelScheduledHover}
-                  >
-                    <button
-                      onClick={() => setOpenKey(entry.key)}
-                      aria-label={entry.label}
-                      aria-expanded={isOpen}
-                      className={`w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center overflow-hidden border-2 transition-all duration-200 ${
-                        isOpen
-                          ? `border-paprika shadow-md scale-105 ${entry.imageUrl ? '' : 'bg-ink'}`
-                          : `border-cardboard hover:border-paprika/50 ${entry.imageUrl ? '' : 'bg-paperLight'}`
-                      }`}
-                    >
-                      {entry.imageUrl ? (
-                        <img src={entry.imageUrl} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <Icon className={`w-6 h-6 md:w-7 md:h-7 ${isOpen ? 'text-paperLight' : 'text-ink/70'}`} />
-                      )}
-                    </button>
-                    <span
-                      className={`font-body text-[11px] font-bold uppercase text-center leading-tight ${
-                        isOpen ? 'text-paprika' : 'text-ink/60'
-                      }`}
-                    >
-                      {entry.label}
-                    </span>
-                  </div>
-                );
-              })}
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Main categories — vertical list card */}
+            <div className="lg:col-span-3">
+              <div className="bg-paperLight rounded-[16px] border border-cardboard divide-y divide-cardboard divide-opacity-60 overflow-hidden">
+                {!categoriesLoading &&
+                  explorerEntries.map((entry) => {
+                    const isOpen = entry.key === openKey;
+                    const Icon = entry.icon;
+                    return (
+                      <button
+                        key={entry.key}
+                        onClick={() => setOpenKey(entry.key)}
+                        onMouseEnter={() => scheduleHover(entry.key)}
+                        onMouseLeave={cancelScheduledHover}
+                        aria-expanded={isOpen}
+                        className={`w-full flex items-center gap-4 px-4 py-3.5 text-left transition-colors cursor-pointer ${
+                          isOpen ? 'bg-turmeric bg-opacity-15' : 'hover:bg-paper'
+                        }`}
+                      >
+                        <span
+                          className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center overflow-hidden border-2 shrink-0 transition-all duration-200 ${
+                            isOpen
+                              ? `border-paprika shadow-sm ${entry.imageUrl ? '' : 'bg-ink'}`
+                              : `border-cardboard ${entry.imageUrl ? '' : 'bg-paper'}`
+                          }`}
+                        >
+                          {entry.imageUrl ? (
+                            <img src={entry.imageUrl} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <Icon className={`w-5 h-5 md:w-6 md:h-6 ${isOpen ? 'text-paperLight' : 'text-ink/70'}`} />
+                          )}
+                        </span>
+                        <span
+                          className={`font-display text-sm md:text-base font-bold leading-tight ${
+                            isOpen ? 'text-paprika' : 'text-ink'
+                          }`}
+                        >
+                          {entry.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
 
-          {/* Shared panel — tabs + recipes for whichever category is open.
-              No remount-on-switch key here on purpose: swapping categories
-              updates this one instance in place, preserving whichever
-              sub-tab you'd already picked (see CategoryTabProducts), and
-              AnimatedHeight smooths the resulting height change instead
-              of a jarring snap. */}
-          {activeEntry && (
-            <AnimatedHeight>
-              <CategoryTabProducts
-                tabs={activeEntry.tabs}
-                search={debouncedSearch}
-                onAddToCart={handleAddToCart}
-                orderingDisabledLabel={orderingDisabledLabel}
-              />
-            </AnimatedHeight>
-          )}
+            {/* Shared panel — tabs (subcategories, in a row) + recipes for
+                whichever category is open. No remount-on-switch key here
+                on purpose: swapping categories updates this one instance
+                in place, preserving whichever sub-tab you'd already picked
+                (see CategoryTabProducts), and AnimatedHeight smooths the
+                resulting height change instead of a jarring snap. */}
+            <div className="lg:col-span-9">
+              {activeEntry && (
+                <AnimatedHeight>
+                  <CategoryTabProducts
+                    tabs={activeEntry.tabs}
+                    search={debouncedSearch}
+                    onAddToCart={handleAddToCart}
+                    orderingDisabledLabel={orderingDisabledLabel}
+                  />
+                </AnimatedHeight>
+              )}
+            </div>
+          </div>
         </div>
       </section>
       </div>
