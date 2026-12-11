@@ -177,7 +177,7 @@ function CategoryTabProducts({
               onClick={() => setActiveKey(tab.key)}
               onMouseEnter={() => scheduleTab(tab.key)}
               onMouseLeave={cancelScheduledTab}
-              className={`font-body text-sm font-bold whitespace-nowrap pb-3 border-b-2 transition-colors ${
+              className={`font-display text-sm font-bold whitespace-nowrap pb-3 border-b-2 transition-colors ${
                 (activeKey ?? tabs[0]?.key) === tab.key
                   ? 'text-paprika border-paprika'
                   : 'text-ink/50 border-transparent hover:text-ink'
