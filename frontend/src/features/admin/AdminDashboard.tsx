@@ -159,6 +159,7 @@ export const AdminDashboard: React.FC = () => {
   const [bannerSubtitle, setBannerSubtitle] = useState('');
   const [bannerLinkUrl, setBannerLinkUrl] = useState('');
   const [bannerPlacement, setBannerPlacement] = useState<BannerPlacement>('home');
+  const [bannerDisplayMode, setBannerDisplayMode] = useState<'cutout' | 'full'>('cutout');
   const [bannerFilter, setBannerFilter] = useState<'all' | BannerPlacement>('all');
   const [bannerDisplayOrder, setBannerDisplayOrder] = useState('0');
   const [bannerIsActive, setBannerIsActive] = useState(true);
@@ -170,6 +171,7 @@ export const AdminDashboard: React.FC = () => {
   const [editBannerSubtitle, setEditBannerSubtitle] = useState('');
   const [editBannerLinkUrl, setEditBannerLinkUrl] = useState('');
   const [editBannerPlacement, setEditBannerPlacement] = useState<BannerPlacement>('home');
+  const [editBannerDisplayMode, setEditBannerDisplayMode] = useState<'cutout' | 'full'>('cutout');
   const [editBannerDisplayOrder, setEditBannerDisplayOrder] = useState('0');
   const [editBannerIsActive, setEditBannerIsActive] = useState(true);
   const [editBannerFile, setEditBannerFile] = useState<File | null>(null);
@@ -179,6 +181,7 @@ export const AdminDashboard: React.FC = () => {
     setBannerSubtitle('');
     setBannerLinkUrl('');
     setBannerPlacement('home');
+    setBannerDisplayMode('cutout');
     setBannerDisplayOrder('0');
     setBannerIsActive(true);
     setBannerFile(null);
@@ -2259,6 +2262,7 @@ export const AdminDashboard: React.FC = () => {
                     if (bannerSubtitle) formData.append('subtitle', bannerSubtitle);
                     if (bannerLinkUrl) formData.append('link_url', bannerLinkUrl);
                     formData.append('placement', bannerPlacement);
+                    formData.append('display_mode', bannerDisplayMode);
                     formData.append('display_order', bannerDisplayOrder);
                     formData.append('is_active', String(bannerIsActive));
                     formData.append('image', bannerFile);
@@ -2283,6 +2287,20 @@ export const AdminDashboard: React.FC = () => {
                     <p className="font-body text-[10px] text-ink opacity-70">
                       {BANNER_PLACEMENTS.find((p) => p.value === bannerPlacement)?.hint}
                     </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                      Image Style:
+                    </label>
+                    <select
+                      value={bannerDisplayMode}
+                      onChange={(e) => setBannerDisplayMode(e.target.value as 'cutout' | 'full')}
+                      className="w-full px-3 py-2 border border-cardboard rounded-none bg-paper text-xs text-ink focus:outline-none focus:border-turmeric"
+                    >
+                      <option value="cutout">Product cutout (transparent PNG, docked to one side)</option>
+                      <option value="full">Full scene photo (fills the whole banner, text overlaid)</option>
+                    </select>
                   </div>
 
                   <div className="space-y-1.5">
@@ -2467,6 +2485,7 @@ export const AdminDashboard: React.FC = () => {
                                       setEditBannerSubtitle(b.subtitle || '');
                                       setEditBannerLinkUrl(b.link_url || '');
                                       setEditBannerPlacement((b.placement as BannerPlacement) || 'home');
+                                      setEditBannerDisplayMode(b.display_mode || 'cutout');
                                       setEditBannerDisplayOrder(String(b.display_order));
                                       setEditBannerIsActive(b.is_active);
                                       setEditBannerFile(null);
@@ -4037,6 +4056,7 @@ export const AdminDashboard: React.FC = () => {
                 formData.append('subtitle', editBannerSubtitle);
                 formData.append('link_url', editBannerLinkUrl);
                 formData.append('placement', editBannerPlacement);
+                formData.append('display_mode', editBannerDisplayMode);
                 formData.append('display_order', editBannerDisplayOrder);
                 formData.append('is_active', String(editBannerIsActive));
                 if (editBannerFile) {
@@ -4131,6 +4151,20 @@ export const AdminDashboard: React.FC = () => {
                     <p className="font-body text-[10px] text-ink opacity-70">
                       {BANNER_PLACEMENTS.find((p) => p.value === editBannerPlacement)?.hint}
                     </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                      Image Style:
+                    </label>
+                    <select
+                      value={editBannerDisplayMode}
+                      onChange={(e) => setEditBannerDisplayMode(e.target.value as 'cutout' | 'full')}
+                      className="w-full px-3 py-2 border border-cardboard rounded-none bg-paper text-xs text-ink focus:outline-none focus:border-turmeric"
+                    >
+                      <option value="cutout">Product cutout (transparent PNG, docked to one side)</option>
+                      <option value="full">Full scene photo (fills the whole banner, text overlaid)</option>
+                    </select>
                   </div>
 
               <div className="grid grid-cols-2 gap-4">

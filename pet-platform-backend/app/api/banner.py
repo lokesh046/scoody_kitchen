@@ -47,6 +47,7 @@ async def create_banner(
     subtitle: str | None = Form(None),
     link_url: str | None = Form(None),
     placement: BannerPlacement = Form("home"),
+    display_mode: str = Form("cutout"),
     display_order: int = Form(0),
     is_active: bool = Form(True),
     image: UploadFile = File(...),
@@ -71,6 +72,7 @@ async def create_banner(
         image_url=uploaded_url,
         link_url=link_url,
         placement=placement,
+        display_mode=display_mode,
         display_order=display_order,
         is_active=is_active
     )
@@ -87,6 +89,7 @@ async def update_banner(
     subtitle: str | None = Form(None),
     link_url: str | None = Form(None),
     placement: BannerPlacement | None = Form(None),
+    display_mode: str | None = Form(None),
     display_order: int | None = Form(None),
     is_active: bool | None = Form(None),
     image: UploadFile | None = File(None),
@@ -130,6 +133,8 @@ async def update_banner(
         banner.link_url = link_url if link_url != "" else None
     if placement is not None:
         banner.placement = placement
+    if display_mode is not None:
+        banner.display_mode = display_mode
     if display_order is not None:
         banner.display_order = display_order
     if is_active is not None:
