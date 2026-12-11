@@ -25,8 +25,10 @@ import {
   joinDoctorConsultation,
   uploadDoctorConsultationDocument,
   fetchDoctorConsultationDocuments,
+  fetchDoctorPetDocuments,
   ConsultationResponse,
   ConsultationDocumentResponse,
+  PetDocumentResponse,
 } from '../../api/doctor';
 
 function formatWhen(iso: string): string {
@@ -55,6 +57,9 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
   const [documents, setDocuments] = useState<ConsultationDocumentResponse[]>([]);
   const [loadingDocuments, setLoadingDocuments] = useState(false);
   const [uploadingDocument, setUploadingDocument] = useState(false);
+
+  const [petDocuments, setPetDocuments] = useState<PetDocumentResponse[]>([]);
+  const [loadingPetDocuments, setLoadingPetDocuments] = useState(false);
 
   const load = useCallback(async () => {
     if (!consultationId) return;
@@ -86,6 +91,16 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
     load();
     loadDocuments();
   }, [load, loadDocuments]);
+
+  useEffect(() => {
+    const petId = consultation?.pet_id;
+    if (!petId) return;
+    setLoadingPetDocuments(true);
+    fetchDoctorPetDocuments(petId)
+      .then(setPetDocuments)
+      .catch(() => setPetDocuments([]))
+      .finally(() => setLoadingPetDocuments(false));
+  }, [consultation?.pet_id]);
 
   const handleUploadDocument = () => {
     if (!consultationId || uploadingDocument) return;
@@ -363,7 +378,7 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
             <View style={styles.documentsHeader}>
               <View style={styles.documentsHeaderTitleRow}>
                 <Paperclip size={16} color={COLORS.brandGold} />
-                <Text style={styles.noteToggleText}>Prescriptions & Lab Reports</Text>
+                <Text style={styles.noteToggleText}>This Consultation's Documents</Text>
               </View>
               <TouchableOpacity
                 style={styles.uploadDocBtn}
@@ -406,6 +421,46 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
                       <Text style={styles.documentMeta}>
                         {doc.uploader_role === 'doctor' ? 'You' : 'Pet Parent'} ·{' '}
                         {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))
+              )}
+            </View>
+          </View>
+
+          <View style={styles.noteCard}>
+            <View style={[styles.documentsHeaderTitleRow, { padding: 12 }]}>
+              <Paperclip size={16} color={COLORS.brandGold} />
+              <Text style={styles.noteToggleText}>
+                {consultation.pet?.name || 'Pet'}'s Lab Reports & Documents
+              </Text>
+            </View>
+            <View style={styles.documentsList}>
+              {loadingPetDocuments ? (
+                <ActivityIndicator size="small" color={COLORS.coffee} style={{ marginVertical: 12 }} />
+              ) : petDocuments.length === 0 ? (
+                <Text style={styles.documentsEmptyText}>
+                  The pet parent hasn't uploaded any documents for {consultation.pet?.name || 'this pet'} yet.
+                </Text>
+              ) : (
+                petDocuments.map((doc) => (
+                  <TouchableOpacity
+                    key={doc.id}
+                    style={styles.documentRow}
+                    onPress={() => Linking.openURL(doc.file_url)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${doc.original_filename}`}
+                  >
+                    {doc.file_type === 'pdf' ? (
+                      <PdfIcon size={16} color={COLORS.brandGold} />
+                    ) : (
+                      <ImageIcon size={16} color={COLORS.brandGold} />
+                    )}
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.documentName} numberOfLines={1}>{doc.original_filename}</Text>
+                      <Text style={styles.documentMeta}>
+                        {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </Text>
                     </View>
                   </TouchableOpacity>

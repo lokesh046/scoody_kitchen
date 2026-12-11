@@ -265,9 +265,9 @@ def validate_consultation_document_file(
     return file_type
 
 
-def generate_consultation_document_key(content_type: str) -> str:
+def generate_consultation_document_key(content_type: str, folder: str = "consultations") -> str:
     """Storage key for a prescription/lab report, kept outside the image-only 'products/' tree."""
     ext = {"application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg"}.get(
         content_type.lower(), ".jpg"
     )
-    return f"consultations/{uuid.uuid4().hex}{ext}"
+    return f"{folder}/{uuid.uuid4().hex}{ext}"

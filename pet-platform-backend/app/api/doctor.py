@@ -76,6 +76,8 @@ from app.services.health_record_service import (
     get_pet_health_records_for_doctor,
     update_health_record_by_doctor,
 )
+from app.schemas.pet_document import PetDocumentResponse
+from app.services.pet_document_service import list_pet_documents_for_doctor
 
 
 router = APIRouter(
@@ -484,6 +486,25 @@ def list_doctor_pet_health_records(
             "pet_id": pet_id,
             "records": records,
         }
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc).strip("'"))
+
+
+@router.get(
+    "/pets/{pet_id}/documents",
+    response_model=list[PetDocumentResponse],
+)
+def list_doctor_pet_documents(
+    pet_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+
+    try:
+        return list_pet_documents_for_doctor(db, doctor.id, pet_id)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc).strip("'"))
 

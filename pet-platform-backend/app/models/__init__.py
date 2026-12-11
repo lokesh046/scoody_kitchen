@@ -36,6 +36,7 @@ from app.models.doctor_earning import DoctorEarning
 from app.models.enums import DoctorEarningStatus
 from app.models.consultation_document import ConsultationDocument
 from app.models.consultation_chat_message import ConsultationChatMessage
+from app.models.pet_document import PetDocument
 
 
 __all__ = [
@@ -81,4 +82,5 @@ __all__ = [
     "DoctorEarningStatus",
     "ConsultationDocument",
     "ConsultationChatMessage",
+    "PetDocument",
 ]

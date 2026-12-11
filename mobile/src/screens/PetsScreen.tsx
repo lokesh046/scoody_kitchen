@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   Image as RNImage,
+  Linking,
 } from 'react-native';
 import { Image } from 'expo-image';
 import AIDogIcon from '../components/AIDogIcon';
@@ -25,12 +26,16 @@ import {
   Camera,
   Stethoscope,
   FileText,
+  Paperclip,
+  FileType as PdfIcon,
+  Image as ImageIcon,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import { useFonts, Outfit_700Bold, Outfit_600SemiBold } from '@expo-google-fonts/outfit';
 import { Quicksand_400Regular, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { COLORS } from '../theme/colors';
-import { LEDGER_MONO, FONT_HEADING_SCRIPT } from '../theme/typography';
+import { LEDGER_MONO } from '../theme/typography';
 import { PetProfile } from '../types';
 import {
   fetchMyPets,
@@ -39,6 +44,9 @@ import {
   deletePet,
   fetchPetHealthRecords,
   HealthRecord,
+  fetchPetDocuments,
+  uploadPetDocument,
+  PetDocumentResponse,
 } from '../api/pets';
 import { uploadAvatarImage } from '../api/auth';
 import { getOptimizedImageUrl, IMAGE_SIZE } from '../utils/cloudinaryImage';
@@ -101,6 +109,11 @@ export default function PetsScreen({ navigation, route }: any) {
   const [healthRecords, setHealthRecords] = useState<HealthRecord[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [recordsErrorMsg, setRecordsErrorMsg] = useState('');
+
+  // Pet Documents (lab reports, prescriptions, etc.) State
+  const [petDocuments, setPetDocuments] = useState<PetDocumentResponse[]>([]);
+  const [loadingPetDocuments, setLoadingPetDocuments] = useState(false);
+  const [uploadingPetDocument, setUploadingPetDocument] = useState(false);
 
   // Add / Edit Pet Modal State
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
@@ -192,6 +205,19 @@ export default function PetsScreen({ navigation, route }: any) {
     }
   }, []);
 
+  const loadPetDocuments = useCallback(async (petId: number) => {
+    setLoadingPetDocuments(true);
+    try {
+      const docs = await fetchPetDocuments(petId);
+      setPetDocuments(docs);
+    } catch (err) {
+      console.log('Error fetching pet documents:', err);
+      setPetDocuments([]);
+    } finally {
+      setLoadingPetDocuments(false);
+    }
+  }, []);
+
   // Initial load
   useEffect(() => {
     loadPets();
@@ -212,18 +238,71 @@ export default function PetsScreen({ navigation, route }: any) {
   useEffect(() => {
     if (currentPet?.id) {
       loadHealthRecords(currentPet.id);
+      loadPetDocuments(currentPet.id);
     } else {
       setHealthRecords([]);
+      setPetDocuments([]);
     }
-  }, [currentPet?.id, loadHealthRecords]);
+  }, [currentPet?.id, loadHealthRecords, loadPetDocuments]);
+
+  const handleUploadPetDocument = useCallback(() => {
+    if (!currentPet || uploadingPetDocument) return;
+    const petId = currentPet.id;
+    Alert.alert('Upload Document', `Share a lab report or other record for ${currentPet.name}`, [
+      {
+        text: 'Choose Photo',
+        onPress: async () => {
+          try {
+            const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+            if (res.canceled || !res.assets[0]) return;
+            const asset = res.assets[0];
+            setUploadingPetDocument(true);
+            await uploadPetDocument(petId, {
+              uri: asset.uri,
+              name: asset.fileName || `document-${Date.now()}.jpg`,
+              type: asset.mimeType || 'image/jpeg',
+            });
+            await loadPetDocuments(petId);
+          } catch {
+            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
+          } finally {
+            setUploadingPetDocument(false);
+          }
+        },
+      },
+      {
+        text: 'Choose PDF',
+        onPress: async () => {
+          try {
+            const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf'] });
+            if (res.canceled || !res.assets[0]) return;
+            const asset = res.assets[0];
+            setUploadingPetDocument(true);
+            await uploadPetDocument(petId, {
+              uri: asset.uri,
+              name: asset.name || `document-${Date.now()}.pdf`,
+              type: asset.mimeType || 'application/pdf',
+            });
+            await loadPetDocuments(petId);
+          } catch {
+            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
+          } finally {
+            setUploadingPetDocument(false);
+          }
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }, [currentPet, uploadingPetDocument, loadPetDocuments]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     loadPets(true);
     if (currentPet?.id) {
       loadHealthRecords(currentPet.id);
+      loadPetDocuments(currentPet.id);
     }
-  }, [loadPets, currentPet?.id, loadHealthRecords]);
+  }, [loadPets, currentPet?.id, loadHealthRecords, loadPetDocuments]);
 
   const openAddModal = useCallback(() => {
     setModalMode('add');
@@ -711,6 +790,69 @@ export default function PetsScreen({ navigation, route }: any) {
                     </View>
                   )}
                 </View>
+
+                {/* Lab Reports & Other Documents — pet-wide, not tied to a single consultation */}
+                <View style={styles.recordsSection}>
+                  <View style={styles.sectionHeaderRow}>
+                    <View style={styles.sectionHeaderLeft}>
+                      <Paperclip size={18} color={COLORS.brandGold} />
+                      <Text style={styles.sectionHeading}>Lab Reports & Documents</Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.uploadDocBtn}
+                      onPress={handleUploadPetDocument}
+                      disabled={uploadingPetDocument}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Upload a document for ${currentPet?.name || 'this pet'}`}
+                    >
+                      {uploadingPetDocument ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.uploadDocBtnText}>Upload</Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+
+                  {loadingPetDocuments ? (
+                    <View style={styles.recordsLoadingBox}>
+                      <ActivityIndicator size="small" color={COLORS.coffee} />
+                      <Text style={styles.recordsLoadingText}>Fetching documents...</Text>
+                    </View>
+                  ) : petDocuments.length === 0 ? (
+                    <View style={styles.emptyRecordsCard}>
+                      <Paperclip size={26} color={COLORS.brandGold} />
+                      <Text style={styles.emptyRecordsTitle}>No Documents Yet</Text>
+                      <Text style={styles.emptyRecordsSub}>
+                        Upload a lab report, prescription, or any other record for {currentPet?.name || 'your pet'}.
+                        Any vet who has consulted with {currentPet?.name || 'your pet'} can view these too.
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={styles.documentsList}>
+                      {petDocuments.map((doc) => (
+                        <TouchableOpacity
+                          key={doc.id}
+                          style={styles.documentRow}
+                          onPress={() => Linking.openURL(doc.file_url)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Open ${doc.original_filename}`}
+                        >
+                          {doc.file_type === 'pdf' ? (
+                            <PdfIcon size={16} color={COLORS.brandGold} />
+                          ) : (
+                            <ImageIcon size={16} color={COLORS.brandGold} />
+                          )}
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.documentName} numberOfLines={1}>{doc.original_filename}</Text>
+                            <Text style={styles.documentMeta}>
+                              {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+                </View>
               </>
             )}
           </>
@@ -944,9 +1086,9 @@ const styles = StyleSheet.create({
   },
   sectionHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sectionHeading: {
-    fontSize: 20,
+    fontSize: 17,
     color: COLORS.textCoffee,
-    fontFamily: FONT_HEADING_SCRIPT,
+    fontFamily: FONT_DISPLAY,
   },
   sectionHeadingIcon: { width: 26, height: 26 },
   recordsCountBadge: {
@@ -995,6 +1137,30 @@ const styles = StyleSheet.create({
   },
   bookConsultBtnText: { color: '#FFFFFF', fontSize: 12, fontFamily: FONT_BODY_BOLD },
   recordsList: { gap: 10 },
+  uploadDocBtn: {
+    backgroundColor: COLORS.coffee,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    minWidth: 64,
+    minHeight: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadDocBtnText: { fontSize: 11.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
+  documentsList: { gap: 10 },
+  documentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 12,
+    padding: 12,
+  },
+  documentName: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  documentMeta: { fontSize: 10.5, fontFamily: FONT_BODY, color: COLORS.textMuted, marginTop: 1 },
 
   /* AI Vision Scanner Integration Styles */
   visionBannerCard: {

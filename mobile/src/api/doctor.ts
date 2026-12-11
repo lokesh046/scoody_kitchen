@@ -342,3 +342,18 @@ export const fetchDoctorConsultationChatMessages = async (
   const response = await apiClient.get(`/doctor/consultations/${consultationId}/chat`);
   return response.data;
 };
+
+export interface PetDocumentResponse {
+  id: number;
+  pet_id: number;
+  uploaded_by_user_id: number;
+  file_url: string;
+  file_type: 'pdf' | 'image';
+  original_filename: string;
+  created_at: string;
+}
+
+export const fetchDoctorPetDocuments = async (petId: number): Promise<PetDocumentResponse[]> => {
+  const response = await apiClient.get(`/doctor/pets/${petId}/documents`);
+  return response.data;
+};

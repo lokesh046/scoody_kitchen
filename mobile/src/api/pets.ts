@@ -76,3 +76,35 @@ export const fetchPetHealthRecords = async (petId: number): Promise<PetHealthRec
   const response = await apiClient.get<PetHealthRecordsResponse>(`/pets/${petId}/health-records`);
   return response.data;
 };
+
+export interface PetDocumentResponse {
+  id: number;
+  pet_id: number;
+  uploaded_by_user_id: number;
+  file_url: string;
+  file_type: 'pdf' | 'image';
+  original_filename: string;
+  created_at: string;
+}
+
+export interface PickedDocument {
+  uri: string;
+  name: string;
+  type: string;
+}
+
+// Uploads take longer than the app's default short timeout, same reasoning as photo uploads elsewhere.
+const DOCUMENT_UPLOAD = { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 };
+const asDocumentFile = (doc: PickedDocument) => ({ uri: doc.uri, name: doc.name, type: doc.type }) as unknown as Blob;
+
+export const uploadPetDocument = async (petId: number, doc: PickedDocument): Promise<PetDocumentResponse> => {
+  const form = new FormData();
+  form.append('file', asDocumentFile(doc));
+  const response = await apiClient.post(`/pets/${petId}/documents`, form, DOCUMENT_UPLOAD);
+  return response.data;
+};
+
+export const fetchPetDocuments = async (petId: number): Promise<PetDocumentResponse[]> => {
+  const response = await apiClient.get(`/pets/${petId}/documents`);
+  return response.data;
+};

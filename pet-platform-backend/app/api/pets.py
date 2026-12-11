@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 from fastapi import Query
 from app.core.database import get_db
@@ -9,9 +9,16 @@ from app.services.pet_service import (create_pet,delete_pet,get_pet_by_id,update
 
 from app.models.enums import HealthRecordType
 from app.schemas.health_record import HealthRecordResponse, PetHealthHistoryResponse
+from app.schemas.pet_document import PetDocumentResponse
 from app.services.health_record_service import (
     get_health_record_by_id,
     get_pet_health_records_for_customer,
+)
+from app.services.pet_document_service import create_pet_document, list_pet_documents_for_customer
+from app.services.storage_service import (
+    generate_consultation_document_key,
+    get_storage_provider,
+    validate_consultation_document_file,
 )
 
 
@@ -131,3 +138,59 @@ def get_pet_health_record_detail(
     if record is None or record.pet_id != pet_id or record.pet.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Health record not found")
     return record
+
+
+# ==================================================
+# PET DOCUMENTS (lab reports, prescriptions, etc.)
+# ==================================================
+
+
+@router.post(
+    "/{pet_id}/documents",
+    response_model=PetDocumentResponse,
+)
+async def upload_pet_document(
+    pet_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    pet = get_pet_by_id(db, pet_id, current_user.id)
+    if pet is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pet Not Found")
+
+    file_bytes = await file.read()
+    file_type = validate_consultation_document_file(file, file_bytes)
+
+    provider = get_storage_provider()
+    file_url = provider.upload_image(
+        file_bytes=file_bytes,
+        original_filename=file.filename or "document",
+        content_type=file.content_type or "application/octet-stream",
+        storage_key=generate_consultation_document_key(file.content_type or "", folder="pet-documents"),
+        resource_type="image" if file_type == "image" else "auto",
+    )
+
+    return create_pet_document(
+        db=db,
+        pet_id=pet_id,
+        uploaded_by_user_id=current_user.id,
+        file_url=file_url,
+        file_type=file_type,
+        original_filename=file.filename or "document",
+    )
+
+
+@router.get(
+    "/{pet_id}/documents",
+    response_model=list[PetDocumentResponse],
+)
+def list_my_pet_documents(
+    pet_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        return list_pet_documents_for_customer(db, current_user.id, pet_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc).strip("'"))
