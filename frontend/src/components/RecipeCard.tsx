@@ -100,10 +100,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = React.memo(({ product, onAd
               ₹{parseFloat(product.price).toFixed(2)}
             </span>
           </div>
-
-          <p className="text-ink text-sm opacity-80 text-left line-clamp-3 mb-4 leading-relaxed font-body">
-            {product.description || 'Crafted with premium ingredients in small batches, tested over 7 years for ultimate pet health.'}
-          </p>
         </div>
 
         {/* The Signature Ingredient Ledger */}

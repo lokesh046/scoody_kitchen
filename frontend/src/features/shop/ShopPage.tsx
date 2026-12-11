@@ -416,7 +416,7 @@ export default function ShopPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Main categories — vertical list card */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 lg:sticky lg:top-24">
               <div className="bg-paperLight rounded-[16px] border border-cardboard divide-y divide-cardboard divide-opacity-60 overflow-hidden">
                 {!categoriesLoading &&
                   explorerEntries.map((entry) => {
