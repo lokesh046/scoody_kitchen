@@ -17,7 +17,6 @@ import { VersionUpdateToast } from './components/VersionUpdateToast';
 // Route-level code splitting via React.lazy
 const HomePage = lazy(() => import('./features/home/HomePage'));
 const ShopPage = lazy(() => import('./features/shop/ShopPage'));
-const ShopLandingPage = lazy(() => import('./features/shop/ShopLandingPage').then((m) => ({ default: m.ShopLandingPage })));
 const AuthPage = lazy(() => import('./features/auth/AuthPage').then((m) => ({ default: m.AuthPage })));
 const VerifyCallback = lazy(() => import('./features/auth/VerifyCallback').then((m) => ({ default: m.VerifyCallback })));
 const ProductDetailPage = lazy(() => import('./features/products/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
@@ -52,7 +51,7 @@ const DownloadAppPage = lazy(() => import('./components/DownloadAppPage').then((
 
 // The dark landing pages. Their loading screens must be dark too, or every visit flashes a
 // cream screen before the dark hero. Keep this list in sync with the inline script in index.html.
-const DARK_LANDING_PATHS = new Set(['/', '/shop', '/pets', '/consultations', '/recipe-calculator']);
+const DARK_LANDING_PATHS = new Set(['/', '/pets', '/consultations', '/recipe-calculator']);
 const isDarkLandingPath = () =>
   typeof window !== 'undefined' &&
   DARK_LANDING_PATHS.has(window.location.pathname.replace(/\/+$/, '') || '/');
@@ -211,7 +210,7 @@ export default function App() {
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/shop" element={<HideWhenHidden flag="shop_checkout"><ShopLandingPage /></HideWhenHidden>} />
+              <Route path="/shop" element={<HideWhenHidden flag="shop_checkout"><ShopPage /></HideWhenHidden>} />
               <Route path="/shop/app" element={<ShopPage />} />
               <Route path="/recipe-calculator" element={<HideWhenHidden flag="shop_calorie_counter"><RecipeCalculatorPage /></HideWhenHidden>} />
               <Route path="/login" element={<AuthPage />} />
