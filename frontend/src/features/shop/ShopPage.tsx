@@ -374,9 +374,6 @@ export default function ShopPage() {
             <h3 className="font-display text-2xl font-bold text-ink">
               The Product Ledger
             </h3>
-            <p className="font-body text-xs text-ink opacity-70">
-              Browse our small-batch recipes and active nutritional formulas.
-            </p>
           </div>
 
           {/* Search Input */}
