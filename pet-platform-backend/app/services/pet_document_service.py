@@ -49,3 +49,19 @@ def list_pet_documents_for_doctor(db: Session, doctor_id: int, pet_id: int) -> l
     if pet is None or not _verify_doctor_pet_relationship(db, doctor_id, pet_id):
         raise KeyError("Pet or clinical relationship not found")
     return _list_pet_documents(db, pet_id)
+
+
+def delete_pet_document(db: Session, customer_id: int, pet_id: int, document_id: int) -> str:
+    """Deletes the document row and returns its file_url so the caller can also remove the stored file."""
+    pet = db.get(Pet, pet_id)
+    if pet is None or pet.user_id != customer_id:
+        raise KeyError("Pet not found")
+
+    document = db.get(PetDocument, document_id)
+    if document is None or document.pet_id != pet_id:
+        raise KeyError("Document not found")
+
+    file_url = document.file_url
+    db.delete(document)
+    db.commit()
+    return file_url

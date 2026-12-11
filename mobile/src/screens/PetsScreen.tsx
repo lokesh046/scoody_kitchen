@@ -29,6 +29,7 @@ import {
   Paperclip,
   FileType as PdfIcon,
   Image as ImageIcon,
+  Trash2,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -46,6 +47,7 @@ import {
   HealthRecord,
   fetchPetDocuments,
   uploadPetDocument,
+  deletePetDocument,
   PetDocumentResponse,
 } from '../api/pets';
 import { uploadAvatarImage } from '../api/auth';
@@ -114,6 +116,7 @@ export default function PetsScreen({ navigation, route }: any) {
   const [petDocuments, setPetDocuments] = useState<PetDocumentResponse[]>([]);
   const [loadingPetDocuments, setLoadingPetDocuments] = useState(false);
   const [uploadingPetDocument, setUploadingPetDocument] = useState(false);
+  const [deletingDocumentId, setDeletingDocumentId] = useState<number | null>(null);
 
   // Add / Edit Pet Modal State
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
@@ -294,6 +297,28 @@ export default function PetsScreen({ navigation, route }: any) {
       { text: 'Cancel', style: 'cancel' },
     ]);
   }, [currentPet, uploadingPetDocument, loadPetDocuments]);
+
+  const handleDeletePetDocument = useCallback((doc: PetDocumentResponse) => {
+    if (!currentPet || deletingDocumentId) return;
+    Alert.alert('Delete Document', `Remove "${doc.original_filename}"? This cannot be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          setDeletingDocumentId(doc.id);
+          try {
+            await deletePetDocument(currentPet.id, doc.id);
+            setPetDocuments((prev) => prev.filter((d) => d.id !== doc.id));
+          } catch {
+            Alert.alert('Delete Failed', 'Could not delete this document. Please try again.');
+          } finally {
+            setDeletingDocumentId(null);
+          }
+        },
+      },
+    ]);
+  }, [currentPet, deletingDocumentId]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -830,25 +855,40 @@ export default function PetsScreen({ navigation, route }: any) {
                   ) : (
                     <View style={styles.documentsList}>
                       {petDocuments.map((doc) => (
-                        <TouchableOpacity
-                          key={doc.id}
-                          style={styles.documentRow}
-                          onPress={() => Linking.openURL(doc.file_url)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Open ${doc.original_filename}`}
-                        >
-                          {doc.file_type === 'pdf' ? (
-                            <PdfIcon size={16} color={COLORS.brandGold} />
-                          ) : (
-                            <ImageIcon size={16} color={COLORS.brandGold} />
-                          )}
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.documentName} numberOfLines={1}>{doc.original_filename}</Text>
-                            <Text style={styles.documentMeta}>
-                              {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
+                        <View key={doc.id} style={styles.documentRow}>
+                          <TouchableOpacity
+                            style={styles.documentRowOpenArea}
+                            onPress={() => Linking.openURL(doc.file_url)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Open ${doc.original_filename}`}
+                          >
+                            {doc.file_type === 'pdf' ? (
+                              <PdfIcon size={16} color={COLORS.brandGold} />
+                            ) : (
+                              <ImageIcon size={16} color={COLORS.brandGold} />
+                            )}
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.documentName} numberOfLines={1}>{doc.original_filename}</Text>
+                              <Text style={styles.documentMeta}>
+                                {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.documentDeleteBtn}
+                            onPress={() => handleDeletePetDocument(doc)}
+                            disabled={deletingDocumentId === doc.id}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Delete ${doc.original_filename}`}
+                          >
+                            {deletingDocumentId === doc.id ? (
+                              <ActivityIndicator size="small" color={COLORS.accentRed} />
+                            ) : (
+                              <Trash2 size={16} color={COLORS.accentRed} />
+                            )}
+                          </TouchableOpacity>
+                        </View>
                       ))}
                     </View>
                   )}
@@ -1152,12 +1192,21 @@ const styles = StyleSheet.create({
   documentRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
     borderRadius: 12,
+  },
+  documentRowOpenArea: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     padding: 12,
+  },
+  documentDeleteBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   documentName: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   documentMeta: { fontSize: 10.5, fontFamily: FONT_BODY, color: COLORS.textMuted, marginTop: 1 },

@@ -108,3 +108,7 @@ export const fetchPetDocuments = async (petId: number): Promise<PetDocumentRespo
   const response = await apiClient.get(`/pets/${petId}/documents`);
   return response.data;
 };
+
+export const deletePetDocument = async (petId: number, documentId: number): Promise<void> => {
+  await apiClient.delete(`/pets/${petId}/documents/${documentId}`);
+};

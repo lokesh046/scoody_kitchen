@@ -14,7 +14,7 @@ from app.services.health_record_service import (
     get_health_record_by_id,
     get_pet_health_records_for_customer,
 )
-from app.services.pet_document_service import create_pet_document, list_pet_documents_for_customer
+from app.services.pet_document_service import create_pet_document, delete_pet_document, list_pet_documents_for_customer
 from app.services.storage_service import (
     generate_consultation_document_key,
     get_storage_provider,
@@ -194,3 +194,26 @@ def list_my_pet_documents(
         return list_pet_documents_for_customer(db, current_user.id, pet_id)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc).strip("'"))
+
+
+@router.delete(
+    "/{pet_id}/documents/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_my_pet_document(
+    pet_id: int,
+    document_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        file_url = delete_pet_document(db, current_user.id, pet_id, document_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc).strip("'"))
+
+    try:
+        get_storage_provider().delete_image(file_url)
+    except Exception:
+        pass
+
+    return None
