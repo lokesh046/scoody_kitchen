@@ -10,9 +10,12 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Video, CheckCircle2, XCircle, FileText } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import { ArrowLeft, Video, CheckCircle2, XCircle, FileText, Paperclip, FileType as PdfIcon, Image as ImageIcon } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
 import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../../theme/typography';
 import {
@@ -20,7 +23,10 @@ import {
   updateConsultationStatus,
   createHealthRecord,
   joinDoctorConsultation,
+  uploadDoctorConsultationDocument,
+  fetchDoctorConsultationDocuments,
   ConsultationResponse,
+  ConsultationDocumentResponse,
 } from '../../api/doctor';
 
 function formatWhen(iso: string): string {
@@ -46,6 +52,10 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
   const [notes, setNotes] = useState('');
   const [savingNote, setSavingNote] = useState(false);
 
+  const [documents, setDocuments] = useState<ConsultationDocumentResponse[]>([]);
+  const [loadingDocuments, setLoadingDocuments] = useState(false);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
+
   const load = useCallback(async () => {
     if (!consultationId) return;
     setLoading(true);
@@ -59,9 +69,72 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
     }
   }, [consultationId]);
 
+  const loadDocuments = useCallback(async () => {
+    if (!consultationId) return;
+    setLoadingDocuments(true);
+    try {
+      const docs = await fetchDoctorConsultationDocuments(consultationId);
+      setDocuments(docs);
+    } catch {
+      // Non-critical — leave the section showing its empty state
+    } finally {
+      setLoadingDocuments(false);
+    }
+  }, [consultationId]);
+
   useEffect(() => {
     load();
-  }, [load]);
+    loadDocuments();
+  }, [load, loadDocuments]);
+
+  const handleUploadDocument = () => {
+    if (!consultationId || uploadingDocument) return;
+    Alert.alert('Upload Document', 'Share a prescription or lab report', [
+      {
+        text: 'Choose Photo',
+        onPress: async () => {
+          try {
+            const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+            if (res.canceled || !res.assets[0]) return;
+            const asset = res.assets[0];
+            setUploadingDocument(true);
+            await uploadDoctorConsultationDocument(consultationId, {
+              uri: asset.uri,
+              name: asset.fileName || `document-${Date.now()}.jpg`,
+              type: asset.mimeType || 'image/jpeg',
+            });
+            await loadDocuments();
+          } catch {
+            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
+          } finally {
+            setUploadingDocument(false);
+          }
+        },
+      },
+      {
+        text: 'Choose PDF',
+        onPress: async () => {
+          try {
+            const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf'] });
+            if (res.canceled || !res.assets[0]) return;
+            const asset = res.assets[0];
+            setUploadingDocument(true);
+            await uploadDoctorConsultationDocument(consultationId, {
+              uri: asset.uri,
+              name: asset.name || `document-${Date.now()}.pdf`,
+              type: asset.mimeType || 'application/pdf',
+            });
+            await loadDocuments();
+          } catch {
+            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
+          } finally {
+            setUploadingDocument(false);
+          }
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
 
   const handleUpdateStatus = async (status: string) => {
     if (!consultation) return;
@@ -92,6 +165,7 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
         uid: joinData.uid,
         petId: consultation.pet_id,
         petName: consultation.pet?.name,
+        isDoctor: true,
       });
     } catch (err: any) {
       Alert.alert(
@@ -284,6 +358,61 @@ export default function DoctorConsultationDetailScreen({ navigation, route }: an
               </View>
             )}
           </View>
+
+          <View style={styles.noteCard}>
+            <View style={styles.documentsHeader}>
+              <View style={styles.documentsHeaderTitleRow}>
+                <Paperclip size={16} color={COLORS.brandGold} />
+                <Text style={styles.noteToggleText}>Prescriptions & Lab Reports</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.uploadDocBtn}
+                onPress={handleUploadDocument}
+                disabled={uploadingDocument}
+                accessibilityRole="button"
+                accessibilityLabel="Upload a prescription or lab report"
+              >
+                {uploadingDocument ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.uploadDocBtnText}>Upload</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.documentsList}>
+              {loadingDocuments ? (
+                <ActivityIndicator size="small" color={COLORS.coffee} style={{ marginVertical: 12 }} />
+              ) : documents.length === 0 ? (
+                <Text style={styles.documentsEmptyText}>
+                  No documents shared yet. Upload a prescription or the pet parent's lab report here.
+                </Text>
+              ) : (
+                documents.map((doc) => (
+                  <TouchableOpacity
+                    key={doc.id}
+                    style={styles.documentRow}
+                    onPress={() => Linking.openURL(doc.file_url)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${doc.original_filename}`}
+                  >
+                    {doc.file_type === 'pdf' ? (
+                      <PdfIcon size={16} color={COLORS.brandGold} />
+                    ) : (
+                      <ImageIcon size={16} color={COLORS.brandGold} />
+                    )}
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.documentName} numberOfLines={1}>{doc.original_filename}</Text>
+                      <Text style={styles.documentMeta}>
+                        {doc.uploader_role === 'doctor' ? 'You' : 'Pet Parent'} ·{' '}
+                        {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))
+              )}
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -375,4 +504,35 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   saveNoteBtnText: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
+
+  documentsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+  },
+  documentsHeaderTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  uploadDocBtn: {
+    backgroundColor: COLORS.coffee,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    minWidth: 64,
+    alignItems: 'center',
+  },
+  uploadDocBtnText: { fontSize: 11.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
+  documentsList: { paddingHorizontal: 12, paddingBottom: 12, gap: 8 },
+  documentsEmptyText: { fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textMuted, paddingVertical: 6 },
+  documentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.canvas,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 10,
+    padding: 10,
+  },
+  documentName: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
+  documentMeta: { fontSize: 10.5, fontFamily: FONT_BODY, color: COLORS.textMuted, marginTop: 1 },
 });

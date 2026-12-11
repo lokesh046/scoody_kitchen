@@ -183,3 +183,61 @@ export const cancelConsultation = async (id: number): Promise<Consultation> => {
   const response = await apiClient.patch(`/consultations/${id}/cancel`);
   return response.data;
 };
+
+export interface ConsultationDocumentResponse {
+  id: number;
+  consultation_id: number;
+  uploaded_by_user_id: number;
+  uploader_role: 'customer' | 'doctor' | 'admin';
+  file_url: string;
+  file_type: 'pdf' | 'image';
+  original_filename: string;
+  created_at: string;
+}
+
+export interface PickedDocument {
+  uri: string;
+  name: string;
+  type: string;
+}
+
+// Uploads take longer than the app's default short timeout, same reasoning as photo uploads elsewhere.
+const DOCUMENT_UPLOAD = { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 };
+const asDocumentFile = (doc: PickedDocument) => ({ uri: doc.uri, name: doc.name, type: doc.type }) as unknown as Blob;
+
+export const uploadConsultationDocument = async (
+  id: number,
+  doc: PickedDocument
+): Promise<ConsultationDocumentResponse> => {
+  const form = new FormData();
+  form.append('file', asDocumentFile(doc));
+  const response = await apiClient.post(`/consultations/${id}/documents`, form, DOCUMENT_UPLOAD);
+  return response.data;
+};
+
+export const fetchConsultationDocuments = async (id: number): Promise<ConsultationDocumentResponse[]> => {
+  const response = await apiClient.get(`/consultations/${id}/documents`);
+  return response.data;
+};
+
+export interface ConsultationChatMessageResponse {
+  id: number;
+  consultation_id: number;
+  sender_user_id: number;
+  sender_role: 'customer' | 'doctor' | 'admin';
+  message: string;
+  created_at: string;
+}
+
+export const sendConsultationChatMessage = async (
+  id: number,
+  message: string
+): Promise<ConsultationChatMessageResponse> => {
+  const response = await apiClient.post(`/consultations/${id}/chat`, { message });
+  return response.data;
+};
+
+export const fetchConsultationChatMessages = async (id: number): Promise<ConsultationChatMessageResponse[]> => {
+  const response = await apiClient.get(`/consultations/${id}/chat`);
+  return response.data;
+};

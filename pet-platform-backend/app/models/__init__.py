@@ -34,6 +34,8 @@ from app.models.deleted_account_archive import DeletedAccountArchive
 from app.models.vaccination import VaccineSchedule, PetVaccination, VaccinationReminder, PetVaccineDeclaration
 from app.models.doctor_earning import DoctorEarning
 from app.models.enums import DoctorEarningStatus
+from app.models.consultation_document import ConsultationDocument
+from app.models.consultation_chat_message import ConsultationChatMessage
 
 
 __all__ = [
@@ -77,4 +79,6 @@ __all__ = [
     "ProductReview",
     "DoctorEarning",
     "DoctorEarningStatus",
+    "ConsultationDocument",
+    "ConsultationChatMessage",
 ]

@@ -1,11 +1,21 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.websocket_manager import manager
 from app.dependencies.auth import require_roles
 from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.doctor import DoctorResponse, DoctorUpdateSelf
+from app.schemas.consultation_chat import ConsultationChatMessageCreate, ConsultationChatMessageResponse
+from app.schemas.consultation_document import ConsultationDocumentResponse
+from app.services.consultation_chat_service import create_chat_message, get_other_participant_user_id, list_chat_messages
+from app.services.consultation_document_service import create_consultation_document, list_consultation_documents
+from app.services.storage_service import (
+    generate_consultation_document_key,
+    get_storage_provider,
+    validate_consultation_document_file,
+)
 from app.services.doctor_service import (
     get_doctor_by_user_id,
     update_doctor,
@@ -603,3 +613,131 @@ def get_my_earnings_summary_route(
     if doctor is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
     return get_my_earnings_summary(db, doctor.id)
+
+
+# ==========================================================
+# Consultation prescriptions/lab reports and in-call chat —
+# mirrors the customer-side routes in app/api/consultations.py,
+# scoped to this doctor's own consultations.
+# ==========================================================
+
+@router.post(
+    "/consultations/{consultation_id}/documents",
+    response_model=ConsultationDocumentResponse,
+)
+async def upload_doctor_consultation_document(
+    consultation_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.doctor_id != doctor.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    file_bytes = await file.read()
+    file_type = validate_consultation_document_file(file, file_bytes)
+
+    provider = get_storage_provider()
+    file_url = provider.upload_image(
+        file_bytes=file_bytes,
+        original_filename=file.filename or "document",
+        content_type=file.content_type or "application/octet-stream",
+        storage_key=generate_consultation_document_key(file.content_type or ""),
+        resource_type="image" if file_type == "image" else "auto",
+    )
+
+    return create_consultation_document(
+        db=db,
+        consultation_id=consultation_id,
+        uploaded_by_user_id=current_user.id,
+        uploader_role=UserRole.DOCTOR,
+        file_url=file_url,
+        file_type=file_type,
+        original_filename=file.filename or "document",
+    )
+
+
+@router.get(
+    "/consultations/{consultation_id}/documents",
+    response_model=list[ConsultationDocumentResponse],
+)
+def list_doctor_consultation_documents(
+    consultation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.doctor_id != doctor.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    return list_consultation_documents(db, consultation_id)
+
+
+@router.post(
+    "/consultations/{consultation_id}/chat",
+    response_model=ConsultationChatMessageResponse,
+)
+async def send_doctor_consultation_chat_message(
+    consultation_id: int,
+    payload: ConsultationChatMessageCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.doctor_id != doctor.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    chat_message = create_chat_message(
+        db=db,
+        consultation_id=consultation_id,
+        sender_user_id=current_user.id,
+        sender_role=UserRole.DOCTOR,
+        message=payload.message,
+    )
+
+    other_user_id = get_other_participant_user_id(consultation, current_user.id)
+    if other_user_id is not None:
+        await manager.send_personal_message(other_user_id, {
+            "type": "consultation_chat",
+            "consultation_id": consultation_id,
+            "id": chat_message.id,
+            "sender_user_id": chat_message.sender_user_id,
+            "sender_role": chat_message.sender_role.value,
+            "message": chat_message.message,
+            "created_at": chat_message.created_at.isoformat(),
+        })
+
+    return chat_message
+
+
+@router.get(
+    "/consultations/{consultation_id}/chat",
+    response_model=list[ConsultationChatMessageResponse],
+)
+def list_doctor_consultation_chat_messages(
+    consultation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+    if doctor is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor profile not found")
+
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.doctor_id != doctor.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    return list_chat_messages(db, consultation_id)

@@ -9,8 +9,13 @@ import {
   Platform,
   PermissionsAndroid,
   ScrollView,
+  TextInput,
+  KeyboardAvoidingView,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import {
   createAgoraRtcEngine,
   IRtcEngine,
@@ -20,12 +25,29 @@ import {
   RtcSurfaceView,
   IRtcEngineEventHandler,
 } from 'react-native-agora';
-import { X, Video, AlertCircle, FileText, Stethoscope, Clock, MicOff, Mic, VideoOff } from 'lucide-react-native';
+import {
+  X,
+  Video,
+  AlertCircle,
+  FileText,
+  Stethoscope,
+  Clock,
+  MicOff,
+  Mic,
+  VideoOff,
+  SwitchCamera,
+  Paperclip,
+  MessageCircle,
+  Send,
+} from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { FONT_BODY_BOLD } from '../theme/typography';
-import { leaveConsultation } from '../api/consultations';
+import { leaveConsultation, uploadConsultationDocument, sendConsultationChatMessage, fetchConsultationChatMessages, ConsultationChatMessageResponse } from '../api/consultations';
+import { uploadDoctorConsultationDocument, sendDoctorConsultationChatMessage, fetchDoctorConsultationChatMessages } from '../api/doctor';
 import { fetchPetHealthRecords, HealthRecord } from '../api/pets';
 import { useResponsive } from '../hooks/useResponsive';
+import { useAuthStore } from '../store/authStore';
+import { BASE_URL } from '../api/client';
 
 interface VideoCallRouteParams {
   consultationId?: number;
@@ -35,11 +57,14 @@ interface VideoCallRouteParams {
   uid?: number;
   petId?: number;
   petName?: string;
+  isDoctor?: boolean;
 }
 
 export default function VideoCallScreen({ navigation, route }: any) {
-  const { consultationId, agoraAppId, agoraToken, channelName, uid, petId, petName }: VideoCallRouteParams =
+  const { consultationId, agoraAppId, agoraToken, channelName, uid, petId, petName, isDoctor }: VideoCallRouteParams =
     route?.params || {};
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const currentUserId = useAuthStore((state) => state.user?.id);
   const { isTablet, width } = useResponsive();
   // Caps the health-history panel to a comfortable width on tablet instead
   // of a bottom sheet stretched edge-to-edge — the video call stays visible
@@ -58,9 +83,20 @@ export default function VideoCallScreen({ navigation, route }: any) {
   const [historyRecords, setHistoryRecords] = useState<HealthRecord[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ConsultationChatMessageResponse[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoaded, setChatLoaded] = useState(false);
+  const [loadingChat, setLoadingChat] = useState(false);
+  const [hasUnreadChat, setHasUnreadChat] = useState(false);
+  const [sendingChat, setSendingChat] = useState(false);
+  const chatWsRef = useRef<WebSocket | null>(null);
+  const chatScrollRef = useRef<ScrollView | null>(null);
 
   const handleOpenHistory = useCallback(async () => {
     setShowHistory(true);
+    setShowChat(false);
     if (historyLoaded || !petId) return;
     setLoadingHistory(true);
     try {
@@ -73,6 +109,156 @@ export default function VideoCallScreen({ navigation, route }: any) {
       setLoadingHistory(false);
     }
   }, [petId, historyLoaded]);
+
+  // Chat is only available while this screen is open — the socket connects on
+  // mount and is torn down on unmount, same as the Agora engine below.
+  useEffect(() => {
+    if (!accessToken || !consultationId) return;
+    let ws: WebSocket | null = null;
+    let isMounted = true;
+
+    try {
+      const wsUrl = `${BASE_URL.replace(/^http/, 'ws')}/notifications/ws`;
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => {
+        try {
+          ws?.send(JSON.stringify({ type: 'auth', token: accessToken }));
+        } catch {}
+      };
+      ws.onmessage = (event) => {
+        if (!isMounted) return;
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload?.type !== 'consultation_chat' || payload?.consultation_id !== consultationId) return;
+          setChatMessages((prev) => [
+            ...prev,
+            {
+              id: payload.id,
+              consultation_id: payload.consultation_id,
+              sender_user_id: payload.sender_user_id,
+              sender_role: payload.sender_role,
+              message: payload.message,
+              created_at: payload.created_at,
+            },
+          ]);
+          setShowChat((currentlyOpen) => {
+            if (!currentlyOpen) setHasUnreadChat(true);
+            return currentlyOpen;
+          });
+        } catch {}
+      };
+    } catch {}
+
+    chatWsRef.current = ws;
+    return () => {
+      isMounted = false;
+      chatWsRef.current = null;
+      if (ws) {
+        try {
+          ws.close();
+        } catch {}
+      }
+    };
+  }, [accessToken, consultationId]);
+
+  const handleOpenChat = useCallback(async () => {
+    setShowChat(true);
+    setHasUnreadChat(false);
+    setShowHistory(false);
+    if (chatLoaded || !consultationId) return;
+    setLoadingChat(true);
+    try {
+      const messages = isDoctor
+        ? await fetchDoctorConsultationChatMessages(consultationId)
+        : await fetchConsultationChatMessages(consultationId);
+      setChatMessages(messages);
+      setChatLoaded(true);
+    } catch {
+      // Leave the panel showing its empty state; not worth interrupting the call for this
+    } finally {
+      setLoadingChat(false);
+    }
+  }, [consultationId, isDoctor, chatLoaded]);
+
+  const handleSendChat = useCallback(async () => {
+    const text = chatInput.trim();
+    if (!text || !consultationId || sendingChat) return;
+    setSendingChat(true);
+    setChatInput('');
+    try {
+      const sent = isDoctor
+        ? await sendDoctorConsultationChatMessage(consultationId, text)
+        : await sendConsultationChatMessage(consultationId, text);
+      setChatMessages((prev) => [...prev, sent]);
+    } catch {
+      Alert.alert('Message Not Sent', 'Could not send your message. Please try again.');
+      setChatInput(text);
+    } finally {
+      setSendingChat(false);
+    }
+  }, [chatInput, consultationId, isDoctor, sendingChat]);
+
+  const handleUploadDocument = useCallback(() => {
+    if (!consultationId || uploading) return;
+    Alert.alert('Upload Document', 'Share a prescription or lab report', [
+      {
+        text: 'Choose Photo',
+        onPress: async () => {
+          try {
+            const res = await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ['images'],
+              quality: 0.85,
+            });
+            if (res.canceled || !res.assets[0]) return;
+            const asset = res.assets[0];
+            setUploading(true);
+            const doc = {
+              uri: asset.uri,
+              name: asset.fileName || `document-${Date.now()}.jpg`,
+              type: asset.mimeType || 'image/jpeg',
+            };
+            if (isDoctor) {
+              await uploadDoctorConsultationDocument(consultationId, doc);
+            } else {
+              await uploadConsultationDocument(consultationId, doc);
+            }
+            Alert.alert('Uploaded', 'Your document was shared with the consultation.');
+          } catch {
+            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
+          } finally {
+            setUploading(false);
+          }
+        },
+      },
+      {
+        text: 'Choose PDF',
+        onPress: async () => {
+          try {
+            const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf'] });
+            if (res.canceled || !res.assets[0]) return;
+            const asset = res.assets[0];
+            setUploading(true);
+            const doc = {
+              uri: asset.uri,
+              name: asset.name || `document-${Date.now()}.pdf`,
+              type: asset.mimeType || 'application/pdf',
+            };
+            if (isDoctor) {
+              await uploadDoctorConsultationDocument(consultationId, doc);
+            } else {
+              await uploadConsultationDocument(consultationId, doc);
+            }
+            Alert.alert('Uploaded', 'Your document was shared with the consultation.');
+          } catch {
+            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
+          } finally {
+            setUploading(false);
+          }
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }, [consultationId, isDoctor, uploading]);
 
   // Android requires the app to hold CAMERA/RECORD_AUDIO at the OS level before
   // Agora's engine can open either device.
@@ -173,6 +359,10 @@ export default function VideoCallScreen({ navigation, route }: any) {
     engine.muteLocalVideoStream(next);
     setCameraOff(next);
   }, [cameraOff]);
+
+  const switchCamera = useCallback(() => {
+    engineRef.current?.switchCamera();
+  }, []);
 
   if (!agoraAppId || !agoraToken || !channelName || uid == null) {
     return (
@@ -282,6 +472,41 @@ export default function VideoCallScreen({ navigation, route }: any) {
             >
               {cameraOff ? <VideoOff size={20} color="#FFFFFF" /> : <Video size={20} color="#FFFFFF" />}
             </TouchableOpacity>
+            {!cameraOff && (
+              <TouchableOpacity
+                style={styles.controlBtn}
+                onPress={switchCamera}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Switch between front and back camera"
+              >
+                <SwitchCamera size={20} color="#FFFFFF" />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={styles.controlBtn}
+              onPress={handleUploadDocument}
+              disabled={uploading}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Upload a prescription or lab report"
+            >
+              {uploading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Paperclip size={20} color="#FFFFFF" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.controlBtn}
+              onPress={handleOpenChat}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Open consultation chat"
+            >
+              <MessageCircle size={20} color="#FFFFFF" />
+              {hasUnreadChat && <View style={styles.unreadDot} />}
+            </TouchableOpacity>
           </View>
         </View>
       )}
@@ -380,6 +605,85 @@ export default function VideoCallScreen({ navigation, route }: any) {
           </ScrollView>
         </View>
       )}
+
+      {/* In-call chat — only available while this screen is open, same as the call itself */}
+      {showChat && (
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={[styles.chatPanel, { left: historyPanelSideInset, right: historyPanelSideInset }]}
+        >
+          <View style={styles.historyHeader}>
+            <View style={styles.historyHeaderTitleRow}>
+              <MessageCircle size={16} color={COLORS.coffee} />
+              <Text style={styles.historyHeaderTitle}>Chat</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setShowChat(false)}
+              style={styles.historyCloseBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <X size={18} color={COLORS.textCoffee} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            ref={chatScrollRef}
+            style={styles.historyScroll}
+            contentContainerStyle={styles.chatScrollContent}
+            showsVerticalScrollIndicator={false}
+            onContentSizeChange={() => chatScrollRef.current?.scrollToEnd({ animated: true })}
+          >
+            {loadingChat ? (
+              <View style={styles.historyLoadingBox}>
+                <ActivityIndicator size="small" color={COLORS.coffee} />
+                <Text style={styles.historyLoadingText}>Loading chat...</Text>
+              </View>
+            ) : chatMessages.length === 0 ? (
+              <View style={styles.historyEmptyBox}>
+                <MessageCircle size={28} color={COLORS.textLight} />
+                <Text style={styles.historyEmptyText}>
+                  No messages yet. Say hello to get started.
+                </Text>
+              </View>
+            ) : (
+              chatMessages.map((msg) => {
+                const isMine = msg.sender_user_id === currentUserId;
+                return (
+                  <View
+                    key={msg.id}
+                    style={[styles.chatBubbleRow, isMine && styles.chatBubbleRowMine]}
+                  >
+                    <View style={[styles.chatBubble, isMine && styles.chatBubbleMine]}>
+                      <Text style={[styles.chatBubbleText, isMine && styles.chatBubbleTextMine]}>
+                        {msg.message}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })
+            )}
+          </ScrollView>
+
+          <View style={styles.chatInputRow}>
+            <TextInput
+              style={styles.chatInput}
+              value={chatInput}
+              onChangeText={setChatInput}
+              placeholder="Type a message..."
+              placeholderTextColor={COLORS.textLight}
+              multiline
+            />
+            <TouchableOpacity
+              style={styles.chatSendBtn}
+              onPress={handleSendChat}
+              disabled={sendingChat || !chatInput.trim()}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Send size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      )}
     </View>
   );
 }
@@ -453,6 +757,17 @@ const styles = StyleSheet.create({
   },
   controlBtnActive: {
     backgroundColor: '#F87171',
+  },
+  unreadDot: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: COLORS.accentRed,
+    borderWidth: 1.5,
+    borderColor: '#17233D',
   },
   loaderContainer: {
     flex: 1,
@@ -614,5 +929,74 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: COLORS.textMuted,
     lineHeight: 17,
+  },
+  chatPanel: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '55%',
+    backgroundColor: COLORS.canvas,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 16,
+  },
+  chatScrollContent: { padding: 16, gap: 8, paddingBottom: 12 },
+  chatBubbleRow: { flexDirection: 'row', justifyContent: 'flex-start' },
+  chatBubbleRowMine: { justifyContent: 'flex-end' },
+  chatBubble: {
+    maxWidth: '78%',
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  chatBubbleMine: {
+    backgroundColor: COLORS.coffee,
+    borderColor: COLORS.coffee,
+  },
+  chatBubbleText: {
+    fontSize: 13.5,
+    color: COLORS.textCoffee,
+    lineHeight: 18,
+  },
+  chatBubbleTextMine: {
+    color: '#FFFFFF',
+  },
+  chatInputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.kraftBorder,
+  },
+  chatInput: {
+    flex: 1,
+    minHeight: 40,
+    maxHeight: 100,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 13.5,
+    color: COLORS.textCoffee,
+  },
+  chatSendBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.coffee,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

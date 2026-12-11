@@ -15,6 +15,15 @@ ALLOWED_IMAGE_TYPES = {
 # Maximum default file size: 5 MB
 MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 
+# Prescriptions/lab reports: PDFs and photos of physical documents, allowed
+# to run larger than the 5MB image cap above (scanned multi-page reports).
+ALLOWED_CONSULTATION_DOCUMENT_TYPES = {
+    "application/pdf": ("pdf", [b"%PDF"]),
+    "image/jpeg": ("image", [b"\xff\xd8\xff"]),
+    "image/png": ("image", [b"\x89PNG\r\n\x1a\n"]),
+}
+MAX_CONSULTATION_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024
+
 
 class BaseStorageProvider(ABC):
     """Abstract base class for storage providers (S3, Cloudinary, Local, etc.)."""
@@ -25,8 +34,16 @@ class BaseStorageProvider(ABC):
         file_bytes: bytes,
         original_filename: str,
         content_type: str,
+        storage_key: str | None = None,
+        resource_type: str = "image",
     ) -> str:
-        """Uploads image bytes to the storage provider and returns the public image URL."""
+        """Uploads image bytes to the storage provider and returns the public image URL.
+
+        storage_key overrides the provider's own key generation (needed for non-image
+        documents like PDFs, which must keep their real extension). resource_type is
+        Cloudinary-specific ("auto" for a non-image file such as a PDF); local storage
+        ignores it.
+        """
         pass
 
     @abstractmethod
@@ -52,8 +69,10 @@ class LocalStorageProvider(BaseStorageProvider):
         file_bytes: bytes,
         original_filename: str,
         content_type: str,
+        storage_key: str | None = None,
+        resource_type: str = "image",
     ) -> str:
-        key = generate_unique_storage_key(original_filename)
+        key = storage_key or generate_unique_storage_key(original_filename)
         file_path = os.path.join(self.upload_dir, key)
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
@@ -108,16 +127,19 @@ class CloudinaryStorageProvider(BaseStorageProvider):
         file_bytes: bytes,
         original_filename: str,
         content_type: str,
+        storage_key: str | None = None,
+        resource_type: str = "image",
     ) -> str:
         import cloudinary.uploader
 
-        response = cloudinary.uploader.upload(
-            file_bytes,
-            folder="scooby_kitchen",
-            resource_type="image",
-            fetch_format="auto",
-            quality="auto",
-        )
+        upload_kwargs = {"folder": "scooby_kitchen", "resource_type": resource_type}
+        if storage_key:
+            upload_kwargs["public_id"] = storage_key
+        if resource_type == "image":
+            upload_kwargs["fetch_format"] = "auto"
+            upload_kwargs["quality"] = "auto"
+
+        response = cloudinary.uploader.upload(file_bytes, **upload_kwargs)
         url = response.get("secure_url") or response.get("url")
         if not url:
             raise RuntimeError("Cloudinary upload did not return a valid URL.")
@@ -204,3 +226,48 @@ def generate_unique_storage_key(filename: str) -> str:
     if not ext or ext not in [".jpg", ".jpeg", ".png", ".webp"]:
         ext = ".jpg"
     return f"products/{uuid.uuid4().hex}{ext}"
+
+
+def validate_consultation_document_file(
+    file: UploadFile,
+    file_bytes: bytes,
+    max_size: int = MAX_CONSULTATION_DOCUMENT_SIZE_BYTES,
+) -> str:
+    """
+    Validates a prescription/lab-report upload (PDF, JPEG or PNG only) and
+    returns its logical type ('pdf' or 'image') for storage on the record.
+    """
+    if not file_bytes:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File is empty")
+
+    if len(file_bytes) > max_size:
+        max_mb = max_size / (1024 * 1024)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"File size exceeds maximum limit of {max_mb:.1f}MB",
+        )
+
+    content_type = (file.content_type or "").lower()
+    entry = ALLOWED_CONSULTATION_DOCUMENT_TYPES.get(content_type)
+    if entry is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported file type '{content_type}'. Only PDF, PNG, or JPEG are allowed.",
+        )
+
+    file_type, expected_headers = entry
+    if not any(file_bytes.startswith(h) for h in expected_headers):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File content does not match its reported format",
+        )
+
+    return file_type
+
+
+def generate_consultation_document_key(content_type: str) -> str:
+    """Storage key for a prescription/lab report, kept outside the image-only 'products/' tree."""
+    ext = {"application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg"}.get(
+        content_type.lower(), ".jpg"
+    )
+    return f"consultations/{uuid.uuid4().hex}{ext}"

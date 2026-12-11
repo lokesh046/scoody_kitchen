@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.limiter import limiter
+from app.core.websocket_manager import manager
 from app.dependencies.auth import require_roles
 from app.models.enums import ConsultationStatus, UserRole
 from app.models.user import User
@@ -18,6 +19,10 @@ from app.schemas.consultation import (
     DoctorSlotsResponse,
     PaginatedConsultationResponse,
 )
+from app.schemas.consultation_chat import ConsultationChatMessageCreate, ConsultationChatMessageResponse
+from app.schemas.consultation_document import ConsultationDocumentResponse
+from app.services.consultation_chat_service import create_chat_message, get_other_participant_user_id, list_chat_messages
+from app.services.consultation_document_service import create_consultation_document, list_consultation_documents
 from app.services.consultation_service import (
     create_consultation,
     create_consultation_payment_intent,
@@ -28,6 +33,11 @@ from app.services.consultation_service import (
     record_participant_join,
     record_participant_leave,
     update_consultation_status,
+)
+from app.services.storage_service import (
+    generate_consultation_document_key,
+    get_storage_provider,
+    validate_consultation_document_file,
 )
 from app.core.agora_token import generate_agora_token
 
@@ -310,3 +320,109 @@ def cancel_my_consultation(
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.post(
+    "/{consultation_id}/documents",
+    response_model=ConsultationDocumentResponse,
+)
+async def upload_my_consultation_document(
+    consultation_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.CUSTOMER)),
+):
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.customer_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    file_bytes = await file.read()
+    file_type = validate_consultation_document_file(file, file_bytes)
+
+    provider = get_storage_provider()
+    file_url = provider.upload_image(
+        file_bytes=file_bytes,
+        original_filename=file.filename or "document",
+        content_type=file.content_type or "application/octet-stream",
+        storage_key=generate_consultation_document_key(file.content_type or ""),
+        resource_type="image" if file_type == "image" else "auto",
+    )
+
+    return create_consultation_document(
+        db=db,
+        consultation_id=consultation_id,
+        uploaded_by_user_id=current_user.id,
+        uploader_role=UserRole.CUSTOMER,
+        file_url=file_url,
+        file_type=file_type,
+        original_filename=file.filename or "document",
+    )
+
+
+@router.get(
+    "/{consultation_id}/documents",
+    response_model=list[ConsultationDocumentResponse],
+)
+def list_my_consultation_documents(
+    consultation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.CUSTOMER)),
+):
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.customer_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    return list_consultation_documents(db, consultation_id)
+
+
+@router.post(
+    "/{consultation_id}/chat",
+    response_model=ConsultationChatMessageResponse,
+)
+async def send_my_consultation_chat_message(
+    consultation_id: int,
+    payload: ConsultationChatMessageCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.CUSTOMER)),
+):
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.customer_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    chat_message = create_chat_message(
+        db=db,
+        consultation_id=consultation_id,
+        sender_user_id=current_user.id,
+        sender_role=UserRole.CUSTOMER,
+        message=payload.message,
+    )
+
+    other_user_id = get_other_participant_user_id(consultation, current_user.id)
+    if other_user_id is not None:
+        await manager.send_personal_message(other_user_id, {
+            "type": "consultation_chat",
+            "consultation_id": consultation_id,
+            "id": chat_message.id,
+            "sender_user_id": chat_message.sender_user_id,
+            "sender_role": chat_message.sender_role.value,
+            "message": chat_message.message,
+            "created_at": chat_message.created_at.isoformat(),
+        })
+
+    return chat_message
+
+
+@router.get(
+    "/{consultation_id}/chat",
+    response_model=list[ConsultationChatMessageResponse],
+)
+def list_my_consultation_chat_messages(
+    consultation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.CUSTOMER)),
+):
+    consultation = get_consultation_by_id(db, consultation_id)
+    if consultation is None or consultation.customer_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Consultation not found")
+
+    return list_chat_messages(db, consultation_id)

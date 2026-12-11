@@ -276,3 +276,69 @@ export const getMyApplicationStatus = async (): Promise<DoctorApplicationRespons
   const response = await apiClient.get<DoctorApplicationResponse | null>('/doctor-applications/status');
   return response.data;
 };
+
+export interface ConsultationDocumentResponse {
+  id: number;
+  consultation_id: number;
+  uploaded_by_user_id: number;
+  uploader_role: 'customer' | 'doctor' | 'admin';
+  file_url: string;
+  file_type: 'pdf' | 'image';
+  original_filename: string;
+  created_at: string;
+}
+
+export interface PickedDocument {
+  uri: string;
+  name: string;
+  type: string;
+}
+
+// Uploads take longer than the app's default short timeout, same reasoning as photo uploads elsewhere.
+const DOCUMENT_UPLOAD = { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 };
+const asDocumentFile = (doc: PickedDocument) => ({ uri: doc.uri, name: doc.name, type: doc.type }) as unknown as Blob;
+
+export const uploadDoctorConsultationDocument = async (
+  consultationId: number,
+  doc: PickedDocument
+): Promise<ConsultationDocumentResponse> => {
+  const form = new FormData();
+  form.append('file', asDocumentFile(doc));
+  const response = await apiClient.post(
+    `/doctor/consultations/${consultationId}/documents`,
+    form,
+    DOCUMENT_UPLOAD
+  );
+  return response.data;
+};
+
+export const fetchDoctorConsultationDocuments = async (
+  consultationId: number
+): Promise<ConsultationDocumentResponse[]> => {
+  const response = await apiClient.get(`/doctor/consultations/${consultationId}/documents`);
+  return response.data;
+};
+
+export interface ConsultationChatMessageResponse {
+  id: number;
+  consultation_id: number;
+  sender_user_id: number;
+  sender_role: 'customer' | 'doctor' | 'admin';
+  message: string;
+  created_at: string;
+}
+
+export const sendDoctorConsultationChatMessage = async (
+  consultationId: number,
+  message: string
+): Promise<ConsultationChatMessageResponse> => {
+  const response = await apiClient.post(`/doctor/consultations/${consultationId}/chat`, { message });
+  return response.data;
+};
+
+export const fetchDoctorConsultationChatMessages = async (
+  consultationId: number
+): Promise<ConsultationChatMessageResponse[]> => {
+  const response = await apiClient.get(`/doctor/consultations/${consultationId}/chat`);
+  return response.data;
+};
