@@ -385,7 +385,7 @@ export const ProductDetailPage: React.FC = () => {
         <div className="mb-6 pl-4">
           <button
             onClick={() => navigate('/shop/app')}
-            className="font-mono text-[11px] uppercase tracking-wider text-ink opacity-70 hover:opacity-100 flex items-center space-x-1"
+            className="font-body text-[11px] uppercase tracking-wider text-ink opacity-70 hover:opacity-100 flex items-center space-x-1"
           >
             <ArrowLeft className="w-3 h-3" />
             <span>Back to Product Ledger</span>
@@ -407,18 +407,18 @@ export const ProductDetailPage: React.FC = () => {
               />
               {/* Category Tag */}
               {product.category?.name && (
-                <div className="absolute top-4 left-4 bg-paprika text-paperLight font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
+                <div className="absolute top-4 left-4 bg-paprika text-paperLight font-body text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
                   {product.category.name}
                 </div>
               )}
               {/* Deactivated Tag */}
               {!product.is_active && (
-                <div className="absolute top-4 left-4 mt-7 bg-turmeric text-ink font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold shadow-sm animate-pulse">
+                <div className="absolute top-4 left-4 mt-7 bg-turmeric text-ink font-body text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm font-bold shadow-sm animate-pulse">
                   Deactivated
                 </div>
               )}
               {/* Canine Approved Stamp */}
-              <div className="absolute top-4 right-4 bg-turmeric text-paperLight font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm flex items-center space-x-1 shadow-sm">
+              <div className="absolute top-4 right-4 bg-turmeric text-paperLight font-body text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm flex items-center space-x-1 shadow-sm">
                 <Bone className="w-2.5 h-2.5" />
                 <span>Dog Tested</span>
               </div>
@@ -471,14 +471,14 @@ export const ProductDetailPage: React.FC = () => {
             <div className="border border-cardboard border-dashed p-3 rounded-sm flex items-center space-x-2.5 bg-paperLight bg-opacity-40">
               <ShieldCheck className="w-5 h-5 text-paprika shrink-0" />
               <div>
-                <span className="font-mono text-[10px] uppercase font-bold text-paprika block leading-tight">Human-Grade</span>
+                <span className="font-body text-[10px] uppercase font-bold text-paprika block leading-tight">Human-Grade</span>
                 <span className="font-body text-xs text-ink opacity-80 leading-none">100% Sourced Food</span>
               </div>
             </div>
             <div className="border border-cardboard border-dashed p-3 rounded-sm flex items-center space-x-2.5 bg-paperLight bg-opacity-40">
               <Heart className="w-5 h-5 text-paprika shrink-0" />
               <div>
-                <span className="font-mono text-[10px] uppercase font-bold text-paprika block leading-tight">Canine Tested</span>
+                <span className="font-body text-[10px] uppercase font-bold text-paprika block leading-tight">Canine Tested</span>
                 <span className="font-body text-xs text-ink opacity-80 leading-none">Vol. 07 Formula Approved</span>
               </div>
             </div>
@@ -489,7 +489,7 @@ export const ProductDetailPage: React.FC = () => {
         <div className="lg:col-span-6">
           <div className="bg-paperLight border border-cardboard p-8 rounded-sm shadow-md space-y-6 relative overflow-hidden">
             {/* Page Tab */}
-            <div className="absolute top-0 right-8 bg-cardboard bg-opacity-35 text-ink font-mono text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-b-sm border-x border-b border-cardboard font-bold">
+            <div className="absolute top-0 right-8 bg-cardboard bg-opacity-35 text-ink font-body text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-b-sm border-x border-b border-cardboard font-bold">
               RECIPE NO. 0{product.id}
             </div>
 
@@ -521,27 +521,27 @@ export const ProductDetailPage: React.FC = () => {
             )}
 
             <div className="space-y-2">
-              <Eyebrow label="NUTRITIONAL COMPOSITION LEDGER" />
-              <h2 className="font-display font-bold text-3xl text-ink leading-tight">
+              <Eyebrow label="NUTRITIONAL COMPOSITION LEDGER" fontClass="font-body" />
+              <h2 className="font-body font-bold text-3xl text-ink leading-tight">
                 {product.name}
               </h2>
-              
+
               <div className="flex flex-wrap items-center gap-4 pt-1">
-                <span className="font-mono font-bold text-turmeric text-2xl">
+                <span className="font-body font-bold text-turmeric text-2xl">
                   ₹{currentPrice.toFixed(2)}
                 </span>
-                
+
                 {/* Stock Status Badge */}
                 {!product.is_active ? (
-                  <span className="font-mono text-[10px] font-bold text-paprika bg-navy/10 border border-turmeric border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="font-body text-[10px] font-bold text-paprika bg-navy/10 border border-turmeric border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
                     Deactivated
                   </span>
                 ) : isOutOfStock ? (
-                  <span className="font-mono text-[10px] font-bold text-paprika bg-navy/10 border border-paprika border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="font-body text-[10px] font-bold text-paprika bg-navy/10 border border-paprika border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
                     {activeWeight ? `${activeWeight} Sold Out` : 'Out of Stock'}
                   </span>
                 ) : (
-                  <span className="font-mono text-[10px] font-bold text-paprika bg-emerald-50 border border-herb border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                  <span className="font-body text-[10px] font-bold text-paprika bg-emerald-50 border border-herb border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
                     In Stock ({activeVariantStock !== null ? `${activeVariantStock} packs left` : product.available_stock !== null ? `${product.available_stock} packs left` : 'Fresh Batch'})
                   </span>
                 )}
@@ -550,19 +550,19 @@ export const ProductDetailPage: React.FC = () => {
 
             <hr className="border-t border-dashed border-cardboard" />
 
-            {/* Monospace Ingredient Ledger */}
+            {/* Ingredient Ledger */}
             <div className="space-y-3">
-              <span className="font-mono text-[11px] uppercase font-bold text-paprika tracking-wide block">
+              <span className="font-body text-[11px] uppercase font-bold text-paprika tracking-wide block">
                 🐾 Formula Ingredient Breakdown:
               </span>
-              <IngredientLedger ingredients={ingredients} />
+              <IngredientLedger ingredients={ingredients} fontClass="font-body" />
             </div>
 
             <hr className="border-t border-dashed border-cardboard" />
 
             {/* Description */}
             <div className="space-y-2 text-left">
-              <span className="font-mono text-[11px] uppercase font-bold text-paprika tracking-wide block">
+              <span className="font-body text-[11px] uppercase font-bold text-paprika tracking-wide block">
                 Nutritionist Notes:
               </span>
               <p className="font-body text-sm md:text-base text-ink opacity-90 leading-relaxed">
@@ -575,7 +575,7 @@ export const ProductDetailPage: React.FC = () => {
               <>
                 <hr className="border-t border-dashed border-cardboard" />
                 <div className="space-y-3 text-left">
-                  <span className="font-mono text-[11px] uppercase font-bold text-paprika tracking-wide block">
+                  <span className="font-body text-[11px] uppercase font-bold text-paprika tracking-wide block">
                     Pack Size:
                   </span>
                   <div className="flex flex-wrap gap-2.5">
@@ -592,7 +592,7 @@ export const ProductDetailPage: React.FC = () => {
                             setSelectedWeight(opt.weight);
                             setQuantity(1);
                           }}
-                          className={`font-mono text-xs uppercase font-bold px-4 py-2 rounded-sm border transition-all duration-150 relative ${
+                          className={`font-body text-xs uppercase font-bold px-4 py-2 rounded-sm border transition-all duration-150 relative ${
                             isVariantSoldOut
                               ? 'border-cardboard border-dashed text-cardboard bg-paper cursor-not-allowed opacity-50 line-through'
                               : activeWeight === opt.weight
@@ -626,7 +626,7 @@ export const ProductDetailPage: React.FC = () => {
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="font-mono font-bold text-sm px-4 text-ink">
+                <span className="font-body font-bold text-sm px-4 text-ink">
                   {quantity}
                 </span>
                 <button

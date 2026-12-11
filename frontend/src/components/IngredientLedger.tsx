@@ -69,21 +69,24 @@ export const getIngredientsForProduct = (productId: number, productName: string)
 
 interface IngredientLedgerProps {
   ingredients: Ingredient[];
+  // Defaults to the app-wide Ledger Monospace Rule; pass 'font-body' where a
+  // page has deliberately moved off it (e.g. the product detail page).
+  fontClass?: string;
 }
 
-export const IngredientLedger: React.FC<IngredientLedgerProps> = ({ ingredients }) => {
+export const IngredientLedger: React.FC<IngredientLedgerProps> = ({ ingredients, fontClass = 'font-mono' }) => {
   return (
     <div className="border-t border-dashed border-cardboard pt-4 mt-4 text-left">
       {/* Title with letter spacing and trailing rule */}
       <div className="flex items-center space-x-2 mb-3">
-        <span className="font-mono text-[10px] font-bold tracking-widest text-herb uppercase">
+        <span className={`${fontClass} text-[10px] font-bold tracking-widest text-herb uppercase`}>
           INGREDIENT LEDGER
         </span>
         <span className="flex-grow h-[1px] bg-cardboard opacity-50"></span>
       </div>
 
       {/* Ingredient percentages with dotted divider */}
-      <div className="space-y-2 font-mono text-xs">
+      <div className={`space-y-2 ${fontClass} text-xs`}>
         {ingredients.map((ing, idx) => (
           <div key={idx} className="flex justify-between items-end relative overflow-hidden">
             <span className="bg-paperLight pr-2 text-ink z-10 relative">{ing.name}</span>

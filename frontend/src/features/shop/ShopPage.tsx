@@ -177,7 +177,7 @@ function CategoryTabProducts({
               onClick={() => setActiveKey(tab.key)}
               onMouseEnter={() => scheduleTab(tab.key)}
               onMouseLeave={cancelScheduledTab}
-              className={`font-display text-sm font-bold whitespace-nowrap pb-3 border-b-2 transition-colors ${
+              className={`font-body text-sm font-bold whitespace-nowrap pb-3 border-b-2 transition-colors ${
                 (activeKey ?? tabs[0]?.key) === tab.key
                   ? 'text-paprika border-paprika'
                   : 'text-ink/50 border-transparent hover:text-ink'
@@ -413,7 +413,7 @@ export default function ShopPage() {
           className="space-y-5"
           onMouseLeave={cancelScheduledHover}
         >
-          <span className="font-mono text-[11px] uppercase tracking-wider text-paprika font-bold flex items-center">
+          <span className="font-body text-[11px] uppercase tracking-wider text-paprika font-bold flex items-center">
             <PawPrint className="w-3 h-3 mr-1" /> Browse by Category
           </span>
 
@@ -450,7 +450,7 @@ export default function ShopPage() {
                           )}
                         </span>
                         <span
-                          className={`font-display text-sm md:text-base font-bold leading-tight ${
+                          className={`font-body text-sm md:text-base font-bold leading-tight ${
                             isOpen ? 'text-paprika' : 'text-ink'
                           }`}
                         >
