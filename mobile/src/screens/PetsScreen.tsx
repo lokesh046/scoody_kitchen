@@ -12,7 +12,6 @@ import {
   ActivityIndicator,
   RefreshControl,
   Image as RNImage,
-  Linking,
 } from 'react-native';
 import { Image } from 'expo-image';
 import AIDogIcon from '../components/AIDogIcon';
@@ -26,13 +25,8 @@ import {
   Camera,
   Stethoscope,
   FileText,
-  Paperclip,
-  FileType as PdfIcon,
-  Image as ImageIcon,
-  Trash2,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as DocumentPicker from 'expo-document-picker';
 import { useFonts, Outfit_700Bold, Outfit_600SemiBold } from '@expo-google-fonts/outfit';
 import { Quicksand_400Regular, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { COLORS } from '../theme/colors';
@@ -45,10 +39,6 @@ import {
   deletePet,
   fetchPetHealthRecords,
   HealthRecord,
-  fetchPetDocuments,
-  uploadPetDocument,
-  deletePetDocument,
-  PetDocumentResponse,
 } from '../api/pets';
 import { uploadAvatarImage } from '../api/auth';
 import { getOptimizedImageUrl, IMAGE_SIZE } from '../utils/cloudinaryImage';
@@ -61,6 +51,7 @@ import { useResponsive } from '../hooks/useResponsive';
 import ResponsiveContainer from '../components/ResponsiveContainer';
 import { useFeatureFlag, useFeatureFlagFallback } from '../hooks/useFeatureFlag';
 import VaccinationsModal from '../components/vaccination/VaccinationsModal';
+import PetDocumentsModal from '../components/PetDocumentsModal';
 import VaccinationHistoryModal from '../components/vaccination/VaccinationHistoryModal';
 import { fetchVaccinations, type VaccinationOverview } from '../api/vaccinations';
 import { estimateWeightKg } from '../utils/estimateWeight';
@@ -112,11 +103,8 @@ export default function PetsScreen({ navigation, route }: any) {
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [recordsErrorMsg, setRecordsErrorMsg] = useState('');
 
-  // Pet Documents (lab reports, prescriptions, etc.) State
-  const [petDocuments, setPetDocuments] = useState<PetDocumentResponse[]>([]);
-  const [loadingPetDocuments, setLoadingPetDocuments] = useState(false);
-  const [uploadingPetDocument, setUploadingPetDocument] = useState(false);
-  const [deletingDocumentId, setDeletingDocumentId] = useState<number | null>(null);
+  // Pet Documents modal (dedicated page, same pattern as Vaccinations)
+  const [documentsOpen, setDocumentsOpen] = useState(false);
 
   // Add / Edit Pet Modal State
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
@@ -208,19 +196,6 @@ export default function PetsScreen({ navigation, route }: any) {
     }
   }, []);
 
-  const loadPetDocuments = useCallback(async (petId: number) => {
-    setLoadingPetDocuments(true);
-    try {
-      const docs = await fetchPetDocuments(petId);
-      setPetDocuments(docs);
-    } catch (err) {
-      console.log('Error fetching pet documents:', err);
-      setPetDocuments([]);
-    } finally {
-      setLoadingPetDocuments(false);
-    }
-  }, []);
-
   // Initial load
   useEffect(() => {
     loadPets();
@@ -241,93 +216,18 @@ export default function PetsScreen({ navigation, route }: any) {
   useEffect(() => {
     if (currentPet?.id) {
       loadHealthRecords(currentPet.id);
-      loadPetDocuments(currentPet.id);
     } else {
       setHealthRecords([]);
-      setPetDocuments([]);
     }
-  }, [currentPet?.id, loadHealthRecords, loadPetDocuments]);
-
-  const handleUploadPetDocument = useCallback(() => {
-    if (!currentPet || uploadingPetDocument) return;
-    const petId = currentPet.id;
-    Alert.alert('Upload Document', `Share a lab report or other record for ${currentPet.name}`, [
-      {
-        text: 'Choose Photo',
-        onPress: async () => {
-          try {
-            const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
-            if (res.canceled || !res.assets[0]) return;
-            const asset = res.assets[0];
-            setUploadingPetDocument(true);
-            await uploadPetDocument(petId, {
-              uri: asset.uri,
-              name: asset.fileName || `document-${Date.now()}.jpg`,
-              type: asset.mimeType || 'image/jpeg',
-            });
-            await loadPetDocuments(petId);
-          } catch {
-            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
-          } finally {
-            setUploadingPetDocument(false);
-          }
-        },
-      },
-      {
-        text: 'Choose PDF',
-        onPress: async () => {
-          try {
-            const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf'] });
-            if (res.canceled || !res.assets[0]) return;
-            const asset = res.assets[0];
-            setUploadingPetDocument(true);
-            await uploadPetDocument(petId, {
-              uri: asset.uri,
-              name: asset.name || `document-${Date.now()}.pdf`,
-              type: asset.mimeType || 'application/pdf',
-            });
-            await loadPetDocuments(petId);
-          } catch {
-            Alert.alert('Upload Failed', 'Could not upload your document. Please try again.');
-          } finally {
-            setUploadingPetDocument(false);
-          }
-        },
-      },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
-  }, [currentPet, uploadingPetDocument, loadPetDocuments]);
-
-  const handleDeletePetDocument = useCallback((doc: PetDocumentResponse) => {
-    if (!currentPet || deletingDocumentId) return;
-    Alert.alert('Delete Document', `Remove "${doc.original_filename}"? This cannot be undone.`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          setDeletingDocumentId(doc.id);
-          try {
-            await deletePetDocument(currentPet.id, doc.id);
-            setPetDocuments((prev) => prev.filter((d) => d.id !== doc.id));
-          } catch {
-            Alert.alert('Delete Failed', 'Could not delete this document. Please try again.');
-          } finally {
-            setDeletingDocumentId(null);
-          }
-        },
-      },
-    ]);
-  }, [currentPet, deletingDocumentId]);
+  }, [currentPet?.id, loadHealthRecords]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     loadPets(true);
     if (currentPet?.id) {
       loadHealthRecords(currentPet.id);
-      loadPetDocuments(currentPet.id);
     }
-  }, [loadPets, currentPet?.id, loadHealthRecords, loadPetDocuments]);
+  }, [loadPets, currentPet?.id, loadHealthRecords]);
 
   const openAddModal = useCallback(() => {
     setModalMode('add');
@@ -748,6 +648,30 @@ export default function PetsScreen({ navigation, route }: any) {
                   </TouchableOpacity>
                 )}
 
+                {/* Lab Reports & Other Documents — dedicated page, same pattern as Vaccinations */}
+                <TouchableOpacity
+                  style={[styles.aiConsultBtn, { marginTop: 12 }]}
+                  onPress={() => setDocumentsOpen(true)}
+                  activeOpacity={0.88}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Documents for ${currentPet.name}`}
+                >
+                  <View style={styles.aiConsultInner}>
+                    <RNImage
+                      source={require('../../assets/pet/lab-documents.png')}
+                      style={styles.vaccinationIcon}
+                      resizeMode="contain"
+                      accessibilityIgnoresInvertColors
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.aiConsultTitle}>Lab Reports & Documents</Text>
+                      <Text style={styles.aiConsultSubtitle}>
+                        Upload lab reports, prescriptions, and other records — visible to any vet who has consulted with {currentPet.name}.
+                      </Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+
                 {/* Clinical Health Records Timeline */}
                 <View style={styles.recordsSection}>
                   <View style={styles.sectionHeaderRow}>
@@ -815,84 +739,6 @@ export default function PetsScreen({ navigation, route }: any) {
                     </View>
                   )}
                 </View>
-
-                {/* Lab Reports & Other Documents — pet-wide, not tied to a single consultation */}
-                <View style={styles.recordsSection}>
-                  <View style={styles.sectionHeaderRow}>
-                    <View style={styles.sectionHeaderLeft}>
-                      <Paperclip size={18} color={COLORS.brandGold} />
-                      <Text style={styles.sectionHeading}>Lab Reports & Documents</Text>
-                    </View>
-                    <TouchableOpacity
-                      style={styles.uploadDocBtn}
-                      onPress={handleUploadPetDocument}
-                      disabled={uploadingPetDocument}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Upload a document for ${currentPet?.name || 'this pet'}`}
-                    >
-                      {uploadingPetDocument ? (
-                        <ActivityIndicator size="small" color="#FFFFFF" />
-                      ) : (
-                        <Text style={styles.uploadDocBtnText}>Upload</Text>
-                      )}
-                    </TouchableOpacity>
-                  </View>
-
-                  {loadingPetDocuments ? (
-                    <View style={styles.recordsLoadingBox}>
-                      <ActivityIndicator size="small" color={COLORS.coffee} />
-                      <Text style={styles.recordsLoadingText}>Fetching documents...</Text>
-                    </View>
-                  ) : petDocuments.length === 0 ? (
-                    <View style={styles.emptyRecordsCard}>
-                      <Paperclip size={26} color={COLORS.brandGold} />
-                      <Text style={styles.emptyRecordsTitle}>No Documents Yet</Text>
-                      <Text style={styles.emptyRecordsSub}>
-                        Upload a lab report, prescription, or any other record for {currentPet?.name || 'your pet'}.
-                        Any vet who has consulted with {currentPet?.name || 'your pet'} can view these too.
-                      </Text>
-                    </View>
-                  ) : (
-                    <View style={styles.documentsList}>
-                      {petDocuments.map((doc) => (
-                        <View key={doc.id} style={styles.documentRow}>
-                          <TouchableOpacity
-                            style={styles.documentRowOpenArea}
-                            onPress={() => Linking.openURL(doc.file_url)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Open ${doc.original_filename}`}
-                          >
-                            {doc.file_type === 'pdf' ? (
-                              <PdfIcon size={16} color={COLORS.brandGold} />
-                            ) : (
-                              <ImageIcon size={16} color={COLORS.brandGold} />
-                            )}
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.documentName} numberOfLines={1}>{doc.original_filename}</Text>
-                              <Text style={styles.documentMeta}>
-                                {new Date(doc.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.documentDeleteBtn}
-                            onPress={() => handleDeletePetDocument(doc)}
-                            disabled={deletingDocumentId === doc.id}
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Delete ${doc.original_filename}`}
-                          >
-                            {deletingDocumentId === doc.id ? (
-                              <ActivityIndicator size="small" color={COLORS.accentRed} />
-                            ) : (
-                              <Trash2 size={16} color={COLORS.accentRed} />
-                            )}
-                          </TouchableOpacity>
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </View>
               </>
             )}
           </>
@@ -927,6 +773,15 @@ export default function PetsScreen({ navigation, route }: any) {
           dob={currentPet.date_of_birth ? currentPet.date_of_birth.split('T')[0] : null}
           onClose={() => setVaccinationsOpen(false)}
           onFindVet={() => { setVaccinationsOpen(false); setTimeout(() => navigation.navigate('Consult'), 350); }}
+        />
+      )}
+
+      {currentPet && (
+        <PetDocumentsModal
+          visible={documentsOpen}
+          petId={currentPet.id}
+          petName={currentPet.name}
+          onClose={() => setDocumentsOpen(false)}
         />
       )}
 
@@ -1177,39 +1032,6 @@ const styles = StyleSheet.create({
   },
   bookConsultBtnText: { color: '#FFFFFF', fontSize: 12, fontFamily: FONT_BODY_BOLD },
   recordsList: { gap: 10 },
-  uploadDocBtn: {
-    backgroundColor: COLORS.coffee,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    minWidth: 64,
-    minHeight: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  uploadDocBtnText: { fontSize: 11.5, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
-  documentsList: { gap: 10 },
-  documentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.kraftBorder,
-    borderRadius: 12,
-  },
-  documentRowOpenArea: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 12,
-  },
-  documentDeleteBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  documentName: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
-  documentMeta: { fontSize: 10.5, fontFamily: FONT_BODY, color: COLORS.textMuted, marginTop: 1 },
 
   /* AI Vision Scanner Integration Styles */
   visionBannerCard: {
