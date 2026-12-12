@@ -422,8 +422,10 @@ export const ProductDetailPage: React.FC = () => {
 
         {/* Main Recipe Detail Grid */}
         <main className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left pl-4">
-        {/* Left Column - Product Image */}
-        <div className="lg:col-span-6 space-y-4">
+        {/* Left Column - Product Image, pinned alongside the buy box and the
+            info accordion below it -- same sticky pattern as the map on
+            Locate Your Vet */}
+        <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
           <div className="border border-cardboard bg-paperLight p-4 rounded-sm shadow-sm">
             <div className="torn-edge relative w-full aspect-[4/3] bg-paper overflow-hidden border border-cardboard">
               <img
@@ -686,28 +688,10 @@ export const ProductDetailPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
-      </main>
 
-        {/* Product info accordion */}
-        <section className="w-full bg-paper py-10">
-          <div className="max-w-6xl w-full mx-auto px-4 md:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* LEFT: product image, follows along while the accordion scrolls -- same sticky pattern as the map on Locate Your Vet */}
-              <div className="lg:col-span-5 lg:sticky lg:top-24">
-                <div className="torn-edge relative w-full aspect-[4/3] bg-paperLight overflow-hidden border border-cardboard rounded-sm">
-                  <img
-                    src={currentDisplayImage}
-                    alt={product.name}
-                    className={`w-full h-full object-cover ${!product.is_active ? 'grayscale opacity-50' : ''}`}
-                  />
-                </div>
-              </div>
-
-              {/* RIGHT: the accordion */}
-              <div className="lg:col-span-7">
-            <div className="bg-white rounded-lg border border-cardboard divide-y divide-cardboard">
-              {/* Product Overview */}
+          {/* Product info accordion -- same right column as the buy box above, so the single sticky product image on the left spans the full height of both */}
+          <div className="mt-6 bg-white rounded-lg border border-cardboard divide-y divide-cardboard">
+            {/* Product Overview */}
               <div>
                 <button
                   type="button"
@@ -814,13 +798,11 @@ export const ProductDetailPage: React.FC = () => {
                   </dl>
                 )}
               </div>
-            </div>
-              </div>
-            </div>
           </div>
-        </section>
+        </div>
+      </main>
 
-        <IngredientBowlReveal ingredients={ingredients} />
+      <IngredientBowlReveal ingredients={ingredients} />
 
         {/* Pairs Well With This Recipe */}
         {relatedProducts.length > 0 && (
