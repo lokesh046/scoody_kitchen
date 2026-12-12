@@ -5,6 +5,7 @@ import { fetchProductById } from '../../api/products';
 import { useAuthStore } from '../../store/auth';
 import { IngredientLedger, getIngredientsForProduct } from '../../components/IngredientLedger';
 import { Eyebrow } from '../../components/Eyebrow';
+import { IngredientBowlReveal } from '../../components/IngredientBowlReveal';
 import {
   ArrowLeft, Bone, ShoppingCart,
   Minus, Plus, ShieldCheck, Heart, AlertCircle, Clock,
@@ -682,6 +683,8 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
       </main>
+
+        <IngredientBowlReveal ingredients={ingredients} />
 
         {/* Reviews Section */}
         {(() => {
