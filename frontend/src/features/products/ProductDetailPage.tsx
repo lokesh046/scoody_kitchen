@@ -1,15 +1,16 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { fetchProductById } from '../../api/products';
+import { fetchProductById, fetchProducts } from '../../api/products';
 import { useAuthStore } from '../../store/auth';
 import { IngredientLedger, getIngredientsForProduct } from '../../components/IngredientLedger';
 import { Eyebrow } from '../../components/Eyebrow';
 import { IngredientBowlReveal } from '../../components/IngredientBowlReveal';
+import { RecipeCard } from '../../components/RecipeCard';
 import {
   ArrowLeft, Bone, ShoppingCart,
   Minus, Plus, ShieldCheck, Heart, AlertCircle, Clock,
-  Star, Camera, ChevronLeft, ChevronRight, CheckCircle, Trash2, X
+  Star, Camera, ChevronLeft, ChevronRight, ChevronDown, CheckCircle, Trash2, X
 } from 'lucide-react';
 import { useCartStore } from '../../store/cart';
 import { CartDrawer } from '../../components/CartDrawer';
@@ -34,6 +35,7 @@ export const ProductDetailPage: React.FC = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [openInfoSection, setOpenInfoSection] = useState<'overview' | 'description' | 'ingredients' | 'additional' | null>(null);
   const addItem = useCartStore((state) => state.addItem);
   const isShopEnabled = useFeatureFlag('shop_checkout', true);
   const shopFallback = useFeatureFlagFallback('shop_checkout');
@@ -54,6 +56,31 @@ export const ProductDetailPage: React.FC = () => {
     queryFn: () => fetchProductReviews(productId),
     enabled: !isNaN(productId),
   });
+
+  // Query other recipes in the same category, for the "You Might Also Like" row
+  const { data: relatedData } = useQuery({
+    queryKey: ['related-products', product?.category_id],
+    queryFn: () => fetchProducts({ categoryId: product!.category_id, limit: 10 }),
+    enabled: !!product?.category_id,
+  });
+  const relatedProducts = (relatedData?.items || []).filter((item) => item.id !== productId).slice(0, 8);
+
+  const handleRelatedAddToCart = useCallback(async (relatedProductId: number) => {
+    if (!isShopEnabled) return;
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    await addItem(relatedProductId, 1);
+  }, [isShopEnabled, user, navigate, addItem]);
+
+  const relatedOrderingDisabledLabel = isShopEnabled
+    ? undefined
+    : shopFallback === 'coming_soon'
+    ? 'Coming Soon'
+    : shopFallback === 'unavailable'
+    ? 'Unavailable'
+    : undefined;
 
   // Query review eligibility for logged-in user
   const { data: eligibility, refetch: refetchEligibility } = useQuery({
@@ -551,24 +578,115 @@ export const ProductDetailPage: React.FC = () => {
 
             <hr className="border-t border-dashed border-cardboard" />
 
-            {/* Ingredient Ledger */}
-            <div className="space-y-3">
-              <span className="font-body text-[11px] uppercase font-bold text-paprika tracking-wide block">
-                🐾 Formula Ingredient Breakdown:
-              </span>
-              <IngredientLedger ingredients={ingredients} fontClass="font-body" />
-            </div>
+            {/* Product info accordion */}
+            <div className="bg-white rounded-lg border border-cardboard divide-y divide-cardboard">
+              {/* Product Overview */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setOpenInfoSection(openInfoSection === 'overview' ? null : 'overview')}
+                  aria-expanded={openInfoSection === 'overview'}
+                  className="w-full flex items-center justify-between gap-4 px-6 py-6 text-left cursor-pointer"
+                >
+                  <span className="font-display font-bold text-2xl md:text-3xl text-ink">Product Overview</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-6 h-6 shrink-0 text-ink opacity-60 transition-transform duration-200 ${openInfoSection === 'overview' ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {openInfoSection === 'overview' && (
+                  <ul className="px-6 pb-5 font-body text-sm md:text-base text-ink opacity-90 leading-relaxed space-y-1.5 list-disc list-inside">
+                    {product.category?.name && <li>Category: {product.category.name}</li>}
+                    <li>100% Human-Grade Sourced Ingredients</li>
+                    <li>Canine Tested &amp; Approved</li>
+                    {availableWeights.length > 0 && (
+                      <li>Available in: {availableWeights.map((opt: any) => opt.weight).join(', ')}</li>
+                    )}
+                  </ul>
+                )}
+              </div>
 
-            <hr className="border-t border-dashed border-cardboard" />
+              {/* Product Description */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setOpenInfoSection(openInfoSection === 'description' ? null : 'description')}
+                  aria-expanded={openInfoSection === 'description'}
+                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer"
+                >
+                  <span className="font-body font-bold text-base text-ink">Product Description</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-5 h-5 shrink-0 text-ink opacity-60 transition-transform duration-200 ${openInfoSection === 'description' ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {openInfoSection === 'description' && (
+                  <p className="px-6 pb-5 font-body text-sm md:text-base text-ink opacity-90 leading-relaxed">
+                    {product.description || 'Our original slow-cooked formula designed specifically for adult dogs with sensitive skin or digestive issues. Prepared under low heat to capture full nutritional value, containing zero wheat, soy, or corn byproducts.'}
+                  </p>
+                )}
+              </div>
 
-            {/* Description */}
-            <div className="space-y-2 text-left">
-              <span className="font-body text-[11px] uppercase font-bold text-paprika tracking-wide block">
-                Nutritionist Notes:
-              </span>
-              <p className="font-body text-sm md:text-base text-ink opacity-90 leading-relaxed">
-                {product.description || 'Our original slow-cooked formula designed specifically for adult dogs with sensitive skin or digestive issues. Prepared under low heat to capture full nutritional value, containing zero wheat, soy, or corn byproducts.'}
-              </p>
+              {/* Ingredients */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setOpenInfoSection(openInfoSection === 'ingredients' ? null : 'ingredients')}
+                  aria-expanded={openInfoSection === 'ingredients'}
+                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer"
+                >
+                  <span className="font-body font-bold text-base text-ink">Ingredients</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-5 h-5 shrink-0 text-ink opacity-60 transition-transform duration-200 ${openInfoSection === 'ingredients' ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {openInfoSection === 'ingredients' && (
+                  <div className="px-6 pb-5">
+                    <IngredientLedger ingredients={ingredients} fontClass="font-body" />
+                  </div>
+                )}
+              </div>
+
+              {/* Additional Information */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setOpenInfoSection(openInfoSection === 'additional' ? null : 'additional')}
+                  aria-expanded={openInfoSection === 'additional'}
+                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer"
+                >
+                  <span className="font-body font-bold text-base text-ink">Additional Information</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-5 h-5 shrink-0 text-ink opacity-60 transition-transform duration-200 ${openInfoSection === 'additional' ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {openInfoSection === 'additional' && (
+                  <dl className="px-6 pb-5 font-body text-sm text-ink space-y-2">
+                    <div className="flex justify-between gap-4">
+                      <dt className="opacity-70">SKU</dt>
+                      <dd className="font-bold">{product.sku}</dd>
+                    </div>
+                    {product.category?.name && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="opacity-70">Category</dt>
+                        <dd className="font-bold">{product.category.name}</dd>
+                      </div>
+                    )}
+                    {availableWeights.length > 0 && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="opacity-70">Pack Sizes</dt>
+                        <dd className="font-bold text-right">{availableWeights.map((opt: any) => opt.weight).join(', ')}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-4">
+                      <dt className="opacity-70">Storage</dt>
+                      <dd className="font-bold text-right">Keep frozen. Thaw before serving.</dd>
+                    </div>
+                  </dl>
+                )}
+              </div>
             </div>
 
             {/* Pack Size Selector */}
@@ -685,6 +803,28 @@ export const ProductDetailPage: React.FC = () => {
       </main>
 
         <IngredientBowlReveal ingredients={ingredients} />
+
+        {/* Pairs Well With This Recipe */}
+        {relatedProducts.length > 0 && (
+          <section className="w-full bg-paper py-12">
+            <div className="max-w-7xl w-full mx-auto px-4 md:px-8">
+              <h3 className="font-display font-bold text-2xl md:text-3xl text-ink mb-6 text-left">
+                Pairs Well With This Recipe
+              </h3>
+              <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
+                {relatedProducts.map((relatedProduct) => (
+                  <div key={relatedProduct.id} className="w-72 shrink-0 snap-start">
+                    <RecipeCard
+                      product={relatedProduct}
+                      onAddToCart={handleRelatedAddToCart}
+                      orderingDisabledLabel={relatedOrderingDisabledLabel}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Reviews Section */}
         {(() => {
