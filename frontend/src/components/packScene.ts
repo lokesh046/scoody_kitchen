@@ -3,7 +3,12 @@ import { ALL_INGREDIENTS } from '../constants/allIngredients';
 
 const ease = (p: number, start: number, end: number) => THREE.MathUtils.smoothstep(p, start, end);
 
-// The front and back share their boundary. A morph target separates the lips
+// The expanded bottom gusset gives the pouch a flat foot between its panels.
+function footDepth(x: number) {
+  return .29 * Math.pow(Math.max(0, 1 - x*x), .65);
+}
+
+// The front and back meet along their heat-sealed sides. A morph target separates the lips
 // along the torn edge while the heat-sealed sides remain pinched together.
 function pouchPanel(front: boolean, strip: boolean) {
   const geometry = new THREE.PlaneGeometry(2, 2, 80, strip ? 24 : 72);
@@ -18,11 +23,16 @@ function pouchPanel(front: boolean, strip: boolean) {
     const y = strip ? THREE.MathUtils.lerp(seam, 1, v) : THREE.MathUtils.lerp(-1, seam, v);
     const across = Math.max(0, 1-x*x);
     const swell = Math.pow(across, 0.65)*Math.pow(Math.max(0, 1-y*y), 0.56);
-    const crease = 0.038*Math.sin(16*x+7*y)*Math.pow(Math.abs(x), 1.8) + 0.012*Math.cos(28*y+7*x);
+    const edgeDistance = 1 - Math.abs(x);
+    const lowerFold = Math.exp(-Math.pow((y + .88 - edgeDistance*.65)/.065,2));
+    const upperFold = Math.exp(-Math.pow((y - .73 + edgeDistance*.48)/.055,2));
+    const crease = (.014*Math.sin(17*x+5*y) - .087*lowerFold - .055*upperFold)
+      * ease(Math.abs(x), .36, .82);
     const seal = 1 - ease(Math.abs(x), .89, .98);
     const shoulder = 1 - ease(y, .69, .89);
     const ribs = strip ? .005 * Math.sin(v * Math.PI * 12) : 0;
-    const z = side * (swell * (.50 * shoulder + .05) * seal + crease * across + ribs * across);
+    const foot = footDepth(x) * (1-ease(y,-1,-.46));
+    const z = side * ((swell * (.43 * shoulder + .055) + crease)*seal + foot + ribs*across);
     const notch = .032 * Math.max(0, 1 - Math.abs(y - seam) / .025);
     const roundedCorner = .03 * ease(Math.abs(y), .95, 1);
     const px = x * (.90 - .025*Math.cos(y*3) - notch - roundedCorner);
@@ -61,8 +71,21 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
   scene.add(edge);
   const pack = new THREE.Group(), tear = new THREE.Group();
   scene.add(pack); pack.add(tear);
-  const paper = new THREE.MeshStandardMaterial({map:textures[0],roughness:.88,side:THREE.DoubleSide});
-  const gold = new THREE.MeshStandardMaterial({color:0xd8a449, metalness:.48, roughness:.39, side:THREE.DoubleSide});
+  // Small studio softboxes give the dark film and curved foil a reflection
+  // even when the real scene around the transparent canvas is empty.
+  const studioCanvas = document.createElement('canvas');
+  studioCanvas.width = 256; studioCanvas.height = 128;
+  const studio = studioCanvas.getContext('2d')!;
+  studio.fillStyle = '#282724'; studio.fillRect(0,0,256,128);
+  studio.fillStyle = '#fff7e9'; studio.fillRect(23,20,35,68);
+  studio.fillStyle = '#e6edf5'; studio.fillRect(154,30,12,63);
+  studio.fillStyle = '#aaa59e'; studio.fillRect(195,5,48,28);
+  const reflections = new THREE.CanvasTexture(studioCanvas);
+  reflections.mapping = THREE.EquirectangularReflectionMapping;
+  reflections.colorSpace = THREE.SRGBColorSpace;
+  textures[0].anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  const paper = new THREE.MeshStandardMaterial({map:textures[0],envMap:reflections,envMapIntensity:.66,roughness:.60,side:THREE.DoubleSide});
+  const gold = new THREE.MeshStandardMaterial({color:0xd8a449, envMap:reflections, envMapIntensity:1.25, metalness:.72, roughness:.36, side:THREE.DoubleSide});
   const foil = new THREE.MeshStandardMaterial({color:0x141414,metalness:0,roughness:.94,side:THREE.DoubleSide});
   const panels: THREE.Mesh[] = [];
   const ribbons: {geometry: THREE.PlaneGeometry; rest: Float32Array}[] = [];
@@ -76,6 +99,26 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
       if (!strip) panels.push(mesh);
     }
   }
+  const base = new THREE.PlaneGeometry(2,2,80,1);
+  const basePoints = base.attributes.position;
+  for (let i=0; i<basePoints.count; i++) {
+    const x = basePoints.getX(i);
+    basePoints.setXYZ(i, x*(.87-.025*Math.cos(3)), -1.48, basePoints.getY(i)*footDepth(x));
+  }
+  base.computeVertexNormals();
+  pack.add(new THREE.Mesh(base,foil));
+
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = shadowCanvas.height = 128;
+  const ink = shadowCanvas.getContext('2d')!;
+  const falloff = ink.createRadialGradient(64,64,0,64,64,64);
+  falloff.addColorStop(0,'rgba(52,40,24,0.38)');
+  falloff.addColorStop(.48,'rgba(52,40,24,0.17)');
+  falloff.addColorStop(1,'rgba(52,40,24,0)');
+  ink.fillStyle = falloff; ink.fillRect(0,0,128,128);
+  const shadowMap = new THREE.CanvasTexture(shadowCanvas);
+  const shadow = new THREE.Sprite(new THREE.SpriteMaterial({map:shadowMap,depthWrite:false}));
+  scene.add(shadow);
   const foods = textures.slice(1).map((texture,i) => {
     const aspect = texture.image.width/texture.image.height;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(1,aspect),Math.min(1,1/aspect)),
@@ -104,7 +147,11 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
     const packSize = Math.min(1,viewW/3.3);
     pack.scale.setScalar(packSize*(1-.65*settle));
     pack.position.y = -.08 - open*.46 - settle*viewH*.65;
-    pack.rotation.set(.06+.15*open, -.44+.85*ease(p,0,.36)-.56*settle, -.11+.15*open);
+    pack.rotation.set(.035+.15*open, -.38+.79*ease(p,0,.36)-.56*settle, -.015+.055*open);
+    const scale = pack.scale.x;
+    shadow.position.set(.12*scale,pack.position.y-1.48*scale,-.10);
+    shadow.scale.set(2.45*scale,.24*scale,1);
+    shadow.material.opacity = 1-settle;
     for(const panel of panels) panel.morphTargetInfluences![0] = open;
     // Lift the right notch first. The curl travels to the opposite edge
     // before the detached strip drifts away. Scroll progress also drives rewind.
@@ -159,6 +206,7 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
     renderer.render(scene,camera);
   }
   function dispose() {
+    base.dispose(); reflections.dispose(); shadow.material.dispose(); shadowMap.dispose();
     panels.forEach(m=>m.geometry.dispose());
     foods.forEach(({mesh})=>{mesh.geometry.dispose();mesh.material.dispose();});
     ribbons.forEach(({geometry})=>geometry.dispose());

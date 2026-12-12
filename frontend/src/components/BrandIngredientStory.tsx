@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ALL_INGREDIENTS } from '../constants/allIngredients';
 import './packReveal.css';
+import { PackIngredients } from './PackIngredients';
 
 export function BrandIngredientStory() {
   const track = useRef<HTMLElement>(null);
+  const packOrigin = useRef<HTMLSpanElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
@@ -30,6 +32,7 @@ export function BrandIngredientStory() {
       const distance = section.offsetHeight-sticky.offsetHeight;
       const p = Math.max(0,Math.min(1,(top-section.getBoundingClientRect().top)/Math.max(1,distance)));
       scene.draw(p);
+      section.parentElement!.style.setProperty('--mini-pack-opacity',String(Math.min(1,Math.max(0,(p-.78)/.14))));
       section.style.setProperty('--hint-opacity',String(Math.max(0,1-p*7)));
       progress.current!.style.transform = `scaleX(${p})`;
     }
@@ -80,12 +83,16 @@ export function BrandIngredientStory() {
     };
   },[]);
 
-  return <section ref={track} aria-label="Inside the pack" className="pack-story bg-paper" data-mode={mode}>
+  return <div className="pack-journey" data-mode={mode}><section ref={track} aria-label="Inside the pack" className="pack-story bg-paper" data-mode={mode}>
     <div className="pack-stage">
       <div className="pack-copy">
         <img className="pack-wordmark" src="/images/pack-reveal/wordmark.webp" width="4000" height="1057" alt="Hearth & Hound"/>
         <h2>Inside<br/><em>the pack.</em></h2>
         <p>Explore the 14 whole-food ingredients we use across our recipes.</p>
+        <span className="pack-origin" ref={packOrigin} aria-hidden="true"/>
+        {mode === 'still' && <a className="pack-static-link" href="#pack-picker-heading">
+          <img src="/images/pack-reveal/pouch-print.webp" alt="" width="25" height="42"/>View pack details ↓
+        </a>}
         {mode !== 'still' && <span className="pack-guide">↓ &nbsp; Scroll to open</span>}
       </div>
       <div className="pack-canvas" ref={stage} aria-hidden="true"/>
@@ -95,5 +102,7 @@ export function BrandIngredientStory() {
       <a className="pack-skip" href="#product-ledger-heading">Browse recipes <span aria-hidden="true">↘</span></a>
       <div className="pack-progress" aria-hidden="true"><div ref={progress}/></div>
     </div>
-  </section>;
+  </section>
+    <PackIngredients origin={packOrigin} staticView={mode==='still'}/>
+  </div>;
 }
