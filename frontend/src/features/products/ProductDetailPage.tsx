@@ -691,7 +691,21 @@ export const ProductDetailPage: React.FC = () => {
 
         {/* Product info accordion */}
         <section className="w-full bg-paper py-10">
-          <div className="max-w-4xl w-full mx-auto px-4 md:px-8">
+          <div className="max-w-6xl w-full mx-auto px-4 md:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* LEFT: product image, follows along while the accordion scrolls -- same sticky pattern as the map on Locate Your Vet */}
+              <div className="lg:col-span-5 lg:sticky lg:top-24">
+                <div className="torn-edge relative w-full aspect-[4/3] bg-paperLight overflow-hidden border border-cardboard rounded-sm">
+                  <img
+                    src={currentDisplayImage}
+                    alt={product.name}
+                    className={`w-full h-full object-cover ${!product.is_active ? 'grayscale opacity-50' : ''}`}
+                  />
+                </div>
+              </div>
+
+              {/* RIGHT: the accordion */}
+              <div className="lg:col-span-7">
             <div className="bg-white rounded-lg border border-cardboard divide-y divide-cardboard">
               {/* Product Overview */}
               <div>
@@ -799,6 +813,8 @@ export const ProductDetailPage: React.FC = () => {
                     </div>
                   </dl>
                 )}
+              </div>
+            </div>
               </div>
             </div>
           </div>
