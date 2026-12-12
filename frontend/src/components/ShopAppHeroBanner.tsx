@@ -99,14 +99,20 @@ export function ShopAppHeroBanner() {
                   className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
                   draggable={false}
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/60" />
               </>
             )}
 
-            <div className="relative z-10 px-6 py-8 sm:px-10 md:px-14 md:py-10 max-w-xl">
+            <div
+              className={
+                isFull
+                  ? 'relative z-10 w-full px-6 py-8 sm:px-10 md:py-10 text-center flex flex-col items-center'
+                  : 'relative z-10 px-6 py-8 sm:px-10 md:px-14 md:py-10 max-w-xl'
+              }
+            >
               <h1
                 className={`font-display font-black text-3xl sm:text-4xl md:text-5xl leading-tight tracking-tight ${
-                  isFull ? 'text-paperLight' : 'text-ink'
+                  isFull ? 'text-paperLight drop-shadow-lg' : 'text-ink'
                 }`}
               >
                 {slide.title}
@@ -114,7 +120,7 @@ export function ShopAppHeroBanner() {
               {slide.subtitle && (
                 <p
                   className={`font-display font-medium text-xl sm:text-2xl md:text-3xl mt-1 ${
-                    isFull ? 'text-paperLight text-opacity-85' : 'text-ink text-opacity-75'
+                    isFull ? 'text-paperLight text-opacity-85 drop-shadow-lg max-w-2xl' : 'text-ink text-opacity-75'
                   }`}
                 >
                   {slide.subtitle}
