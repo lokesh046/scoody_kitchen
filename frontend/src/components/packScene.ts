@@ -57,7 +57,12 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({alpha:true, antialias:true}); }
   catch (error) { textures.forEach(t => t.dispose()); throw error; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(max-width: 700px)').matches ? 1.25 : 2));
+  // Devices too weak for this already fall back to the static list in
+  // BrandIngredientStory before this renderer is created, so there is no
+  // separate low-res path here -- a 700px-wide phone commonly reports a
+  // devicePixelRatio of 2-3, and halving that made the pouch and the
+  // flying ingredient photos visibly soft.
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   host.appendChild(renderer.domElement);
   textures.forEach(t => { t.colorSpace = THREE.SRGBColorSpace; });
   const scene = new THREE.Scene();
