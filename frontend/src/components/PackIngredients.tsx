@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 // Keep the panel text in print order. The second design only includes a front panel.
 const packs = [
@@ -21,13 +21,8 @@ export function PackIngredients({origin, staticView}: {origin: RefObject<HTMLSpa
   const front = useRef<HTMLImageElement>(null);
   const [selected,setSelected] = useState(0);
   const pack = packs[selected];
-  const [inView, setInView] = useState(false);
-  useEffect(()=>{
-    const observer = new IntersectionObserver(([entry])=>setInView(entry.isIntersecting),{rootMargin:'80px'});
-    observer.observe(dock.current!);
-    return ()=>observer.disconnect();
-  },[]);
-  const preview = '/images/pack-reveal/'+pack.preview+(inView && !staticView ? '-turn.webp' : '-still.webp');
+  const [settled, setSettled] = useState(false);
+  const preview = '/images/pack-reveal/'+pack.preview+(settled && !staticView ? '-turn.webp' : '-still.webp');
   useLayoutEffect(()=>{
     const slot = dock.current!, image = front.current!, marker = origin.current!;
     const story = marker.closest('section')!;
@@ -48,6 +43,7 @@ export function PackIngredients({origin, staticView}: {origin: RefObject<HTMLSpa
       const pinnedY = start.top + Math.max(0,viewport-storyBottom);
       const travel = Math.max(1,target.top-storyBottom + viewport*.58);
       const amount = Math.min(1, Math.max(0,(viewport-storyBottom)/travel));
+      setSettled(amount >= 1);
       const blend = amount*amount*(3-2*amount);
       const scale = start.height/slot.offsetHeight;
       const x = (start.left+start.width/2-target.left-target.width/2)*(1-blend);
