@@ -3611,13 +3611,13 @@ export const AdminDashboard: React.FC = () => {
       {/* Custom Quick Edit Modal */}
       {editingProduct && (
         <div className="fixed inset-0 bg-ink bg-opacity-40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-paperLight border border-cardboard rounded-md shadow-xl max-w-md w-full p-6 space-y-4 animate-fade-in-up relative text-left">
+          <div className="bg-paperLight border border-cardboard rounded-md shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 animate-fade-in-up relative text-left">
             <div className="flex justify-between items-start border-b border-cardboard pb-3">
               <div>
                 <span className="font-mono text-[9px] uppercase tracking-wider text-herb font-bold">Quick Catalog Edit</span>
                 <h4 className="font-display font-bold text-lg text-ink mt-0.5">{editingProduct.name}</h4>
               </div>
-              <button 
+              <button
                 onClick={() => setEditingProduct(null)}
                 className="text-ink opacity-50 hover:opacity-100 font-bold"
               >
@@ -3654,31 +3654,33 @@ export const AdminDashboard: React.FC = () => {
               }} 
               className="space-y-4"
             >
-              <div className="space-y-1.5">
-                <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
-                  Price (INR):
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={editPrice}
-                  onChange={(e) => setEditPrice(e.target.value)}
-                  className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
-                />
-              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                    Price (INR):
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(e.target.value)}
+                    className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
-                  Total Physical Stock:
-                </label>
-                <input
-                  type="number"
-                  required
-                  value={editStock}
-                  onChange={(e) => setEditStock(e.target.value)}
-                  className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
-                />
+                <div className="space-y-1.5">
+                  <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                    Total Physical Stock:
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={editStock}
+                    onChange={(e) => setEditStock(e.target.value)}
+                    className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
+                  />
+                </div>
               </div>
 
               <div className="space-y-1.5">
