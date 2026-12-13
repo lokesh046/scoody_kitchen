@@ -29,6 +29,30 @@ import {
   createInventorySlot
 } from '../../api/productsAdmin';
 import type { CreateProductData, InventoryUpdate } from '../../api/productsAdmin';
+import {
+  WeightVariantsEditor,
+  IngredientRowsEditor,
+  CustomInfoSectionsEditor,
+  weightOptionsToRows,
+  ingredientsToRows,
+  customSectionsToRows,
+  rowsToWeightOptions,
+  rowsToIngredients,
+  rowsToCustomSections,
+  emptyWeightRow,
+  emptyIngredientRow,
+  type WeightVariantRow,
+  type IngredientRow,
+  type CustomSectionRow,
+} from './ProductVariantEditors';
+
+const INFO_SECTION_OPTIONS: { key: string; label: string }[] = [
+  { key: 'overview', label: 'Product Overview' },
+  { key: 'description', label: 'Product Description' },
+  { key: 'ingredients', label: 'Ingredients' },
+  { key: 'additional', label: 'Additional Information' },
+];
+const ALL_INFO_SECTION_KEYS = INFO_SECTION_OPTIONS.map((s) => s.key);
 import { fetchRAGDocuments, uploadRAGDocument, deleteRAGDocument } from '../../api/chatbot';
 import { fetchAllBanners, createBanner, updateBanner, deleteBanner } from '../../api/banners';
 import { fetchAllFaqs, createFaq, updateFaq, deleteFaq } from '../../api/faqs';
@@ -139,8 +163,10 @@ export const AdminDashboard: React.FC = () => {
   const [recipeMainCategoryId, setRecipeMainCategoryId] = useState('');
   const [recipeCategoryId, setRecipeCategoryId] = useState('');
   const [recipeImgUrl, setRecipeImgUrl] = useState('');
-  const [recipeWeightsInput, setRecipeWeightsInput] = useState('');
-  const [recipeIngredientsInput, setRecipeIngredientsInput] = useState('');
+  const [recipeWeightRows, setRecipeWeightRows] = useState<WeightVariantRow[]>([emptyWeightRow()]);
+  const [recipeIngredientRows, setRecipeIngredientRows] = useState<IngredientRow[]>([emptyIngredientRow()]);
+  const [recipeVisibleSections, setRecipeVisibleSections] = useState<string[]>(ALL_INFO_SECTION_KEYS);
+  const [recipeCustomSections, setRecipeCustomSections] = useState<CustomSectionRow[]>([]);
   const [recipeInSlider, setRecipeInSlider] = useState(false);
 
   // Form States - New Category
@@ -219,8 +245,10 @@ export const AdminDashboard: React.FC = () => {
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
   const [editDescription, setEditDescription] = useState('');
-  const [editWeightsInput, setEditWeightsInput] = useState('');
-  const [editIngredientsInput, setEditIngredientsInput] = useState('');
+  const [editWeightRows, setEditWeightRows] = useState<WeightVariantRow[]>([emptyWeightRow()]);
+  const [editIngredientRows, setEditIngredientRows] = useState<IngredientRow[]>([emptyIngredientRow()]);
+  const [editVisibleSections, setEditVisibleSections] = useState<string[]>(ALL_INFO_SECTION_KEYS);
+  const [editCustomSections, setEditCustomSections] = useState<CustomSectionRow[]>([]);
   const [editInSlider, setEditInSlider] = useState(false);
   // Form States - Alert Threshold Modal
   const [editingThresholdProduct, setEditingThresholdProduct] = useState<any | null>(null);
@@ -342,8 +370,10 @@ export const AdminDashboard: React.FC = () => {
       setRecipeSku('');
       setRecipePrice('');
       setRecipeImgUrl('');
-      setRecipeWeightsInput('');
-      setRecipeIngredientsInput('');
+      setRecipeWeightRows([emptyWeightRow()]);
+      setRecipeIngredientRows([emptyIngredientRow()]);
+      setRecipeVisibleSections(ALL_INFO_SECTION_KEYS);
+      setRecipeCustomSections([]);
       setRecipeInSlider(false);
     }
   });
@@ -1431,22 +1461,15 @@ export const AdminDashboard: React.FC = () => {
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (recipeName && recipeSku && recipePrice && recipeCategoryId) {
-                      const parsedOptions = recipeWeightsInput ? recipeWeightsInput.split(',').map(part => {
-                        const pieces = part.split(':').map(s => s.trim());
-                        const w = pieces[0] || '';
-                        const p = pieces[1] ? parseFloat(pieces[1]) : (parseFloat(recipePrice) || 0);
-                        const s = pieces[2] !== undefined && pieces[2] !== '' ? parseInt(pieces[2], 10) : (recipeStock ? parseInt(recipeStock, 10) : undefined);
-                        const mrp = pieces[3] !== undefined && pieces[3] !== '' ? parseFloat(pieces[3]) : undefined;
-                        return {
-                          weight: w,
-                          price: p,
-                          ...(s !== undefined && !isNaN(s) ? { stock: s, reserved: 0 } : {}),
-                          ...(mrp !== undefined && !isNaN(mrp) && mrp > p ? { compare_at_price: mrp } : {})
-                        };
-                      }).filter(opt => opt.weight !== '') : undefined;
+                      const rowsWithFallback = recipeWeightRows.map(r => ({
+                        ...r,
+                        price: r.price || recipePrice,
+                        stock: r.stock || recipeStock,
+                      }));
+                      const parsedOptions = rowsToWeightOptions(rowsWithFallback);
 
                       // Default weight option: if no custom weights are specified, provide default 500g pack
-                      const finalWeightOptions = parsedOptions && parsedOptions.length > 0
+                      const finalWeightOptions = parsedOptions.length > 0
                         ? parsedOptions
                         : [{ weight: '500g', price: parseFloat(recipePrice) || 0, stock: Number(recipeStock) || 10, reserved: 0 }];
 
@@ -1454,13 +1477,8 @@ export const AdminDashboard: React.FC = () => {
                         ? finalWeightOptions.reduce((sum, opt) => sum + (opt.stock || 0), 0)
                         : Number(recipeStock);
 
-                      const parsedIngredients = recipeIngredientsInput ? recipeIngredientsInput.split(',').map(part => {
-                        const pieces = part.split(':').map(s => s.trim());
-                        return {
-                          name: pieces[0] || '',
-                          percentage: pieces[1] ? parseFloat(pieces[1]) : 0
-                        };
-                      }).filter(ing => ing.name !== '') : undefined;
+                      const parsedIngredients = rowsToIngredients(recipeIngredientRows);
+                      const parsedCustomSections = rowsToCustomSections(recipeCustomSections);
 
                       createProductMutation.mutate({
                         name: recipeName,
@@ -1472,6 +1490,8 @@ export const AdminDashboard: React.FC = () => {
                         image_url: recipeImgUrl || undefined,
                         weight_options: finalWeightOptions,
                         ingredients: parsedIngredients && parsedIngredients.length > 0 ? parsedIngredients : undefined,
+                        visible_info_sections: recipeVisibleSections,
+                        custom_info_sections: parsedCustomSections,
                         in_slider: recipeInSlider
                       });
                     }
@@ -1568,19 +1588,44 @@ export const AdminDashboard: React.FC = () => {
                     );
                   })()}
 
-                  <input
-                    placeholder="Custom Weight Options (Weight: Price: Stock: MRP, e.g. 500g: 350: 20: 450, 1kg: 650: 10)"
-                    value={recipeWeightsInput}
-                    onChange={(e) => setRecipeWeightsInput(e.target.value)}
-                    className="bg-paper border border-cardboard w-full p-2.5 text-xs text-ink outline-none font-mono"
-                  />
+                  <div className="space-y-1.5 p-3 border border-cardboard border-dashed rounded-sm bg-paper">
+                    <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                      Pack Sizes (optional -- leave blank for a single default 500g pack)
+                    </label>
+                    <WeightVariantsEditor rows={recipeWeightRows} onChange={setRecipeWeightRows} />
+                  </div>
 
-                  <input
-                    placeholder="Ingredient Ledger (Name: Percentage, e.g. Human-Grade Chicken: 65, Sweet Potato: 15)"
-                    value={recipeIngredientsInput}
-                    onChange={(e) => setRecipeIngredientsInput(e.target.value)}
-                    className="bg-paper border border-cardboard w-full p-2.5 text-xs text-ink outline-none font-mono"
-                  />
+                  <div className="space-y-1.5 p-3 border border-cardboard border-dashed rounded-sm bg-paper">
+                    <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                      Ingredient Ledger (optional)
+                    </label>
+                    <IngredientRowsEditor rows={recipeIngredientRows} onChange={setRecipeIngredientRows} />
+                  </div>
+
+                  <div className="space-y-1.5 p-3 border border-cardboard border-dashed rounded-sm bg-paper">
+                    <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                      Product Page Info Sections
+                    </label>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                      {INFO_SECTION_OPTIONS.map((opt) => (
+                        <label key={opt.key} className="flex items-center gap-1.5 font-mono text-[9px] uppercase font-bold text-ink cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={recipeVisibleSections.includes(opt.key)}
+                            onChange={(e) => setRecipeVisibleSections((prev) =>
+                              e.target.checked ? [...prev, opt.key] : prev.filter((k) => k !== opt.key)
+                            )}
+                            className="w-3.5 h-3.5 border border-cardboard rounded-none bg-paperLight accent-turmeric cursor-pointer"
+                          />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
+                    <label className="font-mono text-[8px] uppercase font-bold text-herb tracking-wide block pt-2">
+                      Custom Sections (optional)
+                    </label>
+                    <CustomInfoSectionsEditor rows={recipeCustomSections} onChange={setRecipeCustomSections} />
+                  </div>
 
                   <input
                     placeholder="Image URL link (optional)"
@@ -1748,17 +1793,11 @@ export const AdminDashboard: React.FC = () => {
                                   setEditingProduct(prod);
                                   setEditPrice(prod.price);
                                   setEditStock(String(prod.available_stock ?? ''));
-                                  setEditWeightsInput(prod.weight_options ? prod.weight_options.map((opt: any) => {
-                                    const parts = [opt.weight, opt.price];
-                                    if (opt.stock !== undefined) parts.push(opt.stock);
-                                    if (opt.compare_at_price !== undefined) {
-                                      if (opt.stock === undefined) parts.push('');
-                                      parts.push(opt.compare_at_price);
-                                    }
-                                    return parts.join(': ');
-                                  }).join(', ') : '');
+                                  setEditWeightRows(weightOptionsToRows(prod.weight_options));
                                   setEditDescription(prod.description || '');
-                                  setEditIngredientsInput(prod.ingredients ? prod.ingredients.map((ing: any) => `${ing.name}: ${ing.percentage}`).join(', ') : '');
+                                  setEditIngredientRows(ingredientsToRows(prod.ingredients));
+                                  setEditVisibleSections(prod.visible_info_sections ?? ALL_INFO_SECTION_KEYS);
+                                  setEditCustomSections(customSectionsToRows(prod.custom_info_sections));
                                   setEditInSlider(prod.in_slider ?? false);
                                 }}
                                 className="font-mono text-[9px] uppercase font-bold tracking-wider text-herb hover:underline"
@@ -1990,17 +2029,11 @@ export const AdminDashboard: React.FC = () => {
                                           setEditingProduct(prod);
                                           setEditPrice(prod.price);
                                           setEditStock(String(prod.available_stock ?? ''));
-                                          setEditWeightsInput(prod.weight_options ? prod.weight_options.map((opt: any) => {
-                                            const parts = [opt.weight, opt.price];
-                                            if (opt.stock !== undefined) parts.push(opt.stock);
-                                            if (opt.compare_at_price !== undefined) {
-                                              if (opt.stock === undefined) parts.push('');
-                                              parts.push(opt.compare_at_price);
-                                            }
-                                            return parts.join(': ');
-                                          }).join(', ') : '');
+                                          setEditWeightRows(weightOptionsToRows(prod.weight_options));
                                           setEditDescription(prod.description || '');
-                                          setEditIngredientsInput(prod.ingredients ? prod.ingredients.map((ing: any) => `${ing.name}: ${ing.percentage}`).join(', ') : '');
+                                          setEditIngredientRows(ingredientsToRows(prod.ingredients));
+                                          setEditVisibleSections(prod.visible_info_sections ?? ALL_INFO_SECTION_KEYS);
+                                          setEditCustomSections(customSectionsToRows(prod.custom_info_sections));
                                           setEditInSlider(prod.in_slider ?? false);
                                         }}
                                         className="font-mono text-[9px] uppercase font-bold tracking-wider text-herb hover:underline cursor-pointer"
@@ -3595,31 +3628,14 @@ export const AdminDashboard: React.FC = () => {
             <form 
               onSubmit={(e) => {
                 e.preventDefault();
-                const parsedOptions = editWeightsInput ? editWeightsInput.split(',').map(part => {
-                  const pieces = part.split(':').map(s => s.trim());
-                  const w = pieces[0] || '';
-                  const p = pieces[1] ? parseFloat(pieces[1]) : 0;
-                  const s = pieces[2] !== undefined && pieces[2] !== '' ? parseInt(pieces[2], 10) : undefined;
-                  const mrp = pieces[3] !== undefined && pieces[3] !== '' ? parseFloat(pieces[3]) : undefined;
-                  return {
-                    weight: w,
-                    price: p,
-                    ...(s !== undefined && !isNaN(s) ? { stock: s, reserved: 0 } : {}),
-                    ...(mrp !== undefined && !isNaN(mrp) && mrp > p ? { compare_at_price: mrp } : {})
-                  };
-                }).filter(opt => opt.weight !== '') : [];
+                const parsedOptions = rowsToWeightOptions(editWeightRows);
 
                 const totalVariantStock = parsedOptions.some(opt => opt.stock !== undefined)
                   ? parsedOptions.reduce((sum, opt) => sum + (opt.stock || 0), 0)
                   : (editStock ? Number(editStock) : undefined);
 
-                const parsedIngredients = editIngredientsInput ? editIngredientsInput.split(',').map(part => {
-                  const pieces = part.split(':').map(s => s.trim());
-                  return {
-                    name: pieces[0] || '',
-                    percentage: pieces[1] ? parseFloat(pieces[1]) : 0
-                  };
-                }).filter(ing => ing.name !== '') : [];
+                const parsedIngredients = rowsToIngredients(editIngredientRows);
+                const parsedCustomSections = rowsToCustomSections(editCustomSections);
 
                 updateProductMutation.mutate({
                   productId: editingProduct.id,
@@ -3629,6 +3645,8 @@ export const AdminDashboard: React.FC = () => {
                     available_stock: totalVariantStock,
                     weight_options: parsedOptions.length > 0 ? parsedOptions : [],
                     ingredients: parsedIngredients,
+                    visible_info_sections: editVisibleSections,
+                    custom_info_sections: parsedCustomSections,
                     in_slider: editInSlider
                   }
                 });
@@ -3676,114 +3694,69 @@ export const AdminDashboard: React.FC = () => {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-baseline">
-                  <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
-                    Pouch Variants (Weight: Price: Stock: MRP, e.g. 1kg: 650: 10: 850, 5kg: 2500: 20):
-                  </label>
-                </div>
-                <input
-                  type="text"
-                  value={editWeightsInput}
-                  onChange={(e) => setEditWeightsInput(e.target.value)}
-                  placeholder="e.g. 1.5 kg: 1000: 20: 1300, 3 kg: 4000: 12, 5 kg: 6000: 10"
-                  className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors font-mono"
-                />
-                <p className="font-mono text-[8px] uppercase text-ink/40">
-                  MRP is optional -- leave it off, or leave Stock blank (e.g. "1kg: 650::850") to skip straight to it.
-                </p>
+              <div className="space-y-1.5 p-3 border border-cardboard border-dashed rounded-sm bg-paper">
+                <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                  Pouch Variants
+                </label>
+                <WeightVariantsEditor rows={editWeightRows} onChange={setEditWeightRows} />
 
                 {/* Quick Add Presets */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
                   <span className="font-mono text-[8px] uppercase text-ink/50 font-bold">Quick append:</span>
                   {[
-                    { label: '+ 5 kg', val: '5 kg: 3000: 10' },
-                    { label: '+ 1 kg', val: '1 kg: 800: 15' },
-                    { label: '+ 2 kg', val: '2 kg: 1500: 12' },
-                    { label: '+ 3 kg', val: '3 kg: 2200: 10' }
+                    { label: '+ 1 kg', weight: '1 kg', price: '800', stock: '15' },
+                    { label: '+ 2 kg', weight: '2 kg', price: '1500', stock: '12' },
+                    { label: '+ 3 kg', weight: '3 kg', price: '2200', stock: '10' },
+                    { label: '+ 5 kg', weight: '5 kg', price: '3000', stock: '10' },
                   ].map((preset) => (
                     <button
                       key={preset.label}
                       type="button"
                       onClick={() => {
-                        setEditWeightsInput(prev => {
-                          const clean = prev ? prev.trim() : '';
-                          if (!clean) return preset.val;
-                          return `${clean}, ${preset.val}`;
+                        setEditWeightRows(prev => {
+                          const blankOnly = prev.length === 1 && prev[0].weight === '' && prev[0].price === '';
+                          const next = { weight: preset.weight, price: preset.price, stock: preset.stock, mrp: '' };
+                          return blankOnly ? [next] : [...prev, next];
                         });
                       }}
-                      className="font-mono text-[9px] px-2 py-0.5 rounded-sm border border-cardboard bg-paper hover:bg-turmeric/20 text-ink transition-colors cursor-pointer"
+                      className="font-mono text-[9px] px-2 py-0.5 rounded-sm border border-cardboard bg-paperLight hover:bg-turmeric/20 text-ink transition-colors cursor-pointer"
                     >
                       {preset.label}
                     </button>
                   ))}
                 </div>
-
-                {/* Live Parsed Preview Chips */}
-                {editWeightsInput.trim() && (
-                  <div className="p-2.5 bg-paper border border-cardboard rounded-sm space-y-1 mt-1.5">
-                    <span className="font-mono text-[8px] uppercase tracking-wider text-ink/50 font-bold block">
-                      Parsed Variant Stock Allocation:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {editWeightsInput.split(',').map(s => s.trim()).filter(Boolean).map((part, idx) => {
-                        const [w, p, s, mrp] = part.split(':').map(x => x?.trim());
-                        const priceNum = parseFloat(p || '0');
-                        const mrpNum = mrp ? parseFloat(mrp) : undefined;
-                        const discountPct = mrpNum && mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : undefined;
-                        return (
-                          <span key={idx} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-paperLight border border-cardboard font-mono text-[10px]">
-                            <span className="font-bold text-herb">{w || 'Size?'}</span>
-                            <span className="text-ink/30">|</span>
-                            <span className="text-ink/70">₹{p || '0'}</span>
-                            {mrpNum !== undefined && (
-                              <>
-                                <span className="text-ink/30 line-through">₹{mrpNum}</span>
-                                {discountPct !== undefined && (
-                                  <span className="font-bold text-herb">{discountPct}% off</span>
-                                )}
-                              </>
-                            )}
-                            <span className="text-ink/30">|</span>
-                            <span className="font-bold text-ink">{s !== undefined && s !== '' ? `${s} stock` : 'no stock'}</span>
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 p-3 border border-cardboard border-dashed rounded-sm bg-paper">
                 <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
-                  Ingredient Ledger (Name: Percentage, e.g. Human-Grade Chicken: 65, Sweet Potato: 15):
+                  Ingredient Ledger
                 </label>
-                <input
-                  type="text"
-                  value={editIngredientsInput}
-                  onChange={(e) => setEditIngredientsInput(e.target.value)}
-                  placeholder="e.g. Human-Grade Chicken: 65, Sweet Potato: 15, Fresh Spinach: 10"
-                  className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors font-mono"
-                />
-                {editIngredientsInput.trim() && (
-                  <div className="p-2.5 bg-paper border border-cardboard rounded-sm space-y-1 mt-1.5">
-                    <span className="font-mono text-[8px] uppercase tracking-wider text-ink/50 font-bold block">
-                      Parsed Ingredient Ledger:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {editIngredientsInput.split(',').map(s => s.trim()).filter(Boolean).map((part, idx) => {
-                        const [n, pct] = part.split(':').map(x => x?.trim());
-                        return (
-                          <span key={idx} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-paperLight border border-cardboard font-mono text-[10px]">
-                            <span className="font-bold text-herb">{n || 'Name?'}</span>
-                            <span className="text-ink/30">|</span>
-                            <span className="font-bold text-ink">{pct || '0'}%</span>
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                <IngredientRowsEditor rows={editIngredientRows} onChange={setEditIngredientRows} />
+              </div>
+
+              <div className="space-y-1.5 p-3 border border-cardboard border-dashed rounded-sm bg-paper">
+                <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                  Product Page Info Sections
+                </label>
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                  {INFO_SECTION_OPTIONS.map((opt) => (
+                    <label key={opt.key} className="flex items-center gap-1.5 font-mono text-[9px] uppercase font-bold text-ink cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={editVisibleSections.includes(opt.key)}
+                        onChange={(e) => setEditVisibleSections((prev) =>
+                          e.target.checked ? [...prev, opt.key] : prev.filter((k) => k !== opt.key)
+                        )}
+                        className="w-3.5 h-3.5 border border-cardboard rounded-none bg-paperLight accent-turmeric cursor-pointer"
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+                <label className="font-mono text-[8px] uppercase font-bold text-herb tracking-wide block pt-2">
+                  Custom Sections
+                </label>
+                <CustomInfoSectionsEditor rows={editCustomSections} onChange={setEditCustomSections} />
               </div>
 
               <div className="flex items-center space-x-2 py-1 select-none">

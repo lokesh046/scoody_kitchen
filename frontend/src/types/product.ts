@@ -32,6 +32,8 @@ export interface ProductResponse {
   images?: ProductImageResponse[];
   weight_options?: { weight: string; price: number | string; compare_at_price?: number | string; stock?: number; reserved?: number }[];
   ingredients?: { name: string; percentage: number }[];
+  visible_info_sections?: string[] | null;
+  custom_info_sections?: { title: string; content: string }[];
   average_rating?: number;
   review_count?: number;
 }

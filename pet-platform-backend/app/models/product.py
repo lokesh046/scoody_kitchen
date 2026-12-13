@@ -77,6 +77,24 @@ class Product(Base):
         default=None,
     )
 
+    # Keys of the built-in info-accordion sections to show on the product
+    # page: "overview", "description", "ingredients", "additional". Null
+    # means "show all" (the default, for every product created before this
+    # existed).
+    visible_info_sections: Mapped[list | None] = mapped_column(
+        JSON,
+        nullable=True,
+        default=None,
+    )
+
+    # Admin-added extra accordion rows, appended after the built-in ones:
+    # [{"title": "...", "content": "..."}, ...]
+    custom_info_sections: Mapped[list | None] = mapped_column(
+        JSON,
+        nullable=True,
+        default=None,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

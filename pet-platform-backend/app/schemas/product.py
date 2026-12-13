@@ -91,6 +91,8 @@ class ProductResponse(BaseModel):
     images: list[ProductImageResponse] = []
     weight_options: list[dict] | None = None
     ingredients: list[dict] | None = None
+    visible_info_sections: list[str] | None = None
+    custom_info_sections: list[dict] | None = None
     average_rating: float = 0.0
     review_count: int = 0
 

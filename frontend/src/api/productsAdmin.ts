@@ -11,6 +11,8 @@ export interface CreateProductData {
   available_stock: number;
   ingredients?: Array<{ name: string; percentage: number }>;
   weight_options?: Array<{ weight: string; price: number | string }>;
+  visible_info_sections?: string[];
+  custom_info_sections?: Array<{ title: string; content: string }>;
   in_slider?: boolean;
 }
 
@@ -40,6 +42,12 @@ export const createProduct = async (productData: CreateProductData): Promise<Pro
   }
   if (productData.ingredients) {
     formData.append('ingredients', JSON.stringify(productData.ingredients));
+  }
+  if (productData.visible_info_sections) {
+    formData.append('visible_info_sections', JSON.stringify(productData.visible_info_sections));
+  }
+  if (productData.custom_info_sections) {
+    formData.append('custom_info_sections', JSON.stringify(productData.custom_info_sections));
   }
   if (productData.in_slider !== undefined) {
     formData.append('in_slider', String(productData.in_slider));
@@ -83,6 +91,12 @@ export const updateProduct = async (
   }
   if (productData.ingredients !== undefined) {
     formData.append('ingredients', JSON.stringify(productData.ingredients));
+  }
+  if (productData.visible_info_sections !== undefined) {
+    formData.append('visible_info_sections', JSON.stringify(productData.visible_info_sections));
+  }
+  if (productData.custom_info_sections !== undefined) {
+    formData.append('custom_info_sections', JSON.stringify(productData.custom_info_sections));
   }
   if (productData.is_active !== undefined) {
     formData.append('is_active', String(productData.is_active));

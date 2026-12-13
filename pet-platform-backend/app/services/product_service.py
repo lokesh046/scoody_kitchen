@@ -23,6 +23,8 @@ def create_product(
     image_url: str | None = None,
     weight_options: list | None = None,
     ingredients: list | None = None,
+    visible_info_sections: list | None = None,
+    custom_info_sections: list | None = None,
 ) -> Product:
 
     category = db.get(Category, product_data.category_id)
@@ -42,6 +44,8 @@ def create_product(
         image_url=image_url,
         weight_options=weight_options,
         ingredients=ingredients,
+        visible_info_sections=visible_info_sections,
+        custom_info_sections=custom_info_sections,
         in_slider=product_data.in_slider,
     )
 
@@ -214,6 +218,8 @@ def update_product(
     image_url: str | None = None,
     weight_options: list | None = None,
     ingredients: list | None = None,
+    visible_info_sections: list | None = None,
+    custom_info_sections: list | None = None,
 ) -> Product:
 
     update_data = product_data.model_dump(
@@ -240,6 +246,12 @@ def update_product(
 
     if ingredients is not None:
         product.ingredients = ingredients
+
+    if visible_info_sections is not None:
+        product.visible_info_sections = visible_info_sections
+
+    if custom_info_sections is not None:
+        product.custom_info_sections = custom_info_sections
 
     db.commit()
     db.refresh(product)

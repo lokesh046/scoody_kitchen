@@ -35,7 +35,7 @@ export const ProductDetailPage: React.FC = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
-  const [openInfoSection, setOpenInfoSection] = useState<'overview' | 'description' | 'ingredients' | 'additional' | null>(null);
+  const [openInfoSection, setOpenInfoSection] = useState<string | null>(null);
   const addItem = useCartStore((state) => state.addItem);
   const isShopEnabled = useFeatureFlag('shop_checkout', true);
   const shopFallback = useFeatureFlagFallback('shop_checkout');
@@ -399,6 +399,11 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   const ingredients = getIngredientsForDisplay(product);
+  // Null/undefined means "show all" -- the default for every product that
+  // existed before per-section visibility was added.
+  const isInfoSectionVisible = (key: string) =>
+    !product.visible_info_sections || product.visible_info_sections.includes(key);
+  const customInfoSections = product.custom_info_sections || [];
   const imageUrl = product.image_url || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="%23FAF6EC"/><path d="M 0,20 L 300,20 M 0,40 L 300,40 M 0,60 L 300,60 M 0,80 L 300,80 M 0,100 L 300,100 M 0,120 L 300,120 M 0,140 L 300,140 M 0,160 L 300,160 M 0,180 L 300,180" stroke="%23C9BB9C" stroke-width="0.5" stroke-dasharray="2,2"/><g transform="translate(110, 45)" fill="none" stroke="%234B6B3A" stroke-width="2"><path d="M10 50 L70 50 L60 25 L20 25 Z" stroke-linejoin="round"/><ellipse cx="40" cy="25" rx="20" ry="5"/><circle cx="35" cy="21" r="2" fill="%234B6B3A"/><circle cx="45" cy="22" r="2.5" fill="%234B6B3A"/><circle cx="40" cy="19" r="1.5" fill="%234B6B3A"/><path d="M 12 10 Q 5 5 0 10 Q -5 15 0 20 Q 5 25 12 20 L 68 20 Q 75 25 80 20 Q 85 15 80 10 Q 75 5 68 10 Z" transform="translate(-5, -20) rotate(-15 40 25)"/></g><text x="50%" y="80%" font-family="monospace" font-size="11" font-weight="bold" fill="%232E2418" dominant-baseline="middle" text-anchor="middle">🐾 HEARTH & ONE 🐾</text><text x="50%" y="90%" font-family="monospace" font-size="9" fill="%234B6B3A" dominant-baseline="middle" text-anchor="middle">Canine Tested Recipe</text></svg>';
   const currentDisplayImage = selectedImage || imageUrl;
   
@@ -728,8 +733,10 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Product info accordion -- same right column as the buy box above, so the single sticky product image on the left spans the full height of both */}
+          {(isInfoSectionVisible('overview') || isInfoSectionVisible('description') || isInfoSectionVisible('ingredients') || isInfoSectionVisible('additional') || customInfoSections.length > 0) && (
           <div className="mt-6 bg-white rounded-lg border border-cardboard divide-y divide-cardboard">
             {/* Product Overview */}
+            {isInfoSectionVisible('overview') && (
               <div>
                 <button
                   type="button"
@@ -754,8 +761,10 @@ export const ProductDetailPage: React.FC = () => {
                   </ul>
                 )}
               </div>
+            )}
 
-              {/* Product Description */}
+            {/* Product Description */}
+            {isInfoSectionVisible('description') && (
               <div>
                 <button
                   type="button"
@@ -775,8 +784,10 @@ export const ProductDetailPage: React.FC = () => {
                   </p>
                 )}
               </div>
+            )}
 
-              {/* Ingredients */}
+            {/* Ingredients */}
+            {isInfoSectionVisible('ingredients') && (
               <div>
                 <button
                   type="button"
@@ -796,8 +807,10 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                 )}
               </div>
+            )}
 
-              {/* Additional Information */}
+            {/* Additional Information */}
+            {isInfoSectionVisible('additional') && (
               <div>
                 <button
                   type="button"
@@ -836,7 +849,35 @@ export const ProductDetailPage: React.FC = () => {
                   </dl>
                 )}
               </div>
+            )}
+
+            {/* Admin-added custom sections */}
+            {customInfoSections.map((section, idx) => {
+              const key = `custom-${idx}`;
+              return (
+                <div key={key}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenInfoSection(openInfoSection === key ? null : key)}
+                    aria-expanded={openInfoSection === key}
+                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer"
+                  >
+                    <span className="font-body font-bold text-base text-ink">{section.title}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-5 h-5 shrink-0 text-ink opacity-60 transition-transform duration-200 ${openInfoSection === key ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {openInfoSection === key && (
+                    <p className="px-6 pb-5 font-body text-sm md:text-base text-ink opacity-90 leading-relaxed whitespace-pre-line">
+                      {section.content}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
+          )}
         </div>
       </main>
 

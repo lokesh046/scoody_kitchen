@@ -159,6 +159,8 @@ async def create_new_product(
     available_stock: int | None = Form(None),
     weight_options: str | None = Form(None),
     ingredients: str | None = Form(None),
+    visible_info_sections: str | None = Form(None),
+    custom_info_sections: str | None = Form(None),
     in_slider: bool = Form(False),
     image: UploadFile | None = File(None),
     db: Session = Depends(get_db),
@@ -206,6 +208,30 @@ async def create_new_product(
                 detail=f"Invalid ingredients format: {e}"
             )
 
+    parsed_visible_sections = None
+    if visible_info_sections is not None:
+        try:
+            parsed_visible_sections = json.loads(visible_info_sections)
+            if not isinstance(parsed_visible_sections, list):
+                raise ValueError("visible_info_sections must be a list of section keys")
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid visible_info_sections format: {e}"
+            )
+
+    parsed_custom_sections = None
+    if custom_info_sections is not None:
+        try:
+            parsed_custom_sections = json.loads(custom_info_sections)
+            if not isinstance(parsed_custom_sections, list):
+                raise ValueError("custom_info_sections must be a list of {title, content} entries")
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid custom_info_sections format: {e}"
+            )
+
     final_image_url = image_url
     storage_provider = None
 
@@ -226,6 +252,8 @@ async def create_new_product(
             image_url=final_image_url,
             weight_options=parsed_weight_options,
             ingredients=parsed_ingredients,
+            visible_info_sections=parsed_visible_sections,
+            custom_info_sections=parsed_custom_sections,
         )
         
         # Create corresponding inventory record if stock is specified
@@ -281,6 +309,8 @@ async def update_existing_product(
     available_stock: int | None = Form(None),
     weight_options: str | None = Form(None),
     ingredients: str | None = Form(None),
+    visible_info_sections: str | None = Form(None),
+    custom_info_sections: str | None = Form(None),
     in_slider: bool | None = Form(None),
     image: UploadFile | None = File(None),
     db: Session = Depends(get_db),
@@ -332,6 +362,30 @@ async def update_existing_product(
                 detail=f"Invalid ingredients format: {e}"
             )
 
+    parsed_visible_sections = None
+    if visible_info_sections is not None:
+        try:
+            parsed_visible_sections = json.loads(visible_info_sections)
+            if not isinstance(parsed_visible_sections, list):
+                raise ValueError("visible_info_sections must be a list of section keys")
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid visible_info_sections format: {e}"
+            )
+
+    parsed_custom_sections = None
+    if custom_info_sections is not None:
+        try:
+            parsed_custom_sections = json.loads(custom_info_sections)
+            if not isinstance(parsed_custom_sections, list):
+                raise ValueError("custom_info_sections must be a list of {title, content} entries")
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid custom_info_sections format: {e}"
+            )
+
     update_dict = {}
     if category_id is not None:
         update_dict["category_id"] = category_id
@@ -372,6 +426,8 @@ async def update_existing_product(
             image_url=final_image_url,
             weight_options=parsed_weight_options,
             ingredients=parsed_ingredients,
+            visible_info_sections=parsed_visible_sections,
+            custom_info_sections=parsed_custom_sections,
         )
 
         # Update or create corresponding inventory record
