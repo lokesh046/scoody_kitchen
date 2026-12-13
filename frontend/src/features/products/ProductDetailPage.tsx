@@ -225,12 +225,19 @@ export const ProductDetailPage: React.FC = () => {
   const effectiveMaxStock = activeVariantStock !== null ? activeVariantStock : (product?.available_stock ?? 99);
 
   let currentPrice = product ? parseFloat(product.price) : 0;
+  let currentCompareAtPrice: number | null = null;
   if (product && activeWeight && availableWeights.length > 0) {
     const match = availableWeights.find((opt: any) => opt.weight === activeWeight);
     if (match) {
       currentPrice = parseFloat(String(match.price));
+      if (match.compare_at_price !== undefined && match.compare_at_price !== null) {
+        currentCompareAtPrice = parseFloat(String(match.compare_at_price));
+      }
     }
   }
+  const currentDiscountPercent = currentCompareAtPrice && currentCompareAtPrice > currentPrice
+    ? Math.round(((currentCompareAtPrice - currentPrice) / currentCompareAtPrice) * 100)
+    : null;
 
   const handleIncrement = () => {
     if (effectiveMaxStock !== null && effectiveMaxStock !== undefined) {
@@ -551,15 +558,34 @@ export const ProductDetailPage: React.FC = () => {
             )}
 
             <div className="space-y-2">
-              <Eyebrow label="NUTRITIONAL COMPOSITION LEDGER" fontClass="font-body" />
+              <div className="flex items-start justify-between gap-3">
+                <Eyebrow label="NUTRITIONAL COMPOSITION LEDGER" fontClass="font-body" />
+                {!!product.review_count && product.review_count > 0 && (
+                  <span className="shrink-0 inline-flex items-center gap-1 font-body text-[11px] font-bold text-ink bg-paper border border-cardboard px-2 py-0.5 rounded-full">
+                    <Star className="w-3 h-3 fill-turmeric text-turmeric" />
+                    {(product.average_rating || 0).toFixed(1)}
+                  </span>
+                )}
+              </div>
               <h2 className="font-body font-bold text-3xl text-ink leading-tight">
                 {product.name}
               </h2>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <span className="font-body font-bold text-turmeric text-2xl">
                   ₹{currentPrice.toFixed(2)}
                 </span>
+
+                {currentDiscountPercent !== null && (
+                  <>
+                    <span className="font-body text-sm text-ink opacity-50 line-through">
+                      ₹{currentCompareAtPrice!.toFixed(2)}
+                    </span>
+                    <span className="font-body text-[10px] font-bold text-herb bg-emerald-50 border border-herb border-opacity-35 px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                      {currentDiscountPercent}% Off
+                    </span>
+                  </>
+                )}
 
                 {/* Stock Status Badge */}
                 {!product.is_active ? (
@@ -591,6 +617,13 @@ export const ProductDetailPage: React.FC = () => {
                       const variantStock = opt.stock !== undefined ? Math.max(0, Number(opt.stock) - Number(opt.reserved || 0)) : null;
                       const isVariantSoldOut = variantStock !== null && variantStock === 0;
                       const isLowStock = variantStock !== null && variantStock > 0 && variantStock <= 3;
+                      const optPrice = parseFloat(String(opt.price));
+                      const optMrp = opt.compare_at_price !== undefined && opt.compare_at_price !== null
+                        ? parseFloat(String(opt.compare_at_price))
+                        : null;
+                      const optDiscount = optMrp && optMrp > optPrice
+                        ? Math.round(((optMrp - optPrice) / optMrp) * 100)
+                        : null;
 
                       return (
                         <button
@@ -608,6 +641,11 @@ export const ProductDetailPage: React.FC = () => {
                               : 'border-cardboard text-ink opacity-80 hover:opacity-100 hover:border-ink bg-paper cursor-pointer'
                           }`}
                         >
+                          {optDiscount !== null && (
+                            <span className="absolute -top-2 -right-2 bg-herb text-paper text-[8px] font-bold px-1.5 py-0.5 rounded-full leading-none normal-case">
+                              {optDiscount}% off
+                            </span>
+                          )}
                           <span>{opt.weight}</span>
                           {isVariantSoldOut ? (
                             <span className="text-[7px] text-paprika block font-normal no-underline uppercase">Sold Out</span>
@@ -808,7 +846,7 @@ export const ProductDetailPage: React.FC = () => {
         {relatedProducts.length > 0 && (
           <section className="w-full bg-paper py-12">
             <div className="max-w-7xl w-full mx-auto px-4 md:px-8">
-              <h3 className="font-display font-bold text-2xl md:text-3xl text-ink mb-6 text-left">
+              <h3 className="font-display font-bold text-2xl md:text-3xl text-ink mb-6 text-center">
                 Pairs Well With This Recipe
               </h3>
               <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">

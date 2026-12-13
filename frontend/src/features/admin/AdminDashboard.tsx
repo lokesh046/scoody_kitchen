@@ -1432,10 +1432,12 @@ export const AdminDashboard: React.FC = () => {
                         const w = pieces[0] || '';
                         const p = pieces[1] ? parseFloat(pieces[1]) : (parseFloat(recipePrice) || 0);
                         const s = pieces[2] !== undefined && pieces[2] !== '' ? parseInt(pieces[2], 10) : (recipeStock ? parseInt(recipeStock, 10) : undefined);
+                        const mrp = pieces[3] !== undefined && pieces[3] !== '' ? parseFloat(pieces[3]) : undefined;
                         return {
                           weight: w,
                           price: p,
-                          ...(s !== undefined && !isNaN(s) ? { stock: s, reserved: 0 } : {})
+                          ...(s !== undefined && !isNaN(s) ? { stock: s, reserved: 0 } : {}),
+                          ...(mrp !== undefined && !isNaN(mrp) && mrp > p ? { compare_at_price: mrp } : {})
                         };
                       }).filter(opt => opt.weight !== '') : undefined;
 
@@ -1554,7 +1556,7 @@ export const AdminDashboard: React.FC = () => {
                   })()}
 
                   <input
-                    placeholder="Custom Weight Options (e.g. 500g: 350: 20, 1kg: 650: 10, 5kg: 2800: 3)"
+                    placeholder="Custom Weight Options (Weight: Price: Stock: MRP, e.g. 500g: 350: 20: 450, 1kg: 650: 10)"
                     value={recipeWeightsInput}
                     onChange={(e) => setRecipeWeightsInput(e.target.value)}
                     className="bg-paper border border-cardboard w-full p-2.5 text-xs text-ink outline-none font-mono"
@@ -1726,7 +1728,15 @@ export const AdminDashboard: React.FC = () => {
                                   setEditingProduct(prod);
                                   setEditPrice(prod.price);
                                   setEditStock(String(prod.available_stock ?? ''));
-                                  setEditWeightsInput(prod.weight_options ? prod.weight_options.map((opt: any) => `${opt.weight}: ${opt.price}`).join(', ') : '');
+                                  setEditWeightsInput(prod.weight_options ? prod.weight_options.map((opt: any) => {
+                                    const parts = [opt.weight, opt.price];
+                                    if (opt.stock !== undefined) parts.push(opt.stock);
+                                    if (opt.compare_at_price !== undefined) {
+                                      if (opt.stock === undefined) parts.push('');
+                                      parts.push(opt.compare_at_price);
+                                    }
+                                    return parts.join(': ');
+                                  }).join(', ') : '');
                                   setEditInSlider(prod.in_slider ?? false);
                                 }}
                                 className="font-mono text-[9px] uppercase font-bold tracking-wider text-herb hover:underline"
@@ -3565,10 +3575,12 @@ export const AdminDashboard: React.FC = () => {
                   const w = pieces[0] || '';
                   const p = pieces[1] ? parseFloat(pieces[1]) : 0;
                   const s = pieces[2] !== undefined && pieces[2] !== '' ? parseInt(pieces[2], 10) : undefined;
+                  const mrp = pieces[3] !== undefined && pieces[3] !== '' ? parseFloat(pieces[3]) : undefined;
                   return {
                     weight: w,
                     price: p,
-                    ...(s !== undefined && !isNaN(s) ? { stock: s, reserved: 0 } : {})
+                    ...(s !== undefined && !isNaN(s) ? { stock: s, reserved: 0 } : {}),
+                    ...(mrp !== undefined && !isNaN(mrp) && mrp > p ? { compare_at_price: mrp } : {})
                   };
                 }).filter(opt => opt.weight !== '') : [];
 
@@ -3619,16 +3631,19 @@ export const AdminDashboard: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-baseline">
                   <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
-                    Pouch Variants (Weight: Price: Stock, e.g. 1kg: 650: 10, 5kg: 2500: 20):
+                    Pouch Variants (Weight: Price: Stock: MRP, e.g. 1kg: 650: 10: 850, 5kg: 2500: 20):
                   </label>
                 </div>
                 <input
                   type="text"
                   value={editWeightsInput}
                   onChange={(e) => setEditWeightsInput(e.target.value)}
-                  placeholder="e.g. 1.5 kg: 1000: 20, 3 kg: 4000: 12, 5 kg: 6000: 10"
+                  placeholder="e.g. 1.5 kg: 1000: 20: 1300, 3 kg: 4000: 12, 5 kg: 6000: 10"
                   className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors font-mono"
                 />
+                <p className="font-mono text-[8px] uppercase text-ink/40">
+                  MRP is optional -- leave it off, or leave Stock blank (e.g. "1kg: 650::850") to skip straight to it.
+                </p>
 
                 {/* Quick Add Presets */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
@@ -3664,12 +3679,23 @@ export const AdminDashboard: React.FC = () => {
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {editWeightsInput.split(',').map(s => s.trim()).filter(Boolean).map((part, idx) => {
-                        const [w, p, s] = part.split(':').map(x => x?.trim());
+                        const [w, p, s, mrp] = part.split(':').map(x => x?.trim());
+                        const priceNum = parseFloat(p || '0');
+                        const mrpNum = mrp ? parseFloat(mrp) : undefined;
+                        const discountPct = mrpNum && mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : undefined;
                         return (
                           <span key={idx} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-paperLight border border-cardboard font-mono text-[10px]">
                             <span className="font-bold text-herb">{w || 'Size?'}</span>
                             <span className="text-ink/30">|</span>
                             <span className="text-ink/70">₹{p || '0'}</span>
+                            {mrpNum !== undefined && (
+                              <>
+                                <span className="text-ink/30 line-through">₹{mrpNum}</span>
+                                {discountPct !== undefined && (
+                                  <span className="font-bold text-herb">{discountPct}% off</span>
+                                )}
+                              </>
+                            )}
                             <span className="text-ink/30">|</span>
                             <span className="font-bold text-ink">{s !== undefined && s !== '' ? `${s} stock` : 'no stock'}</span>
                           </span>
