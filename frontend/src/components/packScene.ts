@@ -45,9 +45,9 @@ function pouchPanel(front: boolean, strip: boolean) {
   return geometry;
 }
 
-export async function createPackScene(host: HTMLElement, labels: HTMLElement[], signal: AbortSignal) {
+export async function createPackScene(host: HTMLElement, labels: HTMLElement[], signal: AbortSignal, previewTexture?: string) {
   const loader = new THREE.TextureLoader();
-  const paths = ['/images/pack-reveal/pouch-print.webp', ...ALL_INGREDIENTS.map(i => i.image)];
+  const paths = previewTexture ? [previewTexture] : ['/images/pack-reveal/pouch-print.webp', ...ALL_INGREDIENTS.map(i => i.image)];
   const loaded = await Promise.allSettled(paths.map(path => loader.loadAsync(path)));
   const textures = loaded.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
   if (signal.aborted || textures.length !== paths.length) {
@@ -89,6 +89,10 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
   reflections.mapping = THREE.EquirectangularReflectionMapping;
   reflections.colorSpace = THREE.SRGBColorSpace;
   textures[0].anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  if (previewTexture?.endsWith('chicken-sardine-vegetables.webp')) {
+    textures[0].offset.set(.012,.012);
+    textures[0].repeat.set(.976,.976);
+  }
   const paper = new THREE.MeshStandardMaterial({map:textures[0],envMap:reflections,envMapIntensity:.66,roughness:.60,side:THREE.DoubleSide});
   const gold = new THREE.MeshStandardMaterial({color:0xd8a449, envMap:reflections, envMapIntensity:1.25, metalness:.72, roughness:.36, side:THREE.DoubleSide});
   const foil = new THREE.MeshStandardMaterial({color:0x141414,metalness:0,roughness:.94,side:THREE.DoubleSide});
@@ -135,7 +139,7 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
   const projected = new THREE.Vector3();
   let width = 0, height = 0;
   let previousPeel = 0;
-  function draw(p: number) {
+  function resize() {
     if (width !== host.clientWidth || height !== host.clientHeight) {
       width = host.clientWidth; height = host.clientHeight;
       if (!width || !height) return;
@@ -143,6 +147,22 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
       camera.aspect=width/height;
       camera.updateProjectionMatrix();
     }
+  }
+  function drawPreview(yaw: number) {
+    resize();
+    camera.position.set(.7,.24,6.9);
+    camera.lookAt(0,0,0);
+    const size = Math.min(1.1,camera.aspect*1.65);
+    pack.scale.setScalar(size);
+    pack.position.y = -.08;
+    pack.rotation.set(.035,yaw,-.015);
+    shadow.position.set(.12*size,pack.position.y-1.48*size,-.10);
+    shadow.scale.set(2.45*size,.24*size,1);
+    renderer.render(scene,camera);
+  }
+  function draw(p: number) {
+    resize();
+    if (!width || !height) return;
     const open = ease(p,.29,.46), settle = ease(p,.60,.94);
     camera.position.set(.7*(1-settle)*Math.cos(p*4),.24*(1-settle),6.9-.58*Math.sin(Math.PI*p));
     camera.lookAt(0,0,0);
@@ -216,7 +236,9 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
     foods.forEach(({mesh})=>{mesh.geometry.dispose();mesh.material.dispose();});
     ribbons.forEach(({geometry})=>geometry.dispose());
     paper.dispose(); foil.dispose(); gold.dispose(); textures.forEach(t=>t.dispose());
-    renderer.dispose(); renderer.domElement.remove();
+    renderer.dispose();
+    if (previewTexture) renderer.forceContextLoss();
+    renderer.domElement.remove();
   }
-  return {draw,dispose};
+  return {draw,drawPreview,dispose};
 }

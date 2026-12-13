@@ -97,3 +97,10 @@
 
 .pack-static-link {display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:4px 0;}
 #pack-picker-heading {scroll-margin-top:90px;}
+
+.pack-dock .pack-detail-front {filter:none;}
+.pack-detail-front > img,.pack-turn-surface {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+.pack-turn-surface {width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:320 / 440;margin:auto;opacity:0;}
+.pack-turn-surface[data-ready] {opacity:1;}
+.pack-detail-front:has(.pack-turn-surface[data-ready]) > img {visibility:hidden;}
+.pack-turn-surface canvas {display:block;}
