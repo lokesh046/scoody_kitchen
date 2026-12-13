@@ -904,8 +904,8 @@ export const ProductDetailPage: React.FC = () => {
       </main>
 
       {
-        isInfoSectionVisible('ingredients') && !!product.ingredients?.length && (
-          <RecipeIngredientGrid key={product.id} ingredients={product.ingredients} recipe={product.name} />
+        isInfoSectionVisible('ingredients') && ingredients.length > 0 && (
+          <RecipeIngredientGrid key={product.id} ingredients={ingredients} recipe={product.name} />
         )
       }
 
