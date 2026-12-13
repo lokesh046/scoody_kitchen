@@ -38,6 +38,9 @@ export const createProduct = async (productData: CreateProductData): Promise<Pro
   if (productData.weight_options) {
     formData.append('weight_options', JSON.stringify(productData.weight_options));
   }
+  if (productData.ingredients) {
+    formData.append('ingredients', JSON.stringify(productData.ingredients));
+  }
   if (productData.in_slider !== undefined) {
     formData.append('in_slider', String(productData.in_slider));
   }
@@ -77,6 +80,9 @@ export const updateProduct = async (
   }
   if (productData.weight_options !== undefined) {
     formData.append('weight_options', JSON.stringify(productData.weight_options));
+  }
+  if (productData.ingredients !== undefined) {
+    formData.append('ingredients', JSON.stringify(productData.ingredients));
   }
   if (productData.is_active !== undefined) {
     formData.append('is_active', String(productData.is_active));

@@ -22,8 +22,9 @@ def create_product(
     product_data: ProductCreate,
     image_url: str | None = None,
     weight_options: list | None = None,
+    ingredients: list | None = None,
 ) -> Product:
-    
+
     category = db.get(Category, product_data.category_id)
 
     if not category:
@@ -31,7 +32,7 @@ def create_product(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Category not found"
         )
-    
+
     product = Product(
         category_id=product_data.category_id,
         name=product_data.name,
@@ -40,6 +41,7 @@ def create_product(
         price=product_data.price,
         image_url=image_url,
         weight_options=weight_options,
+        ingredients=ingredients,
         in_slider=product_data.in_slider,
     )
 
@@ -211,6 +213,7 @@ def update_product(
     product_data: ProductUpdate,
     image_url: str | None = None,
     weight_options: list | None = None,
+    ingredients: list | None = None,
 ) -> Product:
 
     update_data = product_data.model_dump(
@@ -234,6 +237,9 @@ def update_product(
 
     if weight_options is not None:
         product.weight_options = weight_options
+
+    if ingredients is not None:
+        product.ingredients = ingredients
 
     db.commit()
     db.refresh(product)

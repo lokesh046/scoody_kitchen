@@ -140,6 +140,7 @@ export const AdminDashboard: React.FC = () => {
   const [recipeCategoryId, setRecipeCategoryId] = useState('');
   const [recipeImgUrl, setRecipeImgUrl] = useState('');
   const [recipeWeightsInput, setRecipeWeightsInput] = useState('');
+  const [recipeIngredientsInput, setRecipeIngredientsInput] = useState('');
   const [recipeInSlider, setRecipeInSlider] = useState(false);
 
   // Form States - New Category
@@ -217,7 +218,9 @@ export const AdminDashboard: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
+  const [editDescription, setEditDescription] = useState('');
   const [editWeightsInput, setEditWeightsInput] = useState('');
+  const [editIngredientsInput, setEditIngredientsInput] = useState('');
   const [editInSlider, setEditInSlider] = useState(false);
   // Form States - Alert Threshold Modal
   const [editingThresholdProduct, setEditingThresholdProduct] = useState<any | null>(null);
@@ -340,6 +343,7 @@ export const AdminDashboard: React.FC = () => {
       setRecipePrice('');
       setRecipeImgUrl('');
       setRecipeWeightsInput('');
+      setRecipeIngredientsInput('');
       setRecipeInSlider(false);
     }
   });
@@ -1450,6 +1454,14 @@ export const AdminDashboard: React.FC = () => {
                         ? finalWeightOptions.reduce((sum, opt) => sum + (opt.stock || 0), 0)
                         : Number(recipeStock);
 
+                      const parsedIngredients = recipeIngredientsInput ? recipeIngredientsInput.split(',').map(part => {
+                        const pieces = part.split(':').map(s => s.trim());
+                        return {
+                          name: pieces[0] || '',
+                          percentage: pieces[1] ? parseFloat(pieces[1]) : 0
+                        };
+                      }).filter(ing => ing.name !== '') : undefined;
+
                       createProductMutation.mutate({
                         name: recipeName,
                         description: recipeDesc,
@@ -1459,6 +1471,7 @@ export const AdminDashboard: React.FC = () => {
                         category_id: Number(recipeCategoryId),
                         image_url: recipeImgUrl || undefined,
                         weight_options: finalWeightOptions,
+                        ingredients: parsedIngredients && parsedIngredients.length > 0 ? parsedIngredients : undefined,
                         in_slider: recipeInSlider
                       });
                     }
@@ -1559,6 +1572,13 @@ export const AdminDashboard: React.FC = () => {
                     placeholder="Custom Weight Options (Weight: Price: Stock: MRP, e.g. 500g: 350: 20: 450, 1kg: 650: 10)"
                     value={recipeWeightsInput}
                     onChange={(e) => setRecipeWeightsInput(e.target.value)}
+                    className="bg-paper border border-cardboard w-full p-2.5 text-xs text-ink outline-none font-mono"
+                  />
+
+                  <input
+                    placeholder="Ingredient Ledger (Name: Percentage, e.g. Human-Grade Chicken: 65, Sweet Potato: 15)"
+                    value={recipeIngredientsInput}
+                    onChange={(e) => setRecipeIngredientsInput(e.target.value)}
                     className="bg-paper border border-cardboard w-full p-2.5 text-xs text-ink outline-none font-mono"
                   />
 
@@ -1737,6 +1757,8 @@ export const AdminDashboard: React.FC = () => {
                                     }
                                     return parts.join(': ');
                                   }).join(', ') : '');
+                                  setEditDescription(prod.description || '');
+                                  setEditIngredientsInput(prod.ingredients ? prod.ingredients.map((ing: any) => `${ing.name}: ${ing.percentage}`).join(', ') : '');
                                   setEditInSlider(prod.in_slider ?? false);
                                 }}
                                 className="font-mono text-[9px] uppercase font-bold tracking-wider text-herb hover:underline"
@@ -1968,15 +1990,18 @@ export const AdminDashboard: React.FC = () => {
                                           setEditingProduct(prod);
                                           setEditPrice(prod.price);
                                           setEditStock(String(prod.available_stock ?? ''));
-                                          setEditWeightsInput(
-                                            prod.weight_options 
-                                              ? prod.weight_options.map((opt: any) => 
-                                                  opt.stock !== undefined 
-                                                    ? `${opt.weight}: ${opt.price}: ${opt.stock}` 
-                                                    : `${opt.weight}: ${opt.price}`
-                                                ).join(', ') 
-                                              : ''
-                                          );
+                                          setEditWeightsInput(prod.weight_options ? prod.weight_options.map((opt: any) => {
+                                            const parts = [opt.weight, opt.price];
+                                            if (opt.stock !== undefined) parts.push(opt.stock);
+                                            if (opt.compare_at_price !== undefined) {
+                                              if (opt.stock === undefined) parts.push('');
+                                              parts.push(opt.compare_at_price);
+                                            }
+                                            return parts.join(': ');
+                                          }).join(', ') : '');
+                                          setEditDescription(prod.description || '');
+                                          setEditIngredientsInput(prod.ingredients ? prod.ingredients.map((ing: any) => `${ing.name}: ${ing.percentage}`).join(', ') : '');
+                                          setEditInSlider(prod.in_slider ?? false);
                                         }}
                                         className="font-mono text-[9px] uppercase font-bold tracking-wider text-herb hover:underline cursor-pointer"
                                       >
@@ -3588,12 +3613,22 @@ export const AdminDashboard: React.FC = () => {
                   ? parsedOptions.reduce((sum, opt) => sum + (opt.stock || 0), 0)
                   : (editStock ? Number(editStock) : undefined);
 
+                const parsedIngredients = editIngredientsInput ? editIngredientsInput.split(',').map(part => {
+                  const pieces = part.split(':').map(s => s.trim());
+                  return {
+                    name: pieces[0] || '',
+                    percentage: pieces[1] ? parseFloat(pieces[1]) : 0
+                  };
+                }).filter(ing => ing.name !== '') : [];
+
                 updateProductMutation.mutate({
                   productId: editingProduct.id,
                   productData: {
                     price: editPrice || undefined,
+                    description: editDescription,
                     available_stock: totalVariantStock,
                     weight_options: parsedOptions.length > 0 ? parsedOptions : [],
+                    ingredients: parsedIngredients,
                     in_slider: editInSlider
                   }
                 });
@@ -3624,6 +3659,19 @@ export const AdminDashboard: React.FC = () => {
                   required
                   value={editStock}
                   onChange={(e) => setEditStock(e.target.value)}
+                  className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                  Description:
+                </label>
+                <textarea
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  rows={4}
+                  placeholder="Recipe description shown on the product page..."
                   className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors"
                 />
               </div>
@@ -3698,6 +3746,38 @@ export const AdminDashboard: React.FC = () => {
                             )}
                             <span className="text-ink/30">|</span>
                             <span className="font-bold text-ink">{s !== undefined && s !== '' ? `${s} stock` : 'no stock'}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="font-mono text-[9px] uppercase font-bold text-herb tracking-wide block">
+                  Ingredient Ledger (Name: Percentage, e.g. Human-Grade Chicken: 65, Sweet Potato: 15):
+                </label>
+                <input
+                  type="text"
+                  value={editIngredientsInput}
+                  onChange={(e) => setEditIngredientsInput(e.target.value)}
+                  placeholder="e.g. Human-Grade Chicken: 65, Sweet Potato: 15, Fresh Spinach: 10"
+                  className="w-full px-3 py-2 border border-cardboard rounded-sm bg-paperLight font-body text-xs text-ink focus:outline-none focus:border-turmeric focus:ring-1 focus:ring-turmeric transition-colors font-mono"
+                />
+                {editIngredientsInput.trim() && (
+                  <div className="p-2.5 bg-paper border border-cardboard rounded-sm space-y-1 mt-1.5">
+                    <span className="font-mono text-[8px] uppercase tracking-wider text-ink/50 font-bold block">
+                      Parsed Ingredient Ledger:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {editIngredientsInput.split(',').map(s => s.trim()).filter(Boolean).map((part, idx) => {
+                        const [n, pct] = part.split(':').map(x => x?.trim());
+                        return (
+                          <span key={idx} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-paperLight border border-cardboard font-mono text-[10px]">
+                            <span className="font-bold text-herb">{n || 'Name?'}</span>
+                            <span className="text-ink/30">|</span>
+                            <span className="font-bold text-ink">{pct || '0'}%</span>
                           </span>
                         );
                       })}

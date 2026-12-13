@@ -71,6 +71,12 @@ class Product(Base):
         default=None,
     )
 
+    ingredients: Mapped[list | None] = mapped_column(
+        JSON,
+        nullable=True,
+        default=None,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

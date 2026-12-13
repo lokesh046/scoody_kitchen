@@ -31,6 +31,7 @@ export interface ProductResponse {
   low_stock_threshold?: number;
   images?: ProductImageResponse[];
   weight_options?: { weight: string; price: number | string; compare_at_price?: number | string; stock?: number; reserved?: number }[];
+  ingredients?: { name: string; percentage: number }[];
   average_rating?: number;
   review_count?: number;
 }

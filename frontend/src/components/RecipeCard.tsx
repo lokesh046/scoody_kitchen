@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ProductResponse } from '../types/product';
-import { IngredientLedger, getIngredientsForProduct } from './IngredientLedger';
+import { IngredientLedger, getIngredientsForDisplay } from './IngredientLedger';
 import { Bone, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getOptimizedImageUrl, IMAGE_WIDTH, originalOnError } from '../utils/cloudinaryImage';
@@ -17,7 +17,7 @@ interface RecipeCardProps {
 
 export const RecipeCard: React.FC<RecipeCardProps> = React.memo(({ product, onAddToCart, orderingDisabledLabel }) => {
   const navigate = useNavigate();
-  const ingredients = getIngredientsForProduct(product.id, product.name);
+  const ingredients = getIngredientsForDisplay(product);
   const isOrderingBlocked = !product.is_active || !!orderingDisabledLabel;
 
   const [isAdding, setIsAdding] = React.useState(false);

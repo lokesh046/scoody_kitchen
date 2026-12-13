@@ -158,6 +158,7 @@ async def create_new_product(
     image_url: str | None = Form(None),
     available_stock: int | None = Form(None),
     weight_options: str | None = Form(None),
+    ingredients: str | None = Form(None),
     in_slider: bool = Form(False),
     image: UploadFile | None = File(None),
     db: Session = Depends(get_db),
@@ -191,6 +192,20 @@ async def create_new_product(
                 detail=f"Invalid weight_options format: {e}"
             )
 
+    parsed_ingredients = None
+    if ingredients:
+        try:
+            parsed_ingredients = json.loads(ingredients)
+            if not isinstance(parsed_ingredients, list):
+                raise ValueError("ingredients must be a list of {name, percentage} entries")
+            for ing in parsed_ingredients:
+                ing["percentage"] = float(ing["percentage"])
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid ingredients format: {e}"
+            )
+
     final_image_url = image_url
     storage_provider = None
 
@@ -206,10 +221,11 @@ async def create_new_product(
 
     try:
         created = create_product(
-            db, 
-            product_data, 
+            db,
+            product_data,
             image_url=final_image_url,
-            weight_options=parsed_weight_options
+            weight_options=parsed_weight_options,
+            ingredients=parsed_ingredients,
         )
         
         # Create corresponding inventory record if stock is specified
@@ -264,6 +280,7 @@ async def update_existing_product(
     image_url: str | None = Form(None),
     available_stock: int | None = Form(None),
     weight_options: str | None = Form(None),
+    ingredients: str | None = Form(None),
     in_slider: bool | None = Form(None),
     image: UploadFile | None = File(None),
     db: Session = Depends(get_db),
@@ -299,6 +316,20 @@ async def update_existing_product(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid weight_options format: {e}"
+            )
+
+    parsed_ingredients = None
+    if ingredients:
+        try:
+            parsed_ingredients = json.loads(ingredients)
+            if not isinstance(parsed_ingredients, list):
+                raise ValueError("ingredients must be a list of {name, percentage} entries")
+            for ing in parsed_ingredients:
+                ing["percentage"] = float(ing["percentage"])
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid ingredients format: {e}"
             )
 
     update_dict = {}
@@ -340,6 +371,7 @@ async def update_existing_product(
             product_data,
             image_url=final_image_url,
             weight_options=parsed_weight_options,
+            ingredients=parsed_ingredients,
         )
 
         # Update or create corresponding inventory record

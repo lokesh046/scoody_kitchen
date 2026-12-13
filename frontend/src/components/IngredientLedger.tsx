@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Ingredient } from '../types/product';
+import type { Ingredient, ProductResponse } from '../types/product';
 
 // Mock ingredients mapping helper
 export const getIngredientsForProduct = (productId: number, productName: string): Ingredient[] => {
@@ -65,6 +65,16 @@ export const getIngredientsForProduct = (productId: number, productName: string)
     ]
   ];
   return variations[productId % variations.length];
+};
+
+// Prefers the admin-entered ingredients stored on the product; falls back to
+// the mock mapping above only for products that haven't had real ingredients
+// set yet.
+export const getIngredientsForDisplay = (product: ProductResponse): Ingredient[] => {
+  if (product.ingredients && product.ingredients.length > 0) {
+    return product.ingredients;
+  }
+  return getIngredientsForProduct(product.id, product.name);
 };
 
 interface IngredientLedgerProps {
