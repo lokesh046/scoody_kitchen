@@ -5,7 +5,7 @@ import { fetchProductById, fetchProducts } from '../../api/products';
 import { useAuthStore } from '../../store/auth';
 import { IngredientLedger, getIngredientsForDisplay } from '../../components/IngredientLedger';
 import { Eyebrow } from '../../components/Eyebrow';
-import { RecipeIngredientGrid } from '../../components/RecipeIngredientGrid';
+import { IngredientLedgerReveal } from '../../components/IngredientLedgerReveal';
 import { RecipeCard } from '../../components/RecipeCard';
 import {
   ArrowLeft, Bone, ShoppingCart,
@@ -905,7 +905,7 @@ export const ProductDetailPage: React.FC = () => {
 
       {
         isInfoSectionVisible('ingredients') && ingredients.length > 0 && (
-          <RecipeIngredientGrid key={product.id} ingredients={ingredients} recipe={product.name} />
+          <IngredientLedgerReveal key={product.id} ingredients={ingredients} recipe={product.name} />
         )
       }
 
