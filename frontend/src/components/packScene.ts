@@ -10,7 +10,7 @@ function footDepth(x: number) {
 
 // The front and back meet along their heat-sealed sides. A morph target separates the lips
 // along the torn edge while the heat-sealed sides remain pinched together.
-function pouchPanel(front: boolean, strip: boolean) {
+export function pouchPanel(front: boolean, strip: boolean) {
   const geometry = new THREE.PlaneGeometry(2, 2, 80, strip ? 24 : 72);
   const positions = geometry.attributes.position;
   const uv = geometry.attributes.uv;
