@@ -5,7 +5,7 @@ import { fetchProductById, fetchProducts } from '../../api/products';
 import { useAuthStore } from '../../store/auth';
 import { IngredientLedger, getIngredientsForDisplay } from '../../components/IngredientLedger';
 import { Eyebrow } from '../../components/Eyebrow';
-import { IngredientBowlReveal } from '../../components/IngredientBowlReveal';
+import { RecipeIngredientGrid } from '../../components/RecipeIngredientGrid';
 import { RecipeCard } from '../../components/RecipeCard';
 import {
   ArrowLeft, Bone, ShoppingCart,
@@ -609,6 +609,28 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Quick Facts -- bold stat tiles (label over big value), the
+                punchy at-a-glance callouts this page borrows from premium
+                DTC product pages */}
+            <div className="grid grid-cols-4 gap-2">
+              <div className="border border-cardboard border-dashed rounded-sm p-2.5 text-center bg-paper">
+                <span className="font-body text-[9px] uppercase font-bold text-paprika tracking-wide block">Ingredients</span>
+                <span className="font-display font-black text-lg md:text-xl text-ink block mt-0.5">{ingredients.length || '—'}</span>
+              </div>
+              <div className="border border-cardboard border-dashed rounded-sm p-2.5 text-center bg-paper">
+                <span className="font-body text-[9px] uppercase font-bold text-paprika tracking-wide block">Human-Grade</span>
+                <span className="font-display font-black text-lg md:text-xl text-ink block mt-0.5">100%</span>
+              </div>
+              <div className="border border-cardboard border-dashed rounded-sm p-2.5 text-center bg-paper">
+                <span className="font-body text-[9px] uppercase font-bold text-paprika tracking-wide block">Fillers</span>
+                <span className="font-display font-black text-lg md:text-xl text-ink block mt-0.5">0%</span>
+              </div>
+              <div className="border border-cardboard border-dashed rounded-sm p-2.5 text-center bg-paper">
+                <span className="font-body text-[9px] uppercase font-bold text-paprika tracking-wide block">Format</span>
+                <span className="font-display font-black text-lg md:text-xl text-ink block mt-0.5">Frozen</span>
+              </div>
+            </div>
+
             {/* Pack Size Selector */}
             {availableWeights.length > 0 && (
               <>
@@ -881,15 +903,22 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </main>
 
-      <IngredientBowlReveal ingredients={ingredients} />
+      {
+        isInfoSectionVisible('ingredients') && !!product.ingredients?.length && (
+          <RecipeIngredientGrid key={product.id} ingredients={product.ingredients} recipe={product.name} />
+        )
+      }
 
         {/* Pairs Well With This Recipe */}
         {relatedProducts.length > 0 && (
           <section className="w-full bg-paper py-12">
             <div className="max-w-7xl w-full mx-auto px-4 md:px-8">
-              <h3 className="font-display font-bold text-2xl md:text-3xl text-ink mb-6 text-center">
-                Pairs Well With This Recipe
-              </h3>
+              <div className="text-center mb-8">
+                <h3 className="font-display font-black text-2xl md:text-3xl uppercase tracking-tight text-ink inline-block">
+                  Pairs Well With This Recipe
+                </h3>
+                <div className="w-16 h-[3px] bg-turmeric mx-auto mt-3 rounded-full" />
+              </div>
               <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
                 {relatedProducts.map((relatedProduct) => (
                   <div key={relatedProduct.id} className="w-72 shrink-0 snap-start">
