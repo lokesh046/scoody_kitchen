@@ -32,8 +32,9 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAccessToken } from '../services/secureTokenStorage';
 import { COLORS } from '../theme/colors';
-import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD, FONT_HEADING_SCRIPT } from '../theme/typography';
+import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 import { useAuthStore } from '../store/authStore';
+import { getCustomerTabScreenName } from '../navigation/customerTabTarget';
 import { usePetStore } from '../store/petStore';
 import { useCartStore } from '../store/cartStore';
 import { BrandMedallion } from '../components/BrandLogo';
@@ -263,12 +264,12 @@ export default function ChatbotScreen({ navigation, route }: any) {
       // supports (see its `route.params.productId` effect), the same one
       // HomeScreen uses when a review card links back to its product.
       try {
-        navigation.navigate('MainTabs', { screen: 'Shop', params: { productId: product.id } });
+        navigation.navigate(getCustomerTabScreenName(user?.role), { screen: 'Shop', params: { productId: product.id } });
       } catch {
         navigation.navigate('Shop', { productId: product.id });
       }
     },
-    [navigation]
+    [navigation, user?.role]
   );
 
   // Initialize or restore session on mount
@@ -683,7 +684,7 @@ export default function ChatbotScreen({ navigation, route }: any) {
               <TouchableOpacity
                 onPress={() => {
                   try {
-                    navigation.navigate('MainTabs', { screen: 'Cart' });
+                    navigation.navigate(getCustomerTabScreenName(user?.role), { screen: 'Cart' });
                   } catch {
                     navigation.navigate('Cart');
                   }
@@ -893,7 +894,7 @@ const styles = StyleSheet.create({
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerInfo: { flex: 1, minWidth: 0 },
   headerTitleRow: { flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { fontSize: 23, fontFamily: FONT_HEADING_SCRIPT, color: '#FAF4E8', flexShrink: 1 },
+  headerTitle: { fontSize: 19, fontFamily: FONT_DISPLAY, color: '#FAF4E8', flexShrink: 1 },
   headerSubtitle: { fontSize: 11, color: '#C1AE93', marginTop: 1, fontFamily: FONT_BODY },
   headerActionBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerCartBtn: {

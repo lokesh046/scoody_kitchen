@@ -18,6 +18,8 @@ import { Quicksand_400Regular, Quicksand_700Bold } from '@expo-google-fonts/quic
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
+import { useAuthStore } from '../store/authStore';
+import { getCustomerTabScreenName } from '../navigation/customerTabTarget';
 import { Asset } from 'expo-asset';
 import {
   Share2,
@@ -35,7 +37,7 @@ import ResponsiveContainer from '../components/ResponsiveContainer';
 import { StackHeader, headerActionStyle, HEADER_GOLD } from '../components/ScreenHeader';
 import { getStatusBadgeStyle } from '../utils/orderStatus';
 import { getOptimizedImageUrl, IMAGE_SIZE } from '../utils/cloudinaryImage';
-import { LEDGER_MONO, FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD } from '../theme/typography';
+import { LEDGER_MONO, FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 
 // Determine milestone step index (0-3) outside component
 const getStepIndex = (statusStr: string): number => {
@@ -268,6 +270,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
   // Loads the brand faces once; Text using FONT_DISPLAY/FONT_BODY renders in
   // the system font until this resolves, then re-renders automatically.
   useFonts({ Outfit_700Bold, Outfit_600SemiBold, Quicksand_400Regular, Quicksand_700Bold });
+  const role = useAuthStore((state) => state.user?.role);
   const orderId = route?.params?.orderId;
 
   const [order, setOrder] = useState<Order | null>(null);
@@ -699,7 +702,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
           ) : null}
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>Delivery Fee</Text>
-            <Text style={[styles.billValue, { color: COLORS.coffee, fontWeight: '700' }]}>
+            <Text style={[styles.billValue, { color: COLORS.coffee }]}>
               FREE
             </Text>
           </View>
@@ -738,7 +741,7 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
 
           <TouchableOpacity
             style={styles.backHomeBtn}
-            onPress={() => navigation.navigate('MainTabs', { screen: 'Kitchen' })}
+            onPress={() => navigation.navigate(getCustomerTabScreenName(role), { screen: 'Kitchen' })}
           >
             <Text style={styles.backHomeText}>Back to Kitchen Menu</Text>
           </TouchableOpacity>
@@ -750,11 +753,11 @@ export default function OrderDetailScreen({ route, navigation }: OrderDetailScre
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FAF7F2' },
+  safeArea: { flex: 1, backgroundColor: COLORS.canvas },
   shareBtn: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#EDF5F0',
+    backgroundColor: COLORS.sageTintBg,
   },
   scrollBody: {
     padding: 16,
@@ -772,7 +775,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 13,
     color: COLORS.textMuted,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
   errorContainer: {
     flex: 1,
@@ -783,7 +786,6 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: FONT_DISPLAY_SEMIBOLD,
   },
@@ -791,6 +793,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.textMuted,
     textAlign: 'center',
+    fontFamily: FONT_BODY,
   },
   retryBtn: {
     marginTop: 8,
@@ -800,8 +803,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: COLORS.textWhite,
+    fontFamily: FONT_BODY_BOLD,
   },
   statusBanner: {
     backgroundColor: COLORS.card,
@@ -832,26 +835,25 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.5,
+    fontFamily: FONT_BODY_BOLD,
   },
   orderDateText: {
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '500',
+    fontFamily: LEDGER_MONO,
   },
   statusBannerRight: {
     alignItems: 'flex-end',
   },
   orderTotalLabel: {
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.textMuted,
     textTransform: 'uppercase',
+    fontFamily: FONT_BODY_BOLD,
   },
   orderTotalAmount: {
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: LEDGER_MONO,
   },
@@ -865,7 +867,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '800',
     letterSpacing: 0.6,
     color: COLORS.brandGold,
     textTransform: 'uppercase',
@@ -885,16 +886,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EDF5F0',
+    backgroundColor: COLORS.sageTintBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
   },
   verifiedTagText: {
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.coffee,
     letterSpacing: 0.5,
+    fontFamily: FONT_BODY_BOLD,
   },
   confirmedBox: {
     backgroundColor: COLORS.canvas,
@@ -910,31 +911,30 @@ const styles = StyleSheet.create({
   confirmedLabel: {
     fontSize: 12,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   confirmedLabelBold: {
     fontSize: 12.5,
-    fontWeight: '700',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   confirmedValue: {
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY,
   },
   confirmedValueSuccess: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.coffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   confirmedValueMono: {
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.brandGold,
     fontFamily: LEDGER_MONO,
   },
   confirmedValueTotal: {
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
@@ -987,13 +987,14 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   stepSub: {
     fontSize: 11.5,
     color: COLORS.textMuted,
     marginTop: 2,
+    fontFamily: FONT_BODY,
   },
   stepMeta: {
     fontSize: 10.5,
@@ -1019,12 +1020,13 @@ const styles = StyleSheet.create({
   },
   timelineStatus: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   timelineDesc: {
     fontSize: 11.5,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   timelineTime: {
     fontSize: 10,
@@ -1039,15 +1041,15 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 12,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   infoValue: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   infoValueHighlight: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
@@ -1079,20 +1081,21 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   itemPortion: {
     fontSize: 11,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   itemUnitPrice: {
     fontSize: 10.5,
     color: COLORS.textLight,
+    fontFamily: LEDGER_MONO,
   },
   itemTotal: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: LEDGER_MONO,
   },
@@ -1104,7 +1107,7 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     color: COLORS.textCoffee,
     lineHeight: 18,
-    fontWeight: '500',
+    fontFamily: FONT_BODY,
   },
   addressPhone: {
     fontSize: 11,
@@ -1120,11 +1123,11 @@ const styles = StyleSheet.create({
   billLabel: {
     fontSize: 12,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   billValue: {
     fontSize: 12,
     color: COLORS.textCoffee,
-    fontWeight: '600',
     fontFamily: LEDGER_MONO,
   },
   divider: {
@@ -1141,12 +1144,11 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY_BOLD,
   },
   totalValue: {
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.coffee,
     fontFamily: LEDGER_MONO,
   },
@@ -1154,7 +1156,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EDF5F0',
+    backgroundColor: COLORS.sageTintBg,
     padding: 8,
     borderRadius: 8,
     marginTop: 6,
@@ -1162,7 +1164,7 @@ const styles = StyleSheet.create({
   paymentVerifiedText: {
     fontSize: 10.5,
     color: COLORS.coffee,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
   actionButtonsContainer: {
     gap: 10,
@@ -1181,9 +1183,9 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   shareReceiptText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: COLORS.textWhite,
     fontSize: 14,
+    fontFamily: FONT_BODY_BOLD,
   },
   backHomeBtn: {
     alignItems: 'center',
@@ -1192,6 +1194,6 @@ const styles = StyleSheet.create({
   backHomeText: {
     fontSize: 13,
     color: COLORS.textMuted,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
 });

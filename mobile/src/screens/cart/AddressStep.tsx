@@ -2,14 +2,12 @@ import React, { memo } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { ArrowLeft, ArrowRight, MapPin, Phone, Check, AlertCircle } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
-import { UserProfile } from '../../store/authStore';
 import DeliveryMapPicker from '../../components/DeliveryMapPicker';
 import { PhoneNumberInput } from '../../components/PhoneNumberInput';
 import { isValidForCountry } from '../../utils/phone';
 import { styles } from './cartStyles';
 
 interface AddressStepProps {
-  user: UserProfile | null;
   coords: { latitude: number; longitude: number };
   onLocationChange: (lat: number, lng: number) => void;
   isLocating: boolean;
@@ -30,6 +28,10 @@ interface AddressStepProps {
   onChangeCountry: (v: string) => void;
   phone: string;
   onChangePhone: (v: string) => void;
+  // Whether the number currently typed above is the one actually confirmed
+  // by OTP -- not just whether the account has ever verified a number, since
+  // the shopper can edit this field away from that verified number.
+  isPhoneVerified: boolean;
   onVerifyPhone: () => void;
 
   onBack: () => void;
@@ -37,7 +39,6 @@ interface AddressStepProps {
 }
 
 export const AddressStep = memo(function AddressStep({
-  user,
   coords,
   onLocationChange,
   isLocating,
@@ -56,6 +57,7 @@ export const AddressStep = memo(function AddressStep({
   onChangeCountry,
   phone,
   onChangePhone,
+  isPhoneVerified,
   onVerifyPhone,
   onBack,
   onProceedToPayment,
@@ -159,7 +161,7 @@ export const AddressStep = memo(function AddressStep({
         <View style={[styles.sectionTitleRow, { marginTop: 12 }]}>
           <Phone size={18} color={COLORS.brandGold} />
           <Text style={styles.sectionHeading}>Recipient Mobile Phone *</Text>
-          {user?.is_phone_verified ? (
+          {isPhoneVerified ? (
             <View style={styles.phoneVerifiedBadge}>
               <Check size={12} color={COLORS.coffee} />
               <Text style={styles.phoneVerifiedText}>Verified</Text>
@@ -182,7 +184,7 @@ export const AddressStep = memo(function AddressStep({
               placeholder="0000000000"
             />
           </View>
-          {!user?.is_phone_verified && (
+          {!isPhoneVerified && (
             <TouchableOpacity
               style={[styles.verifyPhoneBtn, !isValidForCountry(country, phone) && styles.verifyPhoneBtnDisabled]}
               onPress={() => {

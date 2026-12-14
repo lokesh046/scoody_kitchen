@@ -30,7 +30,7 @@ import {
   markAllNotificationsAsRead,
 } from '../api/notifications';
 import { useResponsive } from '../hooks/useResponsive';
-import { FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
+import { FONT_BODY, FONT_BODY_BOLD, FONT_DISPLAY, LEDGER_MONO } from '../theme/typography';
 
 interface NotificationModalProps {
   visible: boolean;
@@ -646,6 +646,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: '#A8998C',
     letterSpacing: 0.8,
-    fontFamily: LEDGER_MONO,
+    fontFamily: FONT_DISPLAY,
   },
 });

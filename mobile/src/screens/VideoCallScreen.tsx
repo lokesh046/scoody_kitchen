@@ -47,6 +47,7 @@ import { uploadDoctorConsultationDocument, sendDoctorConsultationChatMessage, fe
 import { fetchPetHealthRecords, HealthRecord } from '../api/pets';
 import { useResponsive } from '../hooks/useResponsive';
 import { useAuthStore } from '../store/authStore';
+import { getCustomerTabScreenName } from '../navigation/customerTabTarget';
 import { BASE_URL } from '../api/client';
 
 interface VideoCallRouteParams {
@@ -65,6 +66,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
     route?.params || {};
   const accessToken = useAuthStore((state) => state.accessToken);
   const currentUserId = useAuthStore((state) => state.user?.id);
+  const currentUserRole = useAuthStore((state) => state.user?.role);
   const { isTablet, width } = useResponsive();
   // Caps the health-history panel to a comfortable width on tablet instead
   // of a bottom sheet stretched edge-to-edge — the video call stays visible
@@ -288,9 +290,9 @@ export default function VideoCallScreen({ navigation, route }: any) {
     if (navigation?.canGoBack?.()) {
       navigation.goBack();
     } else {
-      navigation?.navigate('MainTabs', { screen: 'Consult' });
+      navigation?.navigate(getCustomerTabScreenName(currentUserRole), { screen: 'Consult' });
     }
-  }, [navigation, consultationId]);
+  }, [navigation, consultationId, currentUserRole]);
 
   // Hardware back button on Android should leave the call cleanly, not exit the app
   useEffect(() => {

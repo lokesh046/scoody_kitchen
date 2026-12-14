@@ -2,10 +2,8 @@ import React, { useCallback, useRef, memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, Animated } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Check,
-  ShoppingBag,
   Minus,
   Plus,
   Star,
@@ -30,6 +28,8 @@ export const DEFAULT_DOG_IMAGES = [
 // the OS system monospace — prices/ratings here must look the same as the
 // Courier Prime used for prices and datestamps on every other screen.
 const LEDGER_MONO = 'CourierPrime_400Regular';
+// Already loaded app-wide via theme/typography.ts's FONT_ASSETS.
+const FONT_DISPLAY_BOLD = 'Outfit_700Bold';
 
 function formatPrice(price: number | string): string {
   const n = typeof price === 'string' ? parseFloat(price) : price;
@@ -175,7 +175,11 @@ export const RecipeCardItem = memo(function RecipeCardItem({
         )}
       </TouchableOpacity>
 
-      {/* Content block below the image */}
+      {/* Content block below the image. The Add/stepper pill is the first
+          child here with a negative top margin, so it visually floats half
+          over the photo's bottom edge and half over this block — this block
+          is painted after the photo (later sibling), so it naturally draws
+          over the overlap with no zIndex needed. */}
       <TouchableOpacity
         style={recipeCardStyles.cardContent}
         onPress={() => onSelectRecipe(recipe)}
@@ -183,96 +187,83 @@ export const RecipeCardItem = memo(function RecipeCardItem({
         onPressOut={handlePressOut}
         activeOpacity={0.8}
       >
-        <Text style={recipeCardStyles.recipeTitle} numberOfLines={2}>{recipe.name}</Text>
+        {!isJustAdded && !isOrderingBlocked && inCartItem && inCartItem.quantity > 0 ? (
+          <View style={[recipeCardStyles.cardStepperWrapper, isStepperUpdating && recipeCardStyles.cardStepperWrapperBusy]}>
+            <TouchableOpacity
+              style={recipeCardStyles.cardStepperBtn}
+              onPress={() => {
+                if (inCartItem.quantity > 1) {
+                  onUpdateQuantity(inCartItem.id, inCartItem.quantity - 1);
+                } else {
+                  onRemoveItem(inCartItem.id);
+                }
+              }}
+              disabled={isStepperUpdating}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 6 }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Decrease quantity"
+              accessibilityState={{ disabled: isStepperUpdating, busy: isStepperUpdating }}
+            >
+              <Minus size={11} color="#FFFFFF" strokeWidth={2.8} />
+            </TouchableOpacity>
 
-        {/* Price row, then a full-width Add/stepper footer beneath it — the
-            two-column card is too narrow for price and action side by side. */}
+            {isStepperUpdating ? (
+              <ActivityIndicator size="small" color="#FFFFFF" style={recipeCardStyles.cardStepperQtyBusy} />
+            ) : (
+              <Text style={recipeCardStyles.cardStepperQty}>{inCartItem.quantity}</Text>
+            )}
+
+            <TouchableOpacity
+              style={recipeCardStyles.cardStepperBtn}
+              onPress={() => onUpdateQuantity(inCartItem.id, inCartItem.quantity + 1)}
+              disabled={isStepperUpdating}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 8 }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Increase quantity"
+              accessibilityState={{ disabled: isStepperUpdating, busy: isStepperUpdating }}
+            >
+              <Plus size={11} color="#FFFFFF" strokeWidth={2.8} />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          // Same TouchableOpacity across Add/Added/Out-of-Stock so tapping it
+          // never swaps to a different component type mid-gesture (RN warns
+          // "Ended a touch event which was not counted" when that happens).
+          <TouchableOpacity
+            style={[
+              recipeCardStyles.addBtn,
+              isOrderingBlocked && recipeCardStyles.addBtnDisabled,
+              isJustAdded && recipeCardStyles.addBtnSuccess,
+            ]}
+            onPress={() => onAddToCart(recipe)}
+            activeOpacity={0.85}
+            disabled={isOrderingBlocked || isJustAdded}
+          >
+            {isOutOfStock ? (
+              <Text style={recipeCardStyles.addBtnDisabledText} numberOfLines={1}>Out of Stock</Text>
+            ) : orderingDisabledLabel ? (
+              <Text style={recipeCardStyles.addBtnDisabledText} numberOfLines={1}>{orderingDisabledLabel}</Text>
+            ) : isJustAdded ? (
+              <>
+                <Check size={13} color="#FFFFFF" strokeWidth={2.8} />
+                <Text style={recipeCardStyles.addBtnTextOnDark}>Added</Text>
+              </>
+            ) : (
+              <Text style={recipeCardStyles.addBtnText}>ADD</Text>
+            )}
+          </TouchableOpacity>
+        )}
+
         <View style={recipeCardStyles.priceRow}>
-          <Text style={recipeCardStyles.priceText} numberOfLines={1}>₹{formatPrice(recipe.price)}</Text>
+          <View style={recipeCardStyles.pricePill}>
+            <Text style={recipeCardStyles.priceText} numberOfLines={1}>₹{formatPrice(recipe.price)}</Text>
+          </View>
           <Text style={recipeCardStyles.unitText} numberOfLines={1}>/ pouch</Text>
         </View>
 
-        <View style={recipeCardStyles.footerRow}>
-          {!isJustAdded && !isOrderingBlocked && inCartItem && inCartItem.quantity > 0 ? (
-            <View style={[recipeCardStyles.cardStepperWrapper, isStepperUpdating && recipeCardStyles.cardStepperWrapperBusy]}>
-              <TouchableOpacity
-                style={recipeCardStyles.cardStepperBtn}
-                onPress={() => {
-                  if (inCartItem.quantity > 1) {
-                    onUpdateQuantity(inCartItem.id, inCartItem.quantity - 1);
-                  } else {
-                    onRemoveItem(inCartItem.id);
-                  }
-                }}
-                disabled={isStepperUpdating}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 6 }}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Decrease quantity"
-                accessibilityState={{ disabled: isStepperUpdating, busy: isStepperUpdating }}
-              >
-                <Minus size={12} color="#FFFFFF" strokeWidth={2.8} />
-              </TouchableOpacity>
-
-              {isStepperUpdating ? (
-                <ActivityIndicator size="small" color="#FFFFFF" style={recipeCardStyles.cardStepperQtyBusy} />
-              ) : (
-                <Text style={recipeCardStyles.cardStepperQty}>{inCartItem.quantity}</Text>
-              )}
-
-              <TouchableOpacity
-                style={recipeCardStyles.cardStepperBtn}
-                onPress={() => onUpdateQuantity(inCartItem.id, inCartItem.quantity + 1)}
-                disabled={isStepperUpdating}
-                hitSlop={{ top: 8, bottom: 8, left: 6, right: 8 }}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Increase quantity"
-                accessibilityState={{ disabled: isStepperUpdating, busy: isStepperUpdating }}
-              >
-                <Plus size={12} color="#FFFFFF" strokeWidth={2.8} />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            // Same TouchableOpacity across Add/Added/Out-of-Stock so tapping it
-            // never swaps to a different component type mid-gesture (RN warns
-            // "Ended a touch event which was not counted" when that happens).
-            <TouchableOpacity
-              style={[
-                recipeCardStyles.addBtn,
-                isOrderingBlocked && recipeCardStyles.addBtnDisabled,
-                isJustAdded && recipeCardStyles.addBtnSuccess,
-              ]}
-              onPress={() => onAddToCart(recipe)}
-              activeOpacity={0.85}
-              disabled={isOrderingBlocked || isJustAdded}
-            >
-              {!isOutOfStock && !orderingDisabledLabel && !isJustAdded && (
-                <LinearGradient
-                  colors={['#0E0B08', '#362820']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={StyleSheet.absoluteFill}
-                />
-              )}
-              {isOutOfStock ? (
-                <Text style={recipeCardStyles.addBtnDisabledText}>Out of Stock</Text>
-              ) : orderingDisabledLabel ? (
-                <Text style={recipeCardStyles.addBtnDisabledText}>{orderingDisabledLabel}</Text>
-              ) : isJustAdded ? (
-                <>
-                  <Check size={15} color="#FFFFFF" strokeWidth={2.8} />
-                  <Text style={recipeCardStyles.addBtnText}>Added</Text>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag size={15} color="#FFFFFF" />
-                  <Text style={recipeCardStyles.addBtnText}>Add to Bowl</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          )}
-        </View>
+        <Text style={recipeCardStyles.recipeTitle} numberOfLines={2}>{recipe.name}</Text>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -411,68 +402,76 @@ export const recipeCardStyles = StyleSheet.create({
     fontFamily: FONT_BODY_BOLD,
   },
 
-  cardContent: { padding: 12, paddingTop: 12, gap: 4 },
-  recipeTitle: { fontSize: 14.5, lineHeight: 18, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  footerRow: {
-    marginTop: 8,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.kraftBorder,
-  },
-  priceText: { fontSize: 16, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
-  unitText: { fontSize: 10.5, color: COLORS.textMuted, fontFamily: FONT_BODY },
+  cardContent: { paddingHorizontal: 14, paddingBottom: 14, paddingTop: 0 },
+  recipeTitle: { marginTop: 6, fontSize: 16.5, lineHeight: 20, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_BOLD },
+  priceRow: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pricePill: { backgroundColor: COLORS.sage, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3 },
+  priceText: { fontSize: 15, color: '#FFFFFF', fontFamily: LEDGER_MONO },
+  unitText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONT_BODY },
+  // The Add pill: first child of cardContent, pulled up with a negative
+  // top margin so it floats half over the photo's torn edge and half over
+  // this content block (Blinkit-style overlap), rather than a full-width
+  // button in its own footer section.
   addBtn: {
-    width: '100%',
+    alignSelf: 'center',
+    marginTop: -17,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    height: 40,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#665034',
-    overflow: 'hidden',
+    gap: 5,
+    height: 34,
+    minWidth: 80,
+    paddingHorizontal: 14,
+    borderRadius: 17,
+    backgroundColor: COLORS.card,
+    borderWidth: 1.5,
+    borderColor: COLORS.ctaBrown,
+    shadowColor: COLORS.coffee,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  addBtnText: { fontSize: 12.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
-  addBtnSuccess: { backgroundColor: COLORS.successGreen },
-  addBtnDisabled: { backgroundColor: COLORS.kraftBorder, paddingHorizontal: 12 },
-  addBtnDisabledText: { fontSize: 11.5, color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
+  addBtnText: { fontSize: 13, letterSpacing: 0.3, color: COLORS.ctaBrown, fontFamily: FONT_BODY_BOLD },
+  addBtnTextOnDark: { fontSize: 13, letterSpacing: 0.3, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  addBtnSuccess: { backgroundColor: COLORS.successGreen, borderColor: COLORS.successGreen },
+  addBtnDisabled: { backgroundColor: COLORS.kraftBorder, borderColor: COLORS.kraftBorder },
+  addBtnDisabledText: { fontSize: 10.5, color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
 
-  /* Recipe Card In-Place Quantity Stepper */
+  /* Recipe Card In-Place Quantity Stepper — same floating slot/overlap as addBtn. */
   cardStepperWrapper: {
-    width: '100%',
+    alignSelf: 'center',
+    marginTop: -17,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.coffee,
-    borderRadius: 20,
-    paddingHorizontal: 5,
-    height: 40,
+    backgroundColor: COLORS.ctaBrown,
+    borderRadius: 17,
+    paddingHorizontal: 4,
+    height: 34,
     shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
-    elevation: 2,
+    elevation: 3,
   },
   cardStepperWrapperBusy: { opacity: 0.6 },
   cardStepperBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardStepperQty: {
-    fontSize: 13,
+    fontSize: 12.5,
     color: '#FFFFFF',
-    minWidth: 22,
+    minWidth: 20,
     textAlign: 'center',
     fontFamily: LEDGER_MONO,
   },
-  cardStepperQtyBusy: { minWidth: 22 },
+  cardStepperQtyBusy: { minWidth: 20 },
   recipeReviewCard: {
     width: 240,
     backgroundColor: '#FFFFFF',

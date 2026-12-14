@@ -433,7 +433,7 @@ export const ProductDetailPage: React.FC = () => {
         </div>
 
         {/* Main Recipe Detail Grid */}
-        <main className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left pl-4">
+        <main id="product-purchase" className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left pl-4">
         {/* Left Column - Product Image, pinned alongside the buy box and the
             info accordion below it -- same sticky pattern as the map on
             Locate Your Vet */}
@@ -902,13 +902,9 @@ export const ProductDetailPage: React.FC = () => {
           )}
         </div>
       </main>
+      </div>
 
-      {
-        isInfoSectionVisible('ingredients') && ingredients.length > 0 && (
-          <IngredientLedgerReveal key={product.id} ingredients={ingredients} recipe={product.name} />
-        )
-      }
-
+      <div className="max-w-7xl w-full mx-auto px-4 md:px-8 pb-8 relative">
         {/* Pairs Well With This Recipe */}
         {relatedProducts.length > 0 && (
           <section className="w-full bg-paper py-12">
@@ -1495,6 +1491,12 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         )}
       </div>
+      {
+        isInfoSectionVisible('ingredients') && ingredients.length > 0 && (
+          <IngredientLedgerReveal key={product.id} ingredients={ingredients} recipe={product.name} />
+        )
+      }
+
     {/* Footer */}
     <footer className="mt-auto border-t border-cardboard py-8 text-center text-ink opacity-60 w-full">
       <p className="font-mono text-[11px] uppercase tracking-wider text-ink text-opacity-80">

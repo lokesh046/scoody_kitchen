@@ -45,9 +45,9 @@ export function pouchPanel(front: boolean, strip: boolean) {
   return geometry;
 }
 
-export async function createPackScene(host: HTMLElement, labels: HTMLElement[], signal: AbortSignal, previewTexture?: string) {
+export async function createPackScene(host: HTMLElement, labels: HTMLElement[], signal: AbortSignal, previewTexture?: string, journeyImages: string[] = []) {
   const loader = new THREE.TextureLoader();
-  const paths = previewTexture ? [previewTexture] : ['/images/pack-reveal/pouch-print.webp', ...ALL_INGREDIENTS.map(i => i.image)];
+  const paths = previewTexture ? [previewTexture, ...journeyImages] : ['/images/pack-reveal/pouch-print.webp', ...ALL_INGREDIENTS.map(i => i.image)];
   const loaded = await Promise.allSettled(paths.map(path => loader.loadAsync(path)));
   const textures = loaded.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
   if (signal.aborted || textures.length !== paths.length) {
@@ -128,7 +128,8 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
   const shadowMap = new THREE.CanvasTexture(shadowCanvas);
   const shadow = new THREE.Sprite(new THREE.SpriteMaterial({map:shadowMap,depthWrite:false}));
   scene.add(shadow);
-  const foods = textures.slice(1).map((texture,i) => {
+  const foodTextures=textures.slice(1);
+  const foods = foodTextures.map((texture,i) => {
     const aspect = texture.image.width/texture.image.height;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(1,aspect),Math.min(1,1/aspect)),
       new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.035,side:THREE.DoubleSide}));
@@ -230,6 +231,55 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
     });
     renderer.render(scene,camera);
   }
+  function drawJourney(progress: number, count: number) {
+    resize();
+    const beat = progress*(count+2.5)-1;
+    const finale = ease(beat,count-.3,count+.9);
+    const viewHeight = 2*6.7*Math.tan(THREE.MathUtils.degToRad(16.5));
+    const viewWidth = viewHeight*camera.aspect;
+    const narrow=width<700;
+    camera.position.set(.08*Math.sin(progress*4)*(1-finale),0,6.7);
+    camera.lookAt(0,0,0);
+    const columns=Math.max(2,Math.ceil(Math.sqrt(count*1.4)));
+    const rows=Math.ceil(count/columns);
+    const chapter=Math.max(0,Math.min(count-1,Math.floor(beat)));
+    foods.forEach(({mesh},i)=>{
+      const focus = ease(beat,i-.12,i+.2)*(1-ease(beat,i+.72,i+1));
+      const opening=1-ease(beat,-.35,.12);
+      const arc = i/count*Math.PI*2-Math.PI/2;
+      const row=Math.floor(i/columns);
+      const inRow=Math.min(columns,count-row*columns);
+      const column=i%columns;
+      const clusterX=((column+.5)/inRow-.5)*viewWidth*(narrow?.88:.57);
+      const clusterY=-viewHeight*.08+(rows-1-row)*viewHeight*.21-viewHeight*.16;
+      const heroX=narrow?0:viewWidth*.27;
+      const heroY=narrow?viewHeight*.13:0;
+      const restX=narrow ? Math.sin(i*2.4+beat*.12)*viewWidth*.52 : viewWidth*(.2+.34*Math.abs(Math.sin(i*2.4+beat*.12)));
+      const restY=narrow ? viewHeight*(.28+.2*Math.abs(Math.cos(i*2.4+beat*.12))) : Math.cos(i*2.4+beat*.12)*viewHeight*.52;
+      const storyX=THREE.MathUtils.lerp(restX,heroX,focus);
+      const storyY=THREE.MathUtils.lerp(restY,heroY,focus);
+      mesh.position.set(
+        THREE.MathUtils.lerp(THREE.MathUtils.lerp(storyX,clusterX,opening),Math.cos(arc)*viewWidth*.36,finale),
+        THREE.MathUtils.lerp(THREE.MathUtils.lerp(storyY,clusterY,opening),Math.sin(arc)*viewHeight*.32,finale),
+        0);
+      mesh.rotation.set(0,.06*Math.sin(progress*3+i),.08*Math.sin(i*2)*(1-focus));
+      const clusterSize=Math.min(viewWidth*(narrow?.38:.25),viewHeight/(rows+1)*.79);
+      const heroSize=Math.min(viewWidth*(narrow?.72:.53),viewHeight*.82);
+      const restSize=Math.min(viewWidth*.27,viewHeight*.35);
+      mesh.scale.setScalar(THREE.MathUtils.lerp(THREE.MathUtils.lerp(restSize,heroSize,focus),clusterSize,opening));
+      mesh.material.opacity=(opening+(1-opening)*(i===chapter?1:.22))*(1-ease(finale,.5,1));
+      mesh.visible=mesh.material.opacity>.005&&!journeyImages[i]?.startsWith('data:');
+    });
+    const packSize = Math.min(viewWidth*.24,viewHeight*.29)*finale;
+    pack.visible=finale>0;
+    pack.scale.setScalar(packSize);
+    pack.position.set(0, -.10+.2*finale,0);
+    pack.rotation.set(.06*(1-finale),-.95+1.12*finale,-.06*(1-finale));
+    shadow.position.set(.12*packSize,pack.position.y-1.48*packSize,-.1);
+    shadow.scale.set(2.45*packSize,.24*packSize,1);
+    shadow.material.opacity=finale;
+    renderer.render(scene,camera);
+  }
   function dispose() {
     base.dispose(); reflections.dispose(); shadow.material.dispose(); shadowMap.dispose();
     panels.forEach(m=>m.geometry.dispose());
@@ -240,5 +290,5 @@ export async function createPackScene(host: HTMLElement, labels: HTMLElement[], 
     if (previewTexture) renderer.forceContextLoss();
     renderer.domElement.remove();
   }
-  return {draw,drawPreview,dispose};
+  return {draw,drawPreview,drawJourney,dispose};
 }

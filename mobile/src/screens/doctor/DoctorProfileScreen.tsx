@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { LogOut, Lock, FileText, Stethoscope } from 'lucide-react-native';
+import { LogOut, Lock, FileText, Stethoscope, ShieldCheck, ArrowLeftRight } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
 import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD } from '../../theme/typography';
 import { getDoctorProfile, updateDoctorProfile, DoctorResponse } from '../../api/doctor';
@@ -169,6 +169,26 @@ export default function DoctorProfileScreen({ navigation }: DoctorProfileScreenP
           </TouchableOpacity>
 
           <TouchableOpacity
+            style={styles.switchAppBtn}
+            onPress={() => navigation?.navigate('CustomerApp')}
+            accessibilityRole="button"
+            accessibilityLabel="Browse shop and pets as a customer"
+          >
+            <ArrowLeftRight size={15} color={COLORS.coffee} />
+            <Text style={styles.switchAppBtnText}>Browse Shop & Pets</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.privacyBtn}
+            onPress={() => navigation?.navigate('DoctorVerification')}
+            accessibilityRole="button"
+            accessibilityLabel="Verification status"
+          >
+            <ShieldCheck size={15} color={COLORS.textMuted} />
+            <Text style={styles.privacyBtnText}>Verification Status</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             style={styles.privacyBtn}
             onPress={() => navigation?.navigate('PrivacyPolicy')}
             accessibilityRole="button"
@@ -257,6 +277,17 @@ const styles = StyleSheet.create({
   saveBtn: { backgroundColor: COLORS.coffee, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
   saveBtnText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
   btnDisabled: { opacity: 0.5 },
+  switchAppBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: COLORS.coffee,
+    borderRadius: 12,
+    paddingVertical: 12,
+  },
+  switchAppBtnText: { fontSize: 12.5, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',

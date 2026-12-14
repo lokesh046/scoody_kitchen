@@ -94,6 +94,27 @@ if (hasReleaseKeystore) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+// Google Maps needs this key baked into the merged manifest to work at all -- there's no way
+// to supply it at runtime -- so it's read from mobile/.env (gitignored, same source
+// app.config.js's Expo-managed path uses) or the GOOGLE_MAPS_API_KEY env var (EAS/CI builds),
+// never hardcoded into AndroidManifest.xml. A 2026-12 security scan found the real key
+// committed there directly; rotate/restrict it in Google Cloud Console regardless of this fix.
+def dotenvFile = rootProject.file("../.env")
+def dotenv = [:]
+if (dotenvFile.exists()) {
+    dotenvFile.eachLine { line ->
+        line = line.trim()
+        def idx = line.indexOf("=")
+        if (line && !line.startsWith("#") && idx > 0) {
+            dotenv[line.substring(0, idx).trim()] = line.substring(idx + 1).trim()
+        }
+    }
+}
+def googleMapsApiKey = System.getenv("GOOGLE_MAPS_API_KEY") ?: dotenv["GOOGLE_MAPS_API_KEY"] ?: ""
+if (!googleMapsApiKey) {
+    logger.warn("WARNING: GOOGLE_MAPS_API_KEY not found in the environment or mobile/.env -- this build's Maps feature will not work.")
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -109,6 +130,7 @@ android {
         versionName "1.0.0"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
+        manifestPlaceholders = [mapsApiKey: googleMapsApiKey]
     }
     flavorDimensions "env"
     productFlavors {

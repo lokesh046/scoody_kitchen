@@ -10,6 +10,8 @@ import {
 import { ShoppingCart } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useCartStore } from '../store/cartStore';
+import { useAuthStore } from '../store/authStore';
+import { getCustomerTabScreenName } from '../navigation/customerTabTarget';
 import { LEDGER_MONO } from '../theme/typography';
 
 interface FloatingCartBadgeProps {
@@ -26,6 +28,7 @@ export function FloatingCartBadge({
   visible = true,
 }: FloatingCartBadgeProps) {
   const navigation = useNavigation<any>();
+  const role = useAuthStore((state) => state.user?.role);
   const totalItems = useCartStore((state) => state.getTotalItems());
   const shouldShow = totalItems > 0 && visible;
   const scaleAnim = useRef(new Animated.Value(shouldShow ? 1 : 0)).current;
@@ -59,7 +62,7 @@ export function FloatingCartBadge({
       return;
     }
     try {
-      navigation.navigate('MainTabs', { screen: 'Cart' });
+      navigation.navigate(getCustomerTabScreenName(role), { screen: 'Cart' });
     } catch {
       try {
         navigation.navigate('Cart');

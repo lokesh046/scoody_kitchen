@@ -29,4 +29,5 @@ export const COLORS = {
   accentRedTintBg: '#FBF4F2',     // Light accentRed card/surface tint (e.g. error banners) — replaces raw Tailwind-style red hex like #FEE2E2
   accentRedTintBorder: '#F0D7D1',
   accentRedTintText: '#7E3D2F',   // Darkened accentRed for text-on-tint use — 7.4:1 against accentRedTintBg
+  accentGoldTintBg: '#FBF0DC',    // Light accentGold/rating tint (e.g. rating badges) — replaces raw Tailwind-style amber hex like #FEF3C7; pair with brandGold for text
 };

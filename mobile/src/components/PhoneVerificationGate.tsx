@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Smartphone, MessageSquare, Clock, AlertCircle } from 'lucide-react-native';
@@ -295,7 +296,12 @@ export function PhoneVerificationGate() {
                     placeholder="123456"
                     placeholderTextColor={COLORS.textLight}
                     accessibilityLabel="6-digit verification code"
-                    autoComplete="one-time-code"
+                    // iOS reads textContentType; "one-time-code" alone doesn't map to
+                    // Android's SMS-OTP autofill hint (HintConstants.AUTOFILL_HINT_SMS_OTP) --
+                    // only the literal "sms-otp" value does -- so both are set explicitly
+                    // rather than relying on one cross-platform string to cover both.
+                    textContentType="oneTimeCode"
+                    autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
                     keyboardType="number-pad"
                     maxLength={6}
                     autoFocus

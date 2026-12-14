@@ -543,6 +543,11 @@ export default function AuthScreen({ onSuccess, onCancel }: AuthScreenProps) {
                       placeholderTextColor={COLORS.textLight}
                       value={code}
                       onChangeText={setCode}
+                      // iOS's Security Code AutoFill covers both Mail and Messages under
+                      // the same "oneTimeCode" type; Android has a distinct hint per source,
+                      // and this code always arrives by email, never SMS, so "email-otp".
+                      textContentType="oneTimeCode"
+                      autoComplete={Platform.OS === 'android' ? 'email-otp' : 'one-time-code'}
                       keyboardType="number-pad"
                       maxLength={6}
                       autoFocus

@@ -200,7 +200,7 @@ export default DeliveryMapPicker;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.cardAlt,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,

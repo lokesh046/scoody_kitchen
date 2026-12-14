@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+) cloud backup and device-to-device transfer. Same exclusion as
+     secure_store_backup_rules.xml, split across both transfer paths since each needs its
+     own <exclude> entry. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="SecureStore.xml"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="SecureStore.xml"/>
+    </device-transfer>
+</data-extraction-rules>

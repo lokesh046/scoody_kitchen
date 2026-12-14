@@ -1,11 +1,12 @@
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Stethoscope, CalendarClock, User } from 'lucide-react-native';
+import { Stethoscope, CalendarClock, Wallet, User } from 'lucide-react-native';
 import { StyleSheet } from 'react-native';
 import { COLORS } from '../theme/colors';
 import DoctorQueueScreen from '../screens/doctor/DoctorQueueScreen';
 import DoctorAvailabilityScreen from '../screens/doctor/DoctorAvailabilityScreen';
+import DoctorEarningsScreen from '../screens/doctor/DoctorEarningsScreen';
 import DoctorProfileScreen from '../screens/doctor/DoctorProfileScreen';
 
 const Tab = createBottomTabNavigator();
@@ -50,6 +51,16 @@ export default function DoctorTabNavigator() {
           tabBarLabel: 'Availability',
           tabBarIcon: ({ color, focused }) => (
             <CalendarClock size={20} color={color} strokeWidth={focused ? 2.5 : 1.8} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Earnings"
+        component={DoctorEarningsScreen}
+        options={{
+          tabBarLabel: 'Earnings',
+          tabBarIcon: ({ color, focused }) => (
+            <Wallet size={20} color={color} strokeWidth={focused ? 2.5 : 1.8} />
           ),
         }}
       />

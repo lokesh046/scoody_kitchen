@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hearth &amp; Hound — Store &amp; Ingredient Sample</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f9f6f0;
+        --surface: #ffffff;
+        --ink: #362820;
+        --turmeric: #d09e6b;
+        --border: #e6dccb;
+        --muted: #7a6b60;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Outfit", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      /* Entrance Keyframes */
+      @keyframes fadeUpIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes floatGentle {
+        0%,
+        100% {
+          transform: translateY(0px) scale(1);
+        }
+        50% {
+          transform: translateY(-8px) scale(1.012);
+        }
+      }
+      @keyframes cartPop {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.18);
+          border-color: var(--turmeric);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .anim-enter {
+        opacity: 0;
+        animation: fadeUpIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .delay-1 {
+        animation-delay: 0.06s;
+      }
+      .delay-2 {
+        animation-delay: 0.14s;
+      }
+      .delay-3 {
+        animation-delay: 0.22s;
+      }
+
+      /* Restrained ElevenLabs-style Top Nav */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(249, 246, 240, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .nav-left img {
+        height: 22px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 28px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .nav-links a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+      .cart-pill {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+      .cart-pill.pop {
+        animation: cartPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Main Container */
+      .container {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 48px 48px 96px;
+      }
+
+      .breadcrumb {
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+        margin-bottom: 28px;
+      }
+
+      /* Split Product Hero */
+      .product-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 56px;
+        align-items: start;
+      }
+
+      /* Left Gallery Canvas */
+      .gallery-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px 40px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 620px;
+        overflow: hidden;
+        transition: box-shadow 0.4s ease, border-color 0.4s ease;
+      }
+      .gallery-card:hover {
+        box-shadow: 0 24px 60px rgba(54, 40, 32, 0.07);
+        border-color: #d8cbb8;
+      }
+      .gallery-topbar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        z-index: 2;
+      }
+      .stage-caption {
+        font-family: "Quicksand", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .stage-caption.switching {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      .autoplay-btn {
+        border: 1px solid var(--border);
+        background: var(--paper);
+        color: var(--ink);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+      }
+      .autoplay-btn:hover {
+        border-color: var(--turmeric);
+      }
+      .autoplay-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--turmeric);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      .autoplay-btn.paused .autoplay-dot {
+        background: var(--muted);
+        opacity: 0.5;
+      }
+      .gallery-stage {
+        position: relative;
+        width: 100%;
+        height: 440px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1100px;
+      }
+      .gallery-tilt {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-style: preserve-3d;
+        transition: transform 0.18s ease-out;
+        will-change: transform;
+      }
+      .gallery-stage img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 14px;
+        animation: floatGentle 5.5s ease-in-out infinite;
+        transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.32s ease;
+      }
+      .gallery-stage img.is-switching {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+        filter: blur(4px);
+      }
+      .story-progress {
+        width: 100%;
+        height: 2px;
+        background: var(--paper);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 18px;
+      }
+      .story-progress-bar {
+        height: 100%;
+        width: 25%;
+        background: var(--turmeric);
+        border-radius: 999px;
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .view-tabs {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .view-tab {
+        border: 1px solid var(--border);
+        background: var(--paper);
+        color: var(--muted);
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .view-tab:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+        transform: translateY(-1px);
+      }
+      .view-tab.active {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(54, 40, 32, 0.14);
+      }
+
+      /* Right Sticky Details Column */
+      .details-col {
+        position: sticky;
+        top: 92px;
+      }
+      .eyebrow {
+        font-family: "Quicksand", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--turmeric);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+        margin-bottom: 12px;
+      }
+      .price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .price {
+        font-size: 24px;
+        font-weight: 600;
+      }
+      .batch-tag {
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .lead {
+        font-family: "Quicksand", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.6;
+        color: var(--muted);
+        margin-bottom: 28px;
+      }
+
+      /* Pack Size Selector */
+      .label-sm {
+        font-family: "Quicksand", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .size-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .size-btn {
+        flex: 1;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-family: "Outfit", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .size-btn:hover {
+        border-color: var(--ink);
+        transform: translateY(-1px);
+      }
+      .size-btn:active {
+        transform: scale(0.97);
+      }
+      .size-btn.active {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--paper);
+        box-shadow: 0 6px 16px rgba(54, 40, 32, 0.14);
+      }
+
+      .add-btn {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        background: var(--ink);
+        color: var(--paper);
+        border: 1.5px solid var(--turmeric);
+        padding: 16px 24px;
+        border-radius: 12px;
+        font-family: "Outfit", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 28px;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.25s ease,
+          background 0.25s ease;
+      }
+      .add-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          110deg,
+          transparent 25%,
+          rgba(208, 158, 107, 0.24) 50%,
+          transparent 75%
+        );
+        transform: translateX(-100%);
+        transition: transform 0.65s ease;
+      }
+      .add-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(54, 40, 32, 0.18);
+      }
+      .add-btn:hover::after {
+        transform: translateX(100%);
+      }
+      .add-btn:active {
+        transform: scale(0.985);
+      }
+
+      /* Guaranteed Analysis Strip */
+      .metrics-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+        margin-bottom: 28px;
+        overflow: hidden;
+      }
+      .metric-cell {
+        padding: 16px 14px;
+        text-align: center;
+        border-right: 1px solid var(--border);
+      }
+      .metric-cell:last-child {
+        border-right: none;
+      }
+      .metric-val {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .metric-lbl {
+        font-family: "Quicksand", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* Hairline Accordions */
+      .accordion {
+        border-top: 1px solid var(--border);
+      }
+      .acc-item {
+        border-bottom: 1px solid var(--border);
+      }
+      .acc-trigger {
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 18px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: "Outfit", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        text-align: left;
+      }
+      .acc-icon {
+        display: inline-block;
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .acc-item.open .acc-icon {
+        transform: rotate(180deg);
+      }
+      .acc-body-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .acc-item.open .acc-body-wrap {
+        grid-template-rows: 1fr;
+      }
+      .acc-body {
+        overflow: hidden;
+        font-family: "Quicksand", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .acc-body-inner {
+        padding-bottom: 18px;
+      }
+
+      /* Below-the-fold: ElevenLabs-style Sparse Ingredient Grid */
+      .section-head {
+        margin-top: 92px;
+        margin-bottom: 32px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+      }
+      .section-head h2 {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .section-head em {
+        font-family: "Lobster", cursive;
+        font-style: normal;
+        font-weight: 400;
+        color: var(--turmeric);
+      }
+      .ing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .ing-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        opacity: 0;
+        transform: translateY(26px) scale(0.98);
+        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.3s ease,
+          border-color 0.3s ease;
+      }
+      .ing-card.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      .ing-card.is-visible:hover {
+        transform: translateY(-4px);
+        border-color: var(--turmeric);
+        box-shadow: 0 16px 36px rgba(54, 40, 32, 0.08);
+      }
+      .ing-card img {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: var(--paper);
+        padding: 6px;
+        flex-shrink: 0;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .ing-card:hover img {
+        transform: scale(1.08) rotate(-3deg);
+      }
+      .ing-bar {
+        width: 100%;
+        height: 3px;
+        background: var(--paper);
+        border-radius: 999px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+      .ing-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--turmeric);
+        border-radius: 999px;
+        transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+      }
+      .ing-card.is-visible .ing-bar-fill {
+        width: var(--pct, 40%);
+      }
+      .ing-name {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .ing-pct {
+        font-family: "Quicksand", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--turmeric);
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+      }
+      .ing-desc {
+        font-family: "Quicksand", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 960px) {
+        nav,
+        .container {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .product-grid {
+          grid-template-columns: 1fr;
+          gap: 32px;
+        }
+        .details-col {
+          position: static;
+        }
+        .ing-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="nav-left">
+        <img src="images/pack-reveal/wordmark.webp" alt="Hearth & Hound" />
+      </div>
+      <div class="nav-links">
+        <a href="#ingredients">Ingredients</a>
+        <a href="#details">Details</a>
+      </div>
+      <div class="cart-pill" id="cart-pill">Cart (0)</div>
+    </nav>
+
+    <div class="container">
+      <div class="breadcrumb anim-enter">
+        SHOP / SMALL-BATCH RECIPES / CHICKEN &amp; SWEET POTATO
+      </div>
+
+      <div class="product-grid">
+        <!-- Left: Clean Product & Prep Gallery -->
+        <div class="gallery-card anim-enter delay-1" id="gallery-card">
+          <div class="gallery-topbar">
+            <span class="stage-caption" id="stage-caption">01 · Finished Small-Batch Pouch</span>
+            <button class="autoplay-btn" id="autoplay-btn" type="button">
+              <span class="autoplay-dot"></span>
+              <span id="autoplay-label">Auto-story</span>
+            </button>
+          </div>
+          <div class="gallery-stage">
+            <div class="gallery-tilt" id="gallery-tilt">
+              <img
+                id="main-img"
+                src="images/pack-reveal/csv-still.webp"
+                alt="Chicken & Sweet Potato Recipe"
+              />
+            </div>
+          </div>
+          <div class="story-progress">
+            <div class="story-progress-bar" id="story-progress-bar"></div>
+          </div>
+          <div class="view-tabs">
+            <button
+              class="view-tab active"
+              data-src="images/pack-reveal/csv-still.webp"
+              data-caption="01 · Finished Small-Batch Pouch"
+              data-step="1"
+            >
+              01 · Pouch
+            </button>
+            <button
+              class="view-tab"
+              data-src="images/pack-reveal/chicken-sardine-vegetables.webp"
+              data-caption="02 · Whole Raw Ingredients"
+              data-step="2"
+            >
+              02 · Raw Ingredients
+            </button>
+            <button
+              class="view-tab"
+              data-src="images/pack-reveal/prep-kettle.webp"
+              data-caption="03 · Gently Simmered at 82°C"
+              data-step="3"
+            >
+              03 · Kettle Prep
+            </button>
+            <button
+              class="view-tab"
+              data-src="images/pack-reveal/packing-line.webp"
+              data-caption="04 · Fresh-Sealed Batch"
+              data-step="4"
+            >
+              04 · Fresh Seal
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Sticky Ingredient & Order Details -->
+        <div class="details-col anim-enter delay-2" id="details">
+          <div class="eyebrow">SMALL-BATCH CANINE NUTRITION</div>
+          <h1>Chicken &amp; Sweet Potato</h1>
+          <div class="price-row">
+            <span class="price" id="price-display">₹499</span>
+            <span class="batch-tag">Cooked fresh · 0% preservatives</span>
+          </div>
+          <p class="lead">
+            Whole farm-raised chicken breast, omega-rich sardines, and slow-steamed
+            sweet potatoes—formulated for gentle digestion and lean muscle.
+          </p>
+
+          <div class="label-sm">Pack Size</div>
+          <div class="size-row">
+            <button class="size-btn active" data-price="₹499">500g</button>
+            <button class="size-btn" data-price="₹1,099">1.2 kg</button>
+            <button class="size-btn" data-price="₹2,399">3.0 kg</button>
+          </div>
+
+          <button class="add-btn" id="add-btn">Add to Cart — ₹499</button>
+
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <div class="metric-val" data-count="28" data-suffix="%">0%</div>
+              <div class="metric-lbl">Crude Protein</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val" data-count="14" data-suffix="%">0%</div>
+              <div class="metric-lbl">Healthy Fat</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-val" data-count="385" data-suffix="">0</div>
+              <div class="metric-lbl">KCal / 100g</div>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <div class="acc-item open">
+              <button class="acc-trigger">
+                <span>Full Ingredient Breakdown</span>
+                <span class="acc-icon">−</span>
+              </button>
+              <div class="acc-body-wrap">
+                <div class="acc-body">
+                  <div class="acc-body-inner">
+                    Deboned Chicken (42%), Sweet Potato (24%), Wild Sardine (12%),
+                    Pumpkin (10%), Carrots (6%), Whole Egg (4%), Moringa &amp; Turmeric (2%).
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">
+                <span>How We Prepare It</span>
+                <span class="acc-icon">+</span>
+              </button>
+              <div class="acc-body-wrap">
+                <div class="acc-body">
+                  <div class="acc-body-inner">
+                    Gently simmered in stainless-steel small-batch kettles at 82°C to
+                    preserve natural amino acids and digestibility without high-heat extrusion.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger">
+                <span>Feeding Guide (Syncs with Hearth &amp; One App)</span>
+                <span class="acc-icon">+</span>
+              </button>
+              <div class="acc-body-wrap">
+                <div class="acc-body">
+                  <div class="acc-body-inner">
+                    10–15 kg dogs: 260–360g/day · 20–30 kg dogs: 440–620g/day. Scan the
+                    pouch in Know Your Pet for exact breed-matched KCal portions.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Below the fold: Clean ElevenLabs-style Ingredient Grid -->
+      <div class="section-head" id="ingredients">
+        <h2>What&apos;s inside <em>every scoop.</em></h2>
+        <span class="batch-tag">6 Whole-Food Ingredients · Traceable Batches</span>
+      </div>
+
+      <div class="ing-grid">
+        <div class="ing-card" style="--pct: 84%">
+          <img src="images/pack-reveal/thumbnails/chicken.webp" alt="Farm Chicken" />
+          <div style="flex: 1">
+            <div class="ing-pct">42% · PRIMARY PROTEIN</div>
+            <div class="ing-name">Farm Chicken</div>
+            <div class="ing-desc">Lean, antibiotic-free muscle meat for daily energy.</div>
+            <div class="ing-bar"><div class="ing-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="ing-card" style="--pct: 52%">
+          <img src="images/pack-reveal/thumbnails/sweet_potato.webp" alt="Sweet Potato" />
+          <div style="flex: 1">
+            <div class="ing-pct">24% · COMPLEX CARB</div>
+            <div class="ing-name">Sweet Potato</div>
+            <div class="ing-desc">Slow-release fiber and beta-carotene for gut health.</div>
+            <div class="ing-bar"><div class="ing-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="ing-card" style="--pct: 32%">
+          <img src="images/pack-reveal/thumbnails/sardine.webp" alt="Wild Sardine" />
+          <div style="flex: 1">
+            <div class="ing-pct">12% · OMEGA-3 BOOST</div>
+            <div class="ing-name">Wild Sardine</div>
+            <div class="ing-desc">Natural EPA &amp; DHA for glossy coat and joint mobility.</div>
+            <div class="ing-bar"><div class="ing-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="ing-card" style="--pct: 28%">
+          <img src="images/pack-reveal/thumbnails/pumpkin.webp" alt="Pumpkin" />
+          <div style="flex: 1">
+            <div class="ing-pct">10% · DIGESTIVE AID</div>
+            <div class="ing-name">Golden Pumpkin</div>
+            <div class="ing-desc">Prebiotic soluble fiber for smooth, consistent digestion.</div>
+            <div class="ing-bar"><div class="ing-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="ing-card" style="--pct: 18%">
+          <img src="images/pack-reveal/thumbnails/carrot.webp" alt="Carrot" />
+          <div style="flex: 1">
+            <div class="ing-pct">6% · ANTIOXIDANTS</div>
+            <div class="ing-name">Garden Carrots</div>
+            <div class="ing-desc">Vitamin A and crunch-locked phytonutrients.</div>
+            <div class="ing-bar"><div class="ing-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="ing-card" style="--pct: 10%">
+          <img src="images/pack-reveal/thumbnails/moringa.webp" alt="Moringa" />
+          <div style="flex: 1">
+            <div class="ing-pct">2% · SUPERFOOD</div>
+            <div class="ing-name">Moringa Leaf</div>
+            <div class="ing-desc">Plant-based iron, calcium, and anti-inflammatory support.</div>
+            <div class="ing-bar"><div class="ing-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const mainImg = document.getElementById("main-img");
+      const stageCaption = document.getElementById("stage-caption");
+      const progressBar = document.getElementById("story-progress-bar");
+      const viewTabs = Array.from(document.querySelectorAll(".view-tab"));
+      let activeIndex = 0;
+      let autoplayEnabled = true;
+      let autoplayTimer = null;
+
+      function switchStage(index) {
+        activeIndex = index;
+        const btn = viewTabs[index];
+        viewTabs.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        mainImg.classList.add("is-switching");
+        stageCaption.classList.add("switching");
+        progressBar.style.width = ((index + 1) / viewTabs.length) * 100 + "%";
+
+        setTimeout(() => {
+          mainImg.src = btn.dataset.src;
+          stageCaption.textContent = btn.dataset.caption;
+          mainImg.classList.remove("is-switching");
+          stageCaption.classList.remove("switching");
+        }, 210);
+      }
+
+      function startAutoplay() {
+        clearInterval(autoplayTimer);
+        if (!autoplayEnabled) return;
+        autoplayTimer = setInterval(() => {
+          switchStage((activeIndex + 1) % viewTabs.length);
+        }, 3600);
+      }
+
+      viewTabs.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          autoplayEnabled = false;
+          autoplayBtn.classList.add("paused");
+          autoplayLabel.textContent = "Paused";
+          clearInterval(autoplayTimer);
+          switchStage(idx);
+        });
+      });
+
+      const autoplayBtn = document.getElementById("autoplay-btn");
+      const autoplayLabel = document.getElementById("autoplay-label");
+      autoplayBtn.addEventListener("click", () => {
+        autoplayEnabled = !autoplayEnabled;
+        autoplayBtn.classList.toggle("paused", !autoplayEnabled);
+        autoplayLabel.textContent = autoplayEnabled ? "Auto-story" : "Paused";
+        if (autoplayEnabled) startAutoplay();
+        else clearInterval(autoplayTimer);
+      });
+      startAutoplay();
+
+      // Subtle 3D tilt following pointer on the product stage
+      const galleryCard = document.getElementById("gallery-card");
+      const galleryTilt = document.getElementById("gallery-tilt");
+      galleryCard.addEventListener("mousemove", (e) => {
+        const rect = galleryCard.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        galleryTilt.style.transform =
+          "rotateY(" + x * 9 + "deg) rotateX(" + -y * 7 + "deg)";
+      });
+      galleryCard.addEventListener("mouseleave", () => {
+        galleryTilt.style.transform = "rotateY(0deg) rotateX(0deg)";
+      });
+
+      // Metric counters
+      document.querySelectorAll(".metric-val[data-count]").forEach((el) => {
+        const target = parseInt(el.dataset.count, 10);
+        const suffix = el.dataset.suffix || "";
+        const duration = 900;
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+
+      // Scroll-triggered staggered reveal for ingredient cards
+      const ingCards = document.querySelectorAll(".ing-card");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = Array.from(ingCards).indexOf(entry.target);
+              entry.target.style.transitionDelay = (idx % 3) * 0.09 + "s";
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      ingCards.forEach((card) => observer.observe(card));
+
+      let currentPrice = "₹499";
+      const priceDisplay = document.getElementById("price-display");
+      const addBtn = document.getElementById("add-btn");
+      document.querySelectorAll(".size-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".size-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentPrice = btn.dataset.price;
+          priceDisplay.textContent = currentPrice;
+          addBtn.textContent = "Add to Cart — " + currentPrice;
+        });
+      });
+
+      let count = 0;
+      const cartPill = document.getElementById("cart-pill");
+      addBtn.addEventListener("click", () => {
+        count += 1;
+        cartPill.textContent = "Cart (" + count + ")";
+        cartPill.classList.remove("pop");
+        void cartPill.offsetWidth;
+        cartPill.classList.add("pop");
+        addBtn.textContent = "Added to Cart ✓";
+        setTimeout(() => {
+          addBtn.textContent = "Add to Cart — " + currentPrice;
+        }, 1100);
+      });
+
+      document.querySelectorAll(".acc-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          const item = trigger.parentElement;
+          const isOpen = item.classList.contains("open");
+          document.querySelectorAll(".acc-item").forEach((i) => {
+            i.classList.remove("open");
+            i.querySelector(".acc-icon").textContent = "+";
+          });
+          if (!isOpen) {
+            item.classList.add("open");
+            trigger.querySelector(".acc-icon").textContent = "−";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

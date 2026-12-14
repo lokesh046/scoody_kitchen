@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hearth &amp; Hound — Inside the Recipe (Product Story Sample)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+      :root {
+        --paper: #f9f6f0;
+        --ink: #362820;
+        --turmeric: #d09e6b;
+        --cardboard: #ebe0d0;
+        --muted: #7a6b60;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Outfit", sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* Progress bar matching BrandIngredientStory */
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--turmeric);
+        transform-origin: left center;
+        transform: scaleX(0);
+        z-index: 60;
+      }
+
+      header {
+        position: fixed;
+        top: 18px;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        padding: 0 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      .brand-pill {
+        background: rgba(249, 246, 240, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1.5px solid var(--cardboard);
+        padding: 10px 22px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        pointer-events: auto;
+      }
+      .brand-pill img {
+        height: 24px;
+        width: auto;
+      }
+      .step-pill {
+        background: var(--ink);
+        color: var(--turmeric);
+        padding: 10px 22px;
+        border-radius: 999px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      /* Pinned Scroll Stage (like BrandIngredientStory) */
+      #story-track {
+        position: relative;
+        height: 440vh;
+      }
+      #sticky-stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        align-items: center;
+        padding: 80px 7vw;
+        gap: 48px;
+        overflow: hidden;
+      }
+
+      /* Subtle paper grain overlay */
+      #sticky-stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("images/pack-reveal/grain.png");
+        opacity: 0.14;
+        pointer-events: none;
+      }
+
+      /* Left Editorial Copy Column */
+      .copy-col {
+        position: relative;
+        z-index: 10;
+        min-height: 380px;
+        display: flex;
+        align-items: center;
+      }
+      .copy-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        opacity: 0;
+        transform: translateY(28px);
+        transition: opacity 0.45s ease, transform 0.45s ease;
+        pointer-events: none;
+      }
+      .copy-panel.active {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .kicker {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--turmeric);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        margin-bottom: 18px;
+      }
+      h1,
+      h2 {
+        font-size: clamp(38px, 4vw, 58px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        margin-bottom: 18px;
+      }
+      em {
+        font-family: "Lobster", cursive;
+        font-style: normal;
+        font-weight: 400;
+        color: var(--turmeric);
+      }
+      p {
+        font-family: "Quicksand", sans-serif;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.55;
+        color: var(--muted);
+        max-width: 480px;
+      }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .stat-pill {
+        background: #ffffff;
+        border: 1.5px solid var(--cardboard);
+        border-radius: 14px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .cta-btn {
+        margin-top: 26px;
+        display: inline-block;
+        background: var(--ink);
+        color: var(--paper);
+        border: 2px solid var(--turmeric);
+        padding: 16px 36px;
+        border-radius: 999px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Right Real-Asset Layered 3D Stage */
+      .visual-col {
+        position: relative;
+        height: 76vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1200px;
+      }
+      .layer-img {
+        position: absolute;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 28px 50px rgba(54, 40, 32, 0.18));
+        will-change: transform, opacity;
+      }
+      #img-materials {
+        width: 82%;
+      }
+      #img-kettle {
+        width: 68%;
+        opacity: 0;
+      }
+      #img-paddle {
+        width: 42%;
+        opacity: 0;
+      }
+      #img-packing {
+        width: 78%;
+        opacity: 0;
+      }
+      #img-pouch {
+        width: 58%;
+        opacity: 0;
+      }
+
+      @media (max-width: 900px) {
+        #sticky-stage {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+          padding: 90px 24px 30px;
+          gap: 16px;
+        }
+        .copy-col {
+          min-height: 220px;
+        }
+        .visual-col {
+          height: 46vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
+
+    <header>
+      <div class="brand-pill">
+        <img src="images/pack-reveal/wordmark.webp" alt="Hearth & Hound" />
+      </div>
+      <div class="step-pill" id="step-pill">01 · INGREDIENTS</div>
+    </header>
+
+    <section id="story-track">
+      <div id="sticky-stage">
+        <!-- Left Copy Panels -->
+        <div class="copy-col">
+          <div class="copy-panel active" data-step="0">
+            <div class="kicker">01 · WHOLE INGREDIENTS</div>
+            <h1>Inside <em>the pack.</em></h1>
+            <p>
+              Fresh farm chicken, sardines, sweet potatoes, and garden herbs—prepared
+              from real whole-food ingredients, never rendered meals.
+            </p>
+            <div class="pill-row">
+              <span class="stat-pill">Whole Chicken &amp; Sardines</span>
+              <span class="stat-pill">Sweet Potato &amp; Sage</span>
+            </div>
+          </div>
+
+          <div class="copy-panel" data-step="1">
+            <div class="kicker">02 · SMALL-BATCH KETTLE</div>
+            <h2>Slow-cooked <em>in small batches.</em></h2>
+            <p>
+              Simmered gently in our stainless-steel kitchen kettles and hand-folded
+              with wooden paddles to preserve natural amino acids.
+            </p>
+            <div class="pill-row">
+              <span class="stat-pill">Low-Temp Simmer</span>
+              <span class="stat-pill">Nutrient Locked</span>
+            </div>
+          </div>
+
+          <div class="copy-panel" data-step="2">
+            <div class="kicker">03 · FRESHLY SEALED</div>
+            <h2>Packed fresh <em>every batch.</em></h2>
+            <p>
+              Every pouch is portion-weighed, sealed, and matched to your dog's
+              exact daily KCal &amp; protein plan in the Hearth &amp; One app.
+            </p>
+            <div class="pill-row">
+              <span class="stat-pill">28% Crude Protein</span>
+              <span class="stat-pill">0% Preservatives</span>
+            </div>
+          </div>
+
+          <div class="copy-panel" data-step="3">
+            <div class="kicker">04 · HEARTH &amp; HOUND</div>
+            <h2>Chicken &amp; <em>Sweet Potato</em></h2>
+            <p>
+              Ready for your dog's bowl—with full batch traceability right inside
+              your Hearth &amp; One profile.
+            </p>
+            <button class="cta-btn" onclick="alert('Added Hearth & Hound Pouch!')">
+              Order Trial Pouch
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Real-Asset Layered Stage -->
+        <div class="visual-col">
+          <img
+            id="img-materials"
+            class="layer-img"
+            src="images/pack-reveal/chicken-sardine-vegetables.webp"
+            alt="Whole ingredients"
+          />
+          <img
+            id="img-kettle"
+            class="layer-img"
+            src="images/pack-reveal/prep-kettle.webp"
+            alt="Small-batch kettle"
+          />
+          <img
+            id="img-paddle"
+            class="layer-img"
+            src="images/pack-reveal/prep-paddle.webp"
+            alt="Preparation paddle"
+          />
+          <img
+            id="img-packing"
+            class="layer-img"
+            src="images/pack-reveal/packing-line.webp"
+            alt="Packing line"
+          />
+          <img
+            id="img-pouch"
+            class="layer-img"
+            src="images/pack-reveal/csv-still.webp"
+            alt="Hearth & Hound Chicken & Sweet Potato Pouch"
+          />
+        </div>
+      </div>
+    </section>
+
+    <script>
+      gsap.registerPlugin(ScrollTrigger);
+
+      const panels = document.querySelectorAll(".copy-panel");
+      const pill = document.getElementById("step-pill");
+      const progress = document.getElementById("progress-bar");
+      const labels = [
+        "01 · INGREDIENTS",
+        "02 · SMALL-BATCH KETTLE",
+        "03 · FRESHLY SEALED",
+        "04 · HEARTH & HOUND POUCH",
+      ];
+
+      function setActiveStep(idx) {
+        panels.forEach((p, i) => p.classList.toggle("active", i === idx));
+        pill.textContent = labels[idx];
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#story-track",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.0,
+          onUpdate: (self) => {
+            const p = self.progress;
+            progress.style.transform = `scaleX(${p})`;
+            if (p < 0.25) setActiveStep(0);
+            else if (p < 0.55) setActiveStep(1);
+            else if (p < 0.8) setActiveStep(2);
+            else setActiveStep(3);
+          },
+        },
+      });
+
+      // Step 1 -> 2: Ingredients scale & fade into kettle + paddle
+      tl.fromTo("#img-materials", { scale: 1, y: 0, opacity: 1 }, { scale: 0.72, y: 40, opacity: 0, duration: 0.25 }, 0.18)
+        .fromTo("#img-kettle", { scale: 0.85, y: 50, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.22 }, 0.22)
+        .fromTo("#img-paddle", { x: 120, y: -90, rotation: 18, opacity: 0 }, { x: 75, y: -55, rotation: -6, opacity: 1, duration: 0.22 }, 0.26)
+        // Step 2 -> 3: Kettle & paddle transition to packing line
+        .to("#img-kettle", { scale: 0.86, opacity: 0, duration: 0.2 }, 0.48)
+        .to("#img-paddle", { y: -130, opacity: 0, duration: 0.2 }, 0.48)
+        .fromTo("#img-packing", { scale: 0.9, y: 40, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.22 }, 0.52)
+        // Step 3 -> 4: Packing line resolves into the real Hearth & Hound pouch!
+        .to("#img-packing", { scale: 0.88, opacity: 0, duration: 0.2 }, 0.74)
+        .fromTo("#img-pouch", { scale: 0.82, y: 60, rotationY: -18, opacity: 0 }, { scale: 1.04, y: 0, rotationY: 0, opacity: 1, duration: 0.26 }, 0.78);
+    </script>
+  </body>
+</html>

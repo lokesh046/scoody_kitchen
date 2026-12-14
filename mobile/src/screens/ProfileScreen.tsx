@@ -15,6 +15,7 @@ import {
   Check,
   Phone,
   Bug,
+  ArrowLeftRight,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { FONT_BODY_BOLD } from '../theme/typography';
@@ -309,6 +310,36 @@ export default function ProfileScreen({ navigation }: any) {
             </TouchableOpacity>
           )}
 
+          {/* Reached only via the "Browse Shop & Pets" switch from the
+              doctor/admin panel — lets them get back without relying on
+              the hardware back button or an iOS swipe gesture. */}
+          {(user?.role === 'doctor' || user?.role === 'admin') && (
+            <TouchableOpacity
+              style={styles.switchBackBtn}
+              onPress={() => {
+                // A bare goBack() here gets intercepted by this screen's own
+                // Tab.Navigator, which keeps its own history of visited tabs
+                // (Profile -> Home) and "goes back" to Home instead of
+                // bubbling up to pop the CustomerApp screen off the root
+                // stack. Target the parent stack navigator explicitly.
+                const parent = navigation.getParent();
+                if (parent?.canGoBack()) {
+                  parent.goBack();
+                } else {
+                  navigation.goBack();
+                }
+              }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`Back to ${user.role === 'doctor' ? 'Doctor' : 'Admin'} Panel`}
+            >
+              <ArrowLeftRight size={16} color={COLORS.coffee} />
+              <Text style={styles.switchBackText}>
+                Back to {user.role === 'doctor' ? 'Doctor' : 'Admin'} Panel
+              </Text>
+            </TouchableOpacity>
+          )}
+
           {/* Sign Out / Exit Guest Action */}
           <TouchableOpacity
             style={styles.logoutBtn}
@@ -383,6 +414,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scrollBody: { padding: 16, gap: 14, paddingBottom: 32 },
+  switchBackBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: COLORS.coffee,
+    paddingVertical: 14,
+    borderRadius: 14,
+  },
+  switchBackText: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.coffee },
   logoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',

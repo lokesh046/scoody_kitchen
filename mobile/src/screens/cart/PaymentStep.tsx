@@ -16,7 +16,6 @@ import {
   CreditCard,
 } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
-import { UserProfile } from '../../store/authStore';
 import { CouponValidateResponse } from '../../api/coupons';
 import { styles } from './cartStyles';
 import { FeaturePrivacyNote } from '../../components/FeaturePrivacyNote';
@@ -28,7 +27,6 @@ interface PaymentFailureNotice {
 }
 
 interface PaymentStepProps {
-  user: UserProfile | null;
   doorNo: string;
   street: string;
   city: string;
@@ -36,6 +34,9 @@ interface PaymentStepProps {
   pincode: string;
   country: string;
   phone: string;
+  // Whether the number currently shown above is the one actually confirmed
+  // by OTP -- not just whether the account has ever verified a number.
+  isPhoneVerified: boolean;
 
   subtotal: number;
   appliedCoupon: CouponValidateResponse | null;
@@ -52,7 +53,6 @@ interface PaymentStepProps {
 }
 
 export const PaymentStep = memo(function PaymentStep({
-  user,
   doorNo,
   street,
   city,
@@ -60,6 +60,7 @@ export const PaymentStep = memo(function PaymentStep({
   pincode,
   country,
   phone,
+  isPhoneVerified,
   subtotal,
   appliedCoupon,
   discountAmount,
@@ -109,7 +110,7 @@ export const PaymentStep = memo(function PaymentStep({
         <View style={styles.summaryPhoneRow}>
           <Phone size={13} color={COLORS.textLight} />
           <Text style={styles.summaryPhoneText}>+{getCountry(country).dialCode} {phone}</Text>
-          {user?.is_phone_verified && (
+          {isPhoneVerified && (
             <View style={styles.phoneVerifiedMini}>
               <Check size={10} color={COLORS.coffee} />
               <Text style={styles.phoneVerifiedMiniText}>Verified</Text>
@@ -149,11 +150,11 @@ export const PaymentStep = memo(function PaymentStep({
           <View style={styles.billRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Tag size={14} color={COLORS.coffee} />
-              <Text style={[styles.billLabel, { color: COLORS.coffee, fontWeight: '700' }]}>
+              <Text style={[styles.billLabel, { color: COLORS.coffee }]}>
                 Coupon Discount ({appliedCoupon.code})
               </Text>
             </View>
-            <Text style={[styles.billVal, { color: COLORS.coffee, fontWeight: '800' }]}>
+            <Text style={[styles.billVal, { color: COLORS.coffee }]}>
               -₹{discountAmount.toFixed(2)}
             </Text>
           </View>
@@ -164,7 +165,7 @@ export const PaymentStep = memo(function PaymentStep({
           <Text
             style={[
               styles.billVal,
-              deliveryFee === 0 && { color: COLORS.coffee, fontWeight: '800' },
+              deliveryFee === 0 && { color: COLORS.coffee },
             ]}
           >
             {deliveryFee === 0 ? 'FREE (Orders > ₹999)' : `₹${deliveryFee.toFixed(2)}`}

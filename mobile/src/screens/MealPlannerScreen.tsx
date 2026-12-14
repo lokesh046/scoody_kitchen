@@ -35,6 +35,7 @@ import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/t
 import { fetchProducts } from '../api/products';
 import { createPet } from '../api/pets';
 import { useAuthStore } from '../store/authStore';
+import { getCustomerTabScreenName } from '../navigation/customerTabTarget';
 import { useCartStore } from '../store/cartStore';
 import { Product } from '../types';
 import { BREED_DATA, AkcGroup } from '../constants/breedData';
@@ -233,7 +234,7 @@ export default function MealPlannerScreen({ navigation }: any) {
         weight: weightNum,
       });
       Alert.alert('Saved', `${dogName}'s profile has been saved to your account.`, [
-        { text: 'View Pets', onPress: () => navigation.navigate('MainTabs', { screen: 'Pets' }) },
+        { text: 'View Pets', onPress: () => navigation.navigate(getCustomerTabScreenName(user?.role), { screen: 'Pets' }) },
         { text: 'OK', style: 'cancel' },
       ]);
     } catch (err: any) {
@@ -246,7 +247,7 @@ export default function MealPlannerScreen({ navigation }: any) {
   const handleViewRecipe = () => {
     if (!recommendedProduct) return;
     try {
-      navigation.navigate('MainTabs', { screen: 'Shop', params: { productId: recommendedProduct.id } });
+      navigation.navigate(getCustomerTabScreenName(user?.role), { screen: 'Shop', params: { productId: recommendedProduct.id } });
     } catch {
       navigation.navigate('Shop', { productId: recommendedProduct.id });
     }
@@ -254,7 +255,7 @@ export default function MealPlannerScreen({ navigation }: any) {
 
   const handleTalkToVet = () => {
     try {
-      navigation.navigate('MainTabs', { screen: 'Consult' });
+      navigation.navigate(getCustomerTabScreenName(user?.role), { screen: 'Consult' });
     } catch {
       navigation.navigate('Consult');
     }
@@ -880,9 +881,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Same display face the brand wordmark uses everywhere else (Home's
+  // BrandHeader, ScreenHeader's eyebrow) rather than a one-off monospace
+  // label just because this line happens to sit above a title.
   welcomeEyebrow: {
     fontSize: 10,
-    fontFamily: LEDGER_MONO,
+    fontFamily: FONT_DISPLAY,
     color: COLORS.sageIcon,
     textTransform: 'uppercase',
     letterSpacing: 1,

@@ -14,7 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
-import { FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO, FONT_HEADING_SCRIPT } from '../theme/typography';
+import { FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 import { Product } from '../types';
 import { UnifiedReview } from '../api/reviews';
 
@@ -481,10 +481,10 @@ export const homeCardStyles = StyleSheet.create({
     padding: 18,
   },
   bannerTitle: {
-    fontSize: 20,
-    fontFamily: FONT_HEADING_SCRIPT,
+    fontSize: 18,
+    fontFamily: FONT_DISPLAY,
     color: '#F5F1EA',
-    lineHeight: 28,
+    lineHeight: 24,
   },
   bannerCtaBtn: {
     flexDirection: 'row',

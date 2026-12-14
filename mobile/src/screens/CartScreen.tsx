@@ -11,6 +11,8 @@ import {
   RefreshControl,
   BackHandler,
   Image as RNImage,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import SafeAreaView from '../components/FeatureSafeArea';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -94,6 +96,14 @@ export default function CartScreen({ navigation }: any) {
   // Contact Phone State (Prefilled from session profile)
   const [country, setCountry] = useState(() => parsePhoneForState(user?.phone).country);
   const [phone, setPhone] = useState(() => parsePhoneForState(user?.phone).digits);
+
+  // `user.is_phone_verified` only reflects whether the account's phone was
+  // ever verified -- not whether the number currently typed in this form
+  // (which the shopper can freely edit) is that same verified number. Only
+  // treat the current number as verified when it still matches the one the
+  // backend actually confirmed; editing it away from that drops back to
+  // "Unverified" and requires a fresh OTP, same as a first-time number.
+  const isCurrentPhoneVerified = !!user?.is_phone_verified && toE164(country, phone) === user?.phone;
 
   // Promotional Voucher States
   const [couponCode, setCouponCode] = useState('');
@@ -510,7 +520,7 @@ export default function CartScreen({ navigation }: any) {
     });
 
     // Backend requires a verified phone before it will create an order.
-    if (!user.is_phone_verified) {
+    if (!isCurrentPhoneVerified) {
       Alert.alert(
         'Phone Verification Required',
         'Please verify your contact number before placing an order.',
@@ -815,9 +825,21 @@ export default function CartScreen({ navigation }: any) {
           ) : null}
         </ScrollView>
       ) : (
+        // Android's edge-to-edge mode (gradle.properties: edgeToEdgeEnabled)
+        // stops windowSoftInputMode="adjustResize" from reliably resizing the
+        // view when the keyboard opens, so the keyboard was covering the
+        // lower address/phone fields instead of the screen scrolling to stay
+        // above it. KeyboardAvoidingView compensates explicitly on both
+        // platforms.
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+        >
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollBody}
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl refreshing={isLoading} onRefresh={() => loadCart(true)} colors={[COLORS.coffee]} />
           }
@@ -849,7 +871,6 @@ export default function CartScreen({ navigation }: any) {
 
             {checkoutStep === 'address' && (
               <AddressStep
-                user={user}
                 coords={coords}
                 onLocationChange={(lat, lng) => {
                   setCoords({ latitude: lat, longitude: lng });
@@ -871,6 +892,7 @@ export default function CartScreen({ navigation }: any) {
                 onChangeCountry={setCountry}
                 phone={phone}
                 onChangePhone={setPhone}
+                isPhoneVerified={isCurrentPhoneVerified}
                 onVerifyPhone={handleVerifyPhone}
                 onBack={() => setCheckoutStep('cart')}
                 onProceedToPayment={handleProceedToPayment}
@@ -879,7 +901,6 @@ export default function CartScreen({ navigation }: any) {
 
             {checkoutStep === 'payment' && (
               <PaymentStep
-                user={user}
                 doorNo={doorNo}
                 street={street}
                 city={city}
@@ -887,6 +908,7 @@ export default function CartScreen({ navigation }: any) {
                 pincode={pincode}
                 country={country}
                 phone={phone}
+                isPhoneVerified={isCurrentPhoneVerified}
                 subtotal={subtotal}
                 appliedCoupon={appliedCoupon}
                 discountAmount={discountAmount}
@@ -901,6 +923,7 @@ export default function CartScreen({ navigation }: any) {
             )}
           </ResponsiveContainer>
         </ScrollView>
+        </KeyboardAvoidingView>
       )}
 
       {/* Razorpay Gateway Modal */}

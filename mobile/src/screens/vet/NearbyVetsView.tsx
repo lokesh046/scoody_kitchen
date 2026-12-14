@@ -24,7 +24,7 @@ import * as Location from 'expo-location';
 import { Image } from 'expo-image';
 import { Compass, MapPin, Navigation, Locate, Phone, Clock, Stethoscope, PillBottle, X, ShieldCheck, ChevronRight, ChevronUp, ChevronDown, Star } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
-import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD, FONT_HEADING_SCRIPT, LEDGER_MONO } from '../../theme/typography';
+import { FONT_DISPLAY, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../../theme/typography';
 import { BASE_URL } from '../../api/client';
 import { useAuthStore } from '../../store/authStore';
 import {
@@ -903,7 +903,7 @@ const styles = {
   collapsibleContent: { gap: 10, paddingBottom: 8 },
   locateHero: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingVertical: 2 },
   locateHeroIcon: { width: 40, height: 40 },
-  locateHeroTitle: { fontSize: 21, fontFamily: FONT_HEADING_SCRIPT, color: COLORS.textCoffee },
+  locateHeroTitle: { fontSize: 19, fontFamily: FONT_DISPLAY, color: COLORS.textCoffee },
   locateHeroSub: { marginTop: 1, fontSize: 12, fontFamily: FONT_BODY, color: COLORS.textMuted },
   categoryChipIcon: { width: 22, height: 22 },
   categoryChip: {

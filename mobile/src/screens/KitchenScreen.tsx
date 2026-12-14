@@ -15,9 +15,9 @@ import {
   Animated,
   Image as RNImage,
 } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { Image } from 'expo-image';
 import SafeAreaView from '../components/FeatureSafeArea';
+import { SafeAreaProvider, SafeAreaView as SheetSafeArea } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   Search,
@@ -80,28 +80,8 @@ const LEDGER_MONO = 'CourierPrime_400Regular';
 function formatPrice(price: number | string): string {
   const n = typeof price === 'string' ? parseFloat(price) : price;
   if (Number.isNaN(n)) return String(price);
-  return n.toFixed(2);
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }
-
-// DESIGN.md's "Torn Edge Signature": product photos are cut with a zigzag
-// bottom edge, like a page torn from a kitchen notebook. Drawn as a fixed
-// viewBox path and stretched to the card's actual width via preserveAspectRatio
-// "none", so it stays crisp at any column width without per-card layout math.
-const TORN_EDGE_VIEW_WIDTH = 100;
-const TORN_EDGE_VIEW_HEIGHT = 10;
-const TORN_EDGE_TEETH = 14;
-function buildTornEdgePath(): string {
-  const step = TORN_EDGE_VIEW_WIDTH / TORN_EDGE_TEETH;
-  let d = `M0,${TORN_EDGE_VIEW_HEIGHT}`;
-  for (let i = 0; i <= TORN_EDGE_TEETH; i++) {
-    const x = i * step;
-    const y = i % 2 === 0 ? 0 : TORN_EDGE_VIEW_HEIGHT;
-    d += ` L${x.toFixed(2)},${y}`;
-  }
-  d += ` L${TORN_EDGE_VIEW_WIDTH},${TORN_EDGE_VIEW_HEIGHT} Z`;
-  return d;
-}
-const TORN_EDGE_PATH = buildTornEdgePath();
 
 type StockBadgeInfo = { label: string; tone: 'in' | 'low' | 'out' } | null;
 
@@ -122,6 +102,7 @@ const FONT_BODY_BOLD = 'Quicksand_700Bold';
 // The web's section-heading script face (Lobster); loaded app-wide in App.tsx.
 
 interface RecipeCardItemProps {
+  columns: number;
   recipe: Product;
   inCartItem?: { id: number; quantity: number };
   isJustAdded: boolean;
@@ -134,6 +115,7 @@ interface RecipeCardItemProps {
 
 const RecipeCardItem = memo(function RecipeCardItem({
   recipe,
+  columns,
   inCartItem,
   isJustAdded,
   isStepperUpdating,
@@ -166,74 +148,29 @@ const RecipeCardItem = memo(function RecipeCardItem({
   };
 
   return (
-    <Animated.View style={[styles.recipeCard, animatedCardStyle]}>
-      {/* Full-width image block, its own section separate from the content below */}
-      <TouchableOpacity
-        activeOpacity={0.95}
-        onPress={() => onSelectRecipe(recipe)}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        style={styles.imageContainer}
-      >
-        <Image
-          source={{ uri: getOptimizedImageUrl(displayImage, IMAGE_SIZE.productCard, IMAGE_SIZE.productCard) }}
-          style={styles.recipeImage}
-          contentFit="cover"
-        />
-        {isOutOfStock && <View style={styles.imageOutOfStockDim} />}
-
-        {/* Torn Edge Signature (DESIGN.md): a zigzag tear along the photo's
-            bottom edge, like a page pulled from Scooby's own kitchen journal. */}
-        <Svg
-          style={styles.tornEdge}
-          width="100%"
-          height={TORN_EDGE_VIEW_HEIGHT}
-          viewBox={`0 0 ${TORN_EDGE_VIEW_WIDTH} ${TORN_EDGE_VIEW_HEIGHT}`}
-          preserveAspectRatio="none"
+    <Animated.View style={[styles.recipeCard, { width: `${100 / columns}%` }, animatedCardStyle]}>
+      <View style={styles.imageContainer}>
+        <TouchableOpacity
+          style={StyleSheet.absoluteFill}
+          onPress={() => onSelectRecipe(recipe)}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          accessibilityRole="button"
+          accessibilityLabel={recipe.name}
         >
-          <Path d={TORN_EDGE_PATH} fill={COLORS.card} />
-        </Svg>
-
-        {stockBadge && (
-          <View
-            style={[
-              styles.stockBadge,
-              stockBadge.tone === 'low' && styles.stockBadgeLow,
-              stockBadge.tone === 'out' && styles.stockBadgeOut,
-            ]}
-          >
-            {stockBadge.tone === 'low' ? (
-              <Clock size={10} color="#FFFFFF" strokeWidth={2.5} />
-            ) : (
-              <View style={styles.stockDot} />
-            )}
-            <Text style={styles.stockBadgeText}>{stockBadge.label}</Text>
-          </View>
-        )}
-        {recipe.category && (
-          <View style={styles.categoryTag}>
-            <Text style={styles.categoryTagText} numberOfLines={1}>{recipe.category.name}</Text>
-          </View>
-        )}
-      </TouchableOpacity>
-
-      {/* Content block below the image */}
-      <TouchableOpacity
-        style={styles.cardContent}
-        onPress={() => onSelectRecipe(recipe)}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        activeOpacity={0.8}
-      >
-        <Text style={styles.recipeTitle} numberOfLines={2}>{recipe.name}</Text>
-
-        {/* Price row, then a full-width Add/stepper footer beneath it — the
-            two-column card is too narrow for price and action side by side. */}
-        <View style={styles.priceRow}>
-          <Text style={styles.priceText} numberOfLines={1}>₹{formatPrice(recipe.price)}</Text>
-          <Text style={styles.unitText} numberOfLines={1}>/ pouch</Text>
-        </View>
-
+          <Image
+            source={{ uri: getOptimizedImageUrl(displayImage, IMAGE_SIZE.productCard, IMAGE_SIZE.productCard) }}
+            style={styles.recipeImage}
+            contentFit="cover"
+          />
+          {isOutOfStock && <View style={styles.imageOutOfStockDim} />}
+          {stockBadge?.tone === 'low' && (
+            <View style={[styles.stockBadge, styles.stockBadgeLow]}>
+              <Clock size={10} color="#FFFFFF" />
+              <Text style={styles.stockBadgeText}>{stockBadge.label}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
         <View style={styles.footerRow}>
           {!isJustAdded && !isOutOfStock && inCartItem && inCartItem.quantity > 0 ? (
             <View style={[styles.cardStepperWrapper, isStepperUpdating && styles.cardStepperWrapperBusy]}>
@@ -287,6 +224,9 @@ const RecipeCardItem = memo(function RecipeCardItem({
               ]}
               onPress={() => onAddToCart(recipe)}
               activeOpacity={0.85}
+              accessibilityRole="button"
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              accessibilityLabel={`${isOutOfStock ? 'Out of stock' : isJustAdded ? 'Added' : 'Add to Bowl'}, ${recipe.name}`}
               disabled={isOutOfStock || isJustAdded}
             >
               {isOutOfStock ? (
@@ -294,17 +234,19 @@ const RecipeCardItem = memo(function RecipeCardItem({
               ) : isJustAdded ? (
                 <>
                   <Check size={15} color="#FFFFFF" strokeWidth={2.8} />
-                  <Text style={styles.addBtnText}>Added</Text>
+                  <Text style={[styles.addBtnText, styles.addBtnSuccessText]}>Added</Text>
                 </>
               ) : (
-                <>
-                  <ShoppingBag size={15} color="#FFFFFF" />
-                  <Text style={styles.addBtnText}>Add to Bowl</Text>
-                </>
+                <Text style={styles.addBtnText}>ADD</Text>
               )}
             </TouchableOpacity>
           )}
         </View>
+      </View>
+      <TouchableOpacity style={styles.cardContent} onPress={() => onSelectRecipe(recipe)} accessibilityRole="button">
+        <Text style={styles.priceText}>₹{formatPrice(recipe.price)}</Text>
+        <Text style={styles.recipeTitle} numberOfLines={2}>{recipe.name}</Text>
+        <Text style={styles.unitText}>1 pouch</Text>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -549,6 +491,19 @@ export default function KitchenScreen({ navigation, route }: any) {
       setSearchQuery(route.params.searchQuery);
     }
   }, [route?.params?.searchQuery]);
+
+  // Bottom tabs keep this screen mounted across tab switches, so a product
+  // opened earlier stays open underneath whatever other tab the shopper
+  // visits next. Tapping the Shop tab button again should return to the
+  // recipe grid, not reopen the same product -- close it here instead of
+  // leaving it stuck on top of the shop.
+  useEffect(() => {
+    if (!navigation?.addListener) return;
+    const unsubscribe = navigation.addListener('tabPress', () => {
+      setSelectedRecipe(null);
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   // Deep-link auto-select product recipe modal if navigated with productId
   useEffect(() => {
@@ -878,6 +833,7 @@ export default function KitchenScreen({ navigation, route }: any) {
       const inCartItem = cartMap.get(item.id);
       return (
         <RecipeCardItem
+          columns={productColumns}
           recipe={item}
           inCartItem={inCartItem}
           isJustAdded={addedNotice === item.id}
@@ -889,7 +845,7 @@ export default function KitchenScreen({ navigation, route }: any) {
         />
       );
     },
-    [cartMap, addedNotice, pendingStepperIds, handleSelectRecipe, handleAddToCart, handleUpdateQuantity, handleRemoveItem]
+    [productColumns, cartMap, addedNotice, pendingStepperIds, handleSelectRecipe, handleAddToCart, handleUpdateQuantity, handleRemoveItem]
   );
 
   const keyExtractorRecipe = useCallback((item: Product) => String(item.id), []);
@@ -981,34 +937,19 @@ export default function KitchenScreen({ navigation, route }: any) {
         </>
       } />
 
-      <ResponsiveContainer style={styles.headerAreaContainer}>
-        {/* Search Bar */}
-        <View style={styles.searchWrapper}>
-          <Search size={18} color={COLORS.textLight} />
-          <TextInput
-            placeholder="Search recipes, ingredients..."
-            placeholderTextColor={COLORS.textLight}
-            value={searchQuery}
-            onChangeText={handleSearchChange}
-            onSubmitEditing={handleSearch}
-            returnKeyType="search"
-            style={styles.searchInput}
-          />
-          {searchQuery ? (
-            <TouchableOpacity onPress={handleClearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <X size={16} color={COLORS.textLight} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
-
-        {/* Browse by Category — round badges for "All Items" and each main
-            category (its image when the admin set one), as on the website. */}
-        <Text style={styles.browseLabel}>BROWSE BY CATEGORY</Text>
+      {/* Main body: a left rail of main categories (the "Spine Motif" divider
+          marks it, as on dashboards) paired with the recipe content on the
+          right — a Blinkit/Zepto-style category rail instead of two stacked
+          horizontal scrollers, which left little room above the fold for
+          actual recipes. The search bar lives inside the content column, not
+          spanning above the rail, so the rail reads as one persistent strip
+          from the header down rather than something squeezed under a
+          full-width search bar it has no use for. */}
+      <View style={styles.bodyRow}>
         <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.badgeRow}
-          nestedScrollEnabled={true}
+          style={styles.sidebarScroll}
+          contentContainerStyle={styles.sidebarContent}
+          showsVerticalScrollIndicator={false}
         >
           {[{ key: 'all', label: 'All Items', image: undefined as string | undefined, icon: LayoutGrid }].concat(
             categoryTree.map((c) => ({
@@ -1023,7 +964,7 @@ export default function KitchenScreen({ navigation, route }: any) {
             return (
               <TouchableOpacity
                 key={entry.key}
-                style={styles.badgeItem}
+                style={[styles.badgeItem, isOpen && styles.badgeItemActive]}
                 onPress={() => {
                   setOpenKey(entry.key);
                   setSubKey('all');
@@ -1033,11 +974,11 @@ export default function KitchenScreen({ navigation, route }: any) {
                 accessibilityLabel={entry.label}
                 accessibilityState={{ selected: isOpen }}
               >
-                <View style={[styles.badgeCircle, isOpen && styles.badgeCircleActive, !entry.image && isOpen && styles.badgeCircleActiveFill]}>
+                <View style={[styles.badgeCircle, !entry.image && isOpen && styles.badgeCircleActiveFill]}>
                   {entry.image ? (
                     <Image source={{ uri: entry.image }} style={styles.badgeImage} contentFit="cover" />
                   ) : (
-                    <Icon size={24} color={isOpen ? '#FFFFFF' : COLORS.textMuted} strokeWidth={1.8} />
+                    <Icon size={19} color={isOpen ? COLORS.textWhite : COLORS.textMuted} strokeWidth={1.8} />
                   )}
                 </View>
                 <Text style={[styles.badgeLabel, isOpen && styles.badgeLabelActive]} numberOfLines={2}>
@@ -1048,59 +989,82 @@ export default function KitchenScreen({ navigation, route }: any) {
           })}
         </ScrollView>
 
-        {/* Sub-category tabs for whichever main category is open. */}
-        {subTabs.length > 1 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categorySpineRow}
-            nestedScrollEnabled={true}
-          >
-            {subTabs.map((tab) => {
-              const isActive = tab.key === activeSubTab?.key;
-              return (
-                <TouchableOpacity
-                  key={tab.key}
-                  style={[styles.categoryTab, isActive && styles.categoryTabActive]}
-                  onPress={() => setSubKey(tab.key)}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={tab.label}
-                  accessibilityState={{ selected: isActive }}
-                >
-                  <Text style={[styles.categoryTabText, isActive && styles.categoryTabTextActive]}>{tab.label}</Text>
+        <View style={styles.contentColumn}>
+          <ResponsiveContainer style={styles.headerAreaContainer}>
+            {/* Search Bar */}
+            <View style={styles.searchWrapper}>
+              <Search size={18} color={COLORS.textLight} />
+              <TextInput
+                placeholder="Search recipes…"
+                placeholderTextColor={COLORS.textLight}
+                value={searchQuery}
+                onChangeText={handleSearchChange}
+                onSubmitEditing={handleSearch}
+                returnKeyType="search"
+                style={styles.searchInput}
+              />
+              {searchQuery ? (
+                <TouchableOpacity onPress={handleClearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <X size={16} color={COLORS.textLight} />
                 </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-      </ResponsiveContainer>
+              ) : null}
+            </View>
+          </ResponsiveContainer>
 
-      {/* Virtualized Recipe Grid — the Notebook Grid's two (or on wide
-          tablets, three) columns of torn-edge cards. `key` forces a remount
-          when productColumns changes (device rotation, window resize),
-          since FlatList doesn't support changing numColumns in place. */}
-      <FlatList
-        key={`recipe-grid-${productColumns}`}
-        data={loading || errorMsg ? [] : products}
-        keyExtractor={keyExtractorRecipe}
-        renderItem={renderRecipeItem}
-        ListEmptyComponent={renderRecipeEmpty}
-        numColumns={productColumns}
-        columnWrapperStyle={styles.recipeRow}
-        contentContainerStyle={[
-          styles.scrollBody,
-          isTablet && { maxWidth: 900, width: '100%', alignSelf: 'center' },
-        ]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
-        }
-        initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={7}
-        removeClippedSubviews={Platform.OS === 'android'}
-      />
+          {/* Sub-category tabs for whichever main category is open. */}
+          {subTabs.length > 1 && (
+            <ScrollView
+              horizontal
+              style={styles.categorySpineScroll}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categorySpineRow}
+              nestedScrollEnabled={true}
+            >
+              {subTabs.map((tab) => {
+                const isActive = tab.key === activeSubTab?.key;
+                return (
+                  <TouchableOpacity
+                    key={tab.key}
+                    style={[styles.categoryTab, isActive && styles.categoryTabActive]}
+                    onPress={() => setSubKey(tab.key)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={tab.label}
+                    accessibilityState={{ selected: isActive }}
+                  >
+                    <Text style={[styles.categoryTabText, isActive && styles.categoryTabTextActive]}>{tab.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
+
+          {/* Virtualized Recipe Grid — the Notebook Grid's two (or on wide
+              tablets, three) columns of torn-edge cards. `key` forces a remount
+              when productColumns changes (device rotation, window resize),
+              since FlatList doesn't support changing numColumns in place. */}
+          <FlatList
+            key={`recipe-grid-${productColumns}`}
+            data={loading || errorMsg ? [] : products}
+            keyExtractor={keyExtractorRecipe}
+            renderItem={renderRecipeItem}
+            ListEmptyComponent={renderRecipeEmpty}
+            numColumns={productColumns}
+            contentContainerStyle={[
+              styles.scrollBody,
+              isTablet && { maxWidth: 900, width: '100%', alignSelf: 'center' },
+            ]}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.coffee]} />
+            }
+            initialNumToRender={6}
+            maxToRenderPerBatch={6}
+            windowSize={7}
+            removeClippedSubviews={Platform.OS === 'android'}
+          />
+        </View>
+      </View>
 
       {/* Recipe Detail Modal */}
       <Modal
@@ -1109,8 +1073,8 @@ export default function KitchenScreen({ navigation, route }: any) {
         transparent={true}
         onRequestClose={closeRecipe}
       >
-        <View style={isTablet ? modalOverlayStyle : styles.modalBackdrop}>
-          <View style={[styles.modalContent, isTablet && modalSheetContainerStyle]}>
+        <SafeAreaProvider style={isTablet ? modalOverlayStyle : styles.modalBackdrop}>
+          <SheetSafeArea edges={['left', 'right', 'bottom']} style={[styles.modalContent, isTablet && modalSheetContainerStyle]}>
             {selectedRecipe && (
               <>
                 <View style={styles.modalHeader}>
@@ -1222,7 +1186,7 @@ export default function KitchenScreen({ navigation, route }: any) {
                       <TouchableOpacity
                         style={[
                           styles.writeReviewTriggerBtn,
-                          reviewsRemaining === 0 && reviewEligibility && { backgroundColor: '#78909C' },
+                          reviewsRemaining === 0 && reviewEligibility && { backgroundColor: COLORS.textLight },
                         ]}
                         onPress={handleOpenWriteReview}
                         activeOpacity={0.8}
@@ -1308,7 +1272,7 @@ export default function KitchenScreen({ navigation, route }: any) {
 
                 {/* Modal Footer CTA */}
                 <View style={styles.modalFooter}>
-                  <View>
+                  <View style={styles.modalPriceGroup}>
                     <Text style={styles.modalPrice}>₹{selectedRecipe.price}</Text>
                     <Text style={styles.modalWeightLabel}>Same price for every portion size</Text>
                   </View>
@@ -1326,8 +1290,8 @@ export default function KitchenScreen({ navigation, route }: any) {
                 </View>
               </>
             )}
-          </View>
-        </View>
+          </SheetSafeArea>
+        </SafeAreaProvider>
       </Modal>
 
       {/* Recipe Review Detail Inspection Modal */}
@@ -1557,14 +1521,14 @@ export default function KitchenScreen({ navigation, route }: any) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FAF7F2' },
+  safeArea: { flex: 1, backgroundColor: COLORS.canvas },
   headerOrdersIcon: { width: 28, height: 28 },
   emptyIcon: { width: 96, height: 96 },
   iconCircleBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.textWhite,
     borderWidth: 1,
     borderColor: COLORS.kraftBorder,
     alignItems: 'center',
@@ -1580,64 +1544,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitial: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: '#FFFFFF' },
-  scrollBody: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, gap: 14 },
-  recipeRow: { gap: 14 },
+  avatarInitial: { fontSize: 14, fontFamily: FONT_BODY_BOLD, color: COLORS.textWhite },
+  scrollBody: { paddingHorizontal: 5, paddingTop: 16, paddingBottom: 28, gap: 22 },
   headerAreaContainer: { paddingTop: 8 },
   searchWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: COLORS.card,
-    marginHorizontal: 20,
+    marginHorizontal: 10,
     marginTop: 6,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.kraftBorder,
-  },
-  searchInput: { flex: 1, fontSize: 13, color: COLORS.textCoffee, fontFamily: FONT_BODY },
-  // The tab-spine: one continuous kraft-linen baseline runs the full width,
-  // and each tab's own 2px underline lights up ochre when selected — a
-  // labeled ledger spine, not a row of interchangeable filter pills.
-  browseLabel: {
-    marginTop: 14,
     paddingHorizontal: 16,
-    fontSize: 10.5,
-    letterSpacing: 1,
-    color: COLORS.coffee,
-    fontFamily: FONT_BODY_BOLD,
+    paddingVertical: Platform.OS === 'ios' ? 12 : 9,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: '#E7E1D6',
   },
-  badgeRow: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, gap: 18 },
-  badgeItem: { width: 72, alignItems: 'center', gap: 6 },
-  badgeCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 2,
-    borderColor: COLORS.kraftBorder,
+  searchInput: { flex: 1, fontSize: 13.5, color: COLORS.textCoffee, fontFamily: FONT_BODY },
+  // Category rail + content split: the left rail scrolls main categories
+  // vertically and independently of the recipe grid, so neither competes
+  // with the other for width or height the way two stacked horizontal
+  // scrollers used to. The dashed right border is DESIGN.md's "Spine
+  // Motif" — the same notebook-binding seam used on dashboards.
+  bodyRow: { flex: 1, flexDirection: 'row' },
+  sidebarScroll: {
+    width: 68,
+    flexGrow: 0,
+    flexShrink: 0,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderRightColor: COLORS.kraftBorder,
     backgroundColor: COLORS.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
   },
-  badgeCircleActive: { borderColor: COLORS.coffee, transform: [{ scale: 1.05 }] },
-  badgeCircleActiveFill: { backgroundColor: COLORS.textCoffee },
+  sidebarContent: { paddingVertical: 10, paddingHorizontal: 4, gap: 10 },
+  badgeItem: { alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 10 },
+  badgeItemActive: { backgroundColor: COLORS.kraftBorder },
+  badgeCircle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  badgeCircleActiveFill: { backgroundColor: COLORS.coffee },
   badgeImage: { width: '100%', height: '100%' },
-  badgeLabel: {
-    fontSize: 10,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    color: COLORS.textMuted,
-    fontFamily: FONT_BODY_BOLD,
-  },
-  badgeLabelActive: { color: COLORS.coffee },
+  badgeLabel: { fontSize: 11, lineHeight: 14, textAlign: 'center', color: COLORS.textMuted, fontFamily: FONT_BODY },
+  badgeLabelActive: { color: COLORS.coffee, fontFamily: FONT_BODY_BOLD },
+  contentColumn: { flex: 1 },
+  categorySpineScroll: { flexGrow: 0, flexShrink: 0 },
   categorySpineRow: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.kraftBorder,
+    paddingHorizontal: 10,
+    gap: 8,
   },
   categoryTab: {
     paddingHorizontal: 10,
@@ -1652,10 +1603,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.textMuted,
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
     fontFamily: FONT_BODY_BOLD,
   },
-  categoryTabTextActive: { color: COLORS.brandGold },
+  categoryTabTextActive: { color: COLORS.coffee },
   centerContainer: { alignItems: 'center', justifyContent: 'center', padding: 40, gap: 10 },
   loadingText: { fontSize: 13, color: COLORS.textMuted, marginTop: 8, fontFamily: FONT_BODY },
   emptyTitle: { fontSize: 16, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
@@ -1663,101 +1613,39 @@ const styles = StyleSheet.create({
   errorContainer: { alignItems: 'center', padding: 30, gap: 10 },
   errorText: { fontSize: 13, color: '#991B1B', textAlign: 'center', fontFamily: FONT_BODY },
   retryBtn: { backgroundColor: COLORS.coffee, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
-  retryBtnText: { color: '#FFFFFF', fontFamily: FONT_BODY_BOLD, fontSize: 12 },
-  /* Notebook Grid Product Tile */
-  /* Product card: torn-edge photo block on top, content block below — each
-     its own section — with a floating (elevated) ambient drop shadow. Sits
-     in a two-column (wider on tablets) grid, so it shares its row via flex
-     rather than claiming the full FlatList width. */
-  recipeCard: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: COLORS.card,
-    borderRadius: 20,
-    overflow: 'hidden',
-    shadowColor: COLORS.coffee,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 4,
-  },
-  imageContainer: { width: '100%', aspectRatio: 1, position: 'relative' },
+  retryBtnText: { color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD, fontSize: 12 },
+  recipeCard: { paddingHorizontal: 5 },
+  imageContainer: { width: '100%', aspectRatio: 0.82, borderRadius: 12, overflow: 'hidden', backgroundColor: COLORS.cardAlt },
   recipeImage: { width: '100%', height: '100%' },
   imageOutOfStockDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(249,246,240,0.6)' },
-  // The zigzag "torn page" strip sits flush against the photo's bottom edge,
-  // filled in the card's own background so it reads as a tear, not a stripe.
-  tornEdge: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  stockBadge: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: COLORS.coffee,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
+  stockBadge: { position: 'absolute', top: 4, left: 4, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 5, paddingVertical: 3, borderRadius: 6 },
   stockBadgeLow: { backgroundColor: COLORS.accentRed },
-  stockBadgeOut: { backgroundColor: COLORS.textLight },
-  stockDot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#FFFFFF' },
-  stockBadgeText: { fontSize: 9, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
-  categoryTag: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    maxWidth: '60%',
-    backgroundColor: COLORS.coffee,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  categoryTagText: {
-    fontSize: 9,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-    color: '#FFFFFF',
-    fontFamily: FONT_BODY_BOLD,
-  },
-
-  cardContent: { padding: 12, paddingTop: 12, gap: 4 },
-  recipeTitle: { fontSize: 14.5, lineHeight: 18, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  footerRow: {
-    marginTop: 8,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.kraftBorder,
-  },
-  priceText: { fontSize: 16, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
-  unitText: { fontSize: 10.5, color: COLORS.textMuted, fontFamily: FONT_BODY },
+  stockBadgeText: { fontSize: 10, color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
+  cardContent: { paddingHorizontal: 3, paddingTop: 6, gap: 3 },
+  recipeTitle: { fontSize: 16, lineHeight: 19, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY_SEMIBOLD },
+  priceText: { fontSize: 18, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
+  unitText: { fontSize: 12, color: COLORS.textMuted, fontFamily: FONT_BODY },
+  footerRow: { position: 'absolute', bottom: 4, right: 4, maxWidth: '94%' },
   addBtn: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    height: 40,
-    paddingHorizontal: 12,
-    backgroundColor: COLORS.coffee,
-    borderRadius: 20,
+    minWidth: 60, minHeight: 36, paddingHorizontal: 8, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 1.5,
+    borderColor: COLORS.coffee, backgroundColor: COLORS.card, borderRadius: 9,
   },
-  addBtnText: { fontSize: 12.5, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
-  addBtnSuccess: { backgroundColor: COLORS.successGreen },
-  addBtnDisabled: { backgroundColor: COLORS.kraftBorder, paddingHorizontal: 12 },
-  addBtnDisabledText: { fontSize: 11.5, color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
+  addBtnText: { fontSize: 14, color: COLORS.coffee, fontFamily: FONT_BODY_BOLD },
+  addBtnSuccess: { backgroundColor: COLORS.successGreen, borderColor: COLORS.successGreen },
+  addBtnSuccessText: { color: COLORS.textWhite },
+  addBtnDisabled: { backgroundColor: COLORS.kraftBorder, borderColor: COLORS.kraftBorder },
+  addBtnDisabledText: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONT_BODY_BOLD },
 
   /* Recipe Card In-Place Quantity Stepper */
   cardStepperWrapper: {
-    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: COLORS.coffee,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 5,
-    height: 40,
+    height: 48,
     shadowColor: COLORS.coffee,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
@@ -1766,16 +1654,16 @@ const styles = StyleSheet.create({
   },
   cardStepperWrapperBusy: { opacity: 0.6 },
   cardStepperBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardStepperQty: {
     fontSize: 13,
-    color: '#FFFFFF',
+    color: COLORS.textWhite,
     minWidth: 22,
     textAlign: 'center',
     fontFamily: LEDGER_MONO,
@@ -1789,7 +1677,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     maxHeight: '85%',
-    paddingBottom: Platform.OS === 'ios' ? 30 : 16,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1828,7 +1715,7 @@ const styles = StyleSheet.create({
   },
   weightPillActive: { backgroundColor: COLORS.coffee, borderColor: COLORS.coffee },
   weightText: { fontSize: 12, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
-  weightTextActive: { color: '#FFFFFF' },
+  weightTextActive: { color: COLORS.textWhite },
   modalFooter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1838,6 +1725,7 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.kraftBorder,
     backgroundColor: COLORS.card,
   },
+  modalPriceGroup: { flex: 1, marginRight: 10 },
   modalPrice: { fontSize: 20, color: COLORS.textCoffee, fontFamily: LEDGER_MONO },
   modalWeightLabel: { fontSize: 11, color: COLORS.textMuted, fontFamily: FONT_BODY },
   modalAddBtn: {
@@ -1849,7 +1737,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 14,
   },
-  modalAddText: { fontSize: 14, color: '#FFFFFF', fontFamily: FONT_BODY_BOLD },
+  modalAddText: { fontSize: 14, color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
 
   /* Customer Reviews Section in Recipe Modal */
   reviewsSectionHeader: {
@@ -1869,20 +1757,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#00B67A',
+    backgroundColor: COLORS.coffee,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
   },
   writeReviewTriggerText: {
     fontSize: 11,
-    color: '#FFFFFF',
+    color: COLORS.textWhite,
     fontFamily: FONT_BODY_BOLD,
   },
 
   /* Reviews Summary & Star Breakdown Card */
   reviewsSummaryCard: {
-    backgroundColor: '#FAF7F2',
+    backgroundColor: COLORS.canvas,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#EFEBE4',
@@ -1893,7 +1781,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   noReviewsBox: {
-    backgroundColor: '#FAF7F2',
+    backgroundColor: COLORS.canvas,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#EFEBE4',
@@ -1913,7 +1801,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRightWidth: 1,
-    borderRightColor: '#EBE0D0',
+    borderRightColor: COLORS.kraftBorder,
     paddingRight: 10,
     gap: 3,
   },
@@ -1991,10 +1879,10 @@ const styles = StyleSheet.create({
   },
   recipeReviewCard: {
     width: 240,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.textWhite,
     borderRadius: 16,
     borderWidth: 1.2,
-    borderColor: '#EBE0D0',
+    borderColor: COLORS.kraftBorder,
     padding: 12,
     gap: 10,
     shadowColor: '#362820',
@@ -2084,7 +1972,7 @@ const styles = StyleSheet.create({
   inspectModalCard: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.textWhite,
     borderRadius: 20,
     overflow: 'hidden',
     position: 'relative',
@@ -2102,7 +1990,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FAF7F2',
+    backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -2197,7 +2085,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   writeReviewCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.textWhite,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
@@ -2230,7 +2118,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   formInput: {
-    backgroundColor: '#FAF7F2',
+    backgroundColor: COLORS.canvas,
     borderWidth: 1,
     borderColor: '#EFEBE4',
     borderRadius: 10,
@@ -2299,7 +2187,7 @@ const styles = StyleSheet.create({
   },
   submitReviewBtnText: {
     fontSize: 13,
-    color: '#FFFFFF',
+    color: COLORS.textWhite,
     fontFamily: FONT_BODY_BOLD,
   },
   headerQuotaPill: {
@@ -2348,7 +2236,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.textWhite,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2371,7 +2259,7 @@ const styles = StyleSheet.create({
   },
   quotaBadgeText: {
     fontSize: 10,
-    color: '#FFFFFF',
+    color: COLORS.textWhite,
     fontFamily: FONT_BODY_BOLD,
   },
 });

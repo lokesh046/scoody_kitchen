@@ -301,6 +301,8 @@ export function PhoneVerificationModal({
                     onChangeText={(val) => setVerificationCode(val.replace(/\D/g, ''))}
                     placeholder="123456"
                     placeholderTextColor="#A8998C"
+                    textContentType="oneTimeCode"
+                    autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
                     keyboardType="number-pad"
                     maxLength={6}
                     autoFocus

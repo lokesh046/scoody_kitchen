@@ -36,7 +36,7 @@ import { useResponsive } from '../hooks/useResponsive';
 import { useFeatureFlag, useFeatureFlagFallback } from '../hooks/useFeatureFlag';
 import ResponsiveContainer from '../components/ResponsiveContainer';
 import { isConfirmedAndPaid, isDelivered, isCancelled, getStatusBadgeStyle } from '../utils/orderStatus';
-import { LEDGER_MONO, FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD } from '../theme/typography';
+import { LEDGER_MONO, FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 
 import { useFocusRefresh } from '../hooks/useFocusRefresh';
 type FilterType = 'ALL' | 'CONFIRMED' | 'CANCELLED' | 'DELIVERED';
@@ -367,7 +367,7 @@ export default function OrdersScreen({ navigation }: any) {
           title="My orders"
           rightContent={
             <>
-              <Text style={{ fontSize: 12, color: '#D7AF76' }}>{orders.length}</Text>
+              <Text style={{ fontSize: 12, color: COLORS.brandGold, fontFamily: LEDGER_MONO }}>{orders.length}</Text>
               <TouchableOpacity
                 style={styles.avatarBtn}
                 onPress={() => navigation.navigate('Profile')}
@@ -431,7 +431,7 @@ export default function OrdersScreen({ navigation }: any) {
               accessibilityState={{ selected: selectedFilter === 'CANCELLED' }}
             >
               <View style={styles.filterChipInner}>
-                <XCircle size={13} color={selectedFilter === 'CANCELLED' ? '#FFFFFF' : '#DC2626'} />
+                <XCircle size={13} color={selectedFilter === 'CANCELLED' ? '#FFFFFF' : COLORS.accentRed} />
                 <Text style={[styles.filterText, selectedFilter === 'CANCELLED' && styles.filterTextActive]}>
                   Cancelled ({cancelledCount})
                 </Text>
@@ -481,7 +481,7 @@ export default function OrdersScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FAF7F2' },
+  safeArea: { flex: 1, backgroundColor: COLORS.canvas },
   // A dashed ticket-stub frame reads as a torn-off tally stamp, not a
   // generic rounded count pill — a shape unique to the ledger concept.
   avatarBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -494,9 +494,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitial: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  avatarInitial: { fontSize: 14, color: COLORS.textWhite, fontFamily: FONT_BODY_BOLD },
   filterRow: {
-    backgroundColor: '#FAF7F2',
+    backgroundColor: COLORS.canvas,
     paddingVertical: 10,
   },
   filterScroll: {
@@ -522,12 +522,12 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontSize: 11.5,
-    fontWeight: '600',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY,
   },
   filterTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: COLORS.textWhite,
+    fontFamily: FONT_BODY_BOLD,
   },
   scrollBody: {
     padding: 16,
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 13,
     color: COLORS.textMuted,
-    fontWeight: '600',
+    fontFamily: FONT_BODY_BOLD,
   },
   emptyStateContainer: {
     alignItems: 'center',
@@ -558,14 +558,13 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#FAF5EE',
+    backgroundColor: COLORS.cardAlt,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     textAlign: 'center',
     fontFamily: FONT_DISPLAY_SEMIBOLD,
@@ -575,6 +574,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     textAlign: 'center',
     lineHeight: 18,
+    fontFamily: FONT_BODY,
   },
   exploreBtn: {
     flexDirection: 'row',
@@ -587,9 +587,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   exploreBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: COLORS.textWhite,
     fontSize: 14,
+    fontFamily: FONT_BODY_BOLD,
   },
   orderCard: {
     backgroundColor: COLORS.card,
@@ -607,8 +607,8 @@ const styles = StyleSheet.create({
   },
   orderIdText: {
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.textCoffee,
+    fontFamily: FONT_DISPLAY_SEMIBOLD,
   },
   dateRow: {
     flexDirection: 'row',
@@ -619,6 +619,7 @@ const styles = StyleSheet.create({
   dateText: {
     fontSize: 11,
     color: COLORS.textLight,
+    fontFamily: LEDGER_MONO,
   },
   statusBadge: {
     paddingHorizontal: 8,
@@ -627,8 +628,8 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
     letterSpacing: 0.5,
+    fontFamily: FONT_BODY_BOLD,
   },
   itemsContainer: {
     backgroundColor: COLORS.canvas,
@@ -645,7 +646,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.card,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -657,24 +658,25 @@ const styles = StyleSheet.create({
   itemName: {
     flex: 1,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textCoffee,
+    fontFamily: FONT_BODY,
   },
   itemQty: {
     fontSize: 11.5,
-    fontWeight: '700',
     color: COLORS.brandGold,
     fontFamily: LEDGER_MONO,
   },
   emptyItemsText: {
     fontSize: 12,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   moreItemsText: {
     fontSize: 10.5,
     color: COLORS.textLight,
     fontStyle: 'italic',
     marginTop: 2,
+    fontFamily: FONT_BODY,
   },
   addressRow: {
     flexDirection: 'row',
@@ -685,6 +687,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11.5,
     color: COLORS.textMuted,
+    fontFamily: FONT_BODY,
   },
   cardFooter: {
     flexDirection: 'row',
@@ -697,13 +700,12 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.textLight,
     textTransform: 'uppercase',
+    fontFamily: FONT_BODY_BOLD,
   },
   totalAmount: {
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.textCoffee,
     fontFamily: LEDGER_MONO,
   },
@@ -714,7 +716,7 @@ const styles = StyleSheet.create({
   },
   trackCtaText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.coffee,
+    fontFamily: FONT_BODY_BOLD,
   },
 });

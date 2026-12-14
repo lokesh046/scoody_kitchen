@@ -1,0 +1,113 @@
+/* Product ingredient story. Native scroll drives the full-screen scenes. */
+.ingredient-story{background:#f8f6f0;color:#29251f;overflow:clip;}
+.ingredient-story-intro{min-height:72svh;padding:85px 8vw 70px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:#e6bc76;border-radius:55% 55% 0 0 / 7% 7% 0 0;}
+.ingredient-story-eyebrow{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;}
+.ingredient-story .ingredient-story-intro h2{font:900 clamp(58px,9vw,140px)/.88 'Barlow',sans-serif;letter-spacing:-.06em;color:#24291f;margin:24px 0;}
+.ingredient-story-intro h2 em{font-style:normal;color:transparent;-webkit-text-stroke:2px #24291f;}
+.ingredient-story-intro p{font-size:18px;max-width:38ch;line-height:1.5;margin-top:10px;}
+.ingredient-story-intro>a,.ingredient-chapter-copy>a{font-size:13px;text-decoration:underline;text-underline-offset:6px;margin-top:25px;}
+.ingredient-sequence{height:calc((var(--chapter-count) * 110 + 100) * 1svh);position:relative;}
+.ingredient-sequence-stage{position:sticky;top:86px;height:calc(100svh - 86px);min-height:540px;overflow:hidden;background:#eee7d9;}
+.ingredient-scene{--scene-bg:#eee7d9;--scene-ink:#302c26;position:absolute;inset:0;background:var(--scene-bg);color:var(--scene-ink);overflow:hidden;isolation:isolate;}
+.ingredient-scene.tone-1{--scene-bg:#dba66b;--scene-ink:#30271e;}
+.ingredient-scene.tone-2{--scene-bg:#242d26;--scene-ink:#f0d49d;}
+.ingredient-scene.tone-3{--scene-bg:#d9dfc7;--scene-ink:#293b29;}
+.ingredient-scene-topline{position:absolute;top:32px;left:5vw;right:5vw;display:flex;justify-content:space-between;gap:20px;font-size:11px;letter-spacing:.13em;font-weight:600;}
+.ingredient-story .ingredient-scene-title{position:absolute;top:14%;left:4%;right:4%;margin:0;text-align:center;font:900 clamp(72px,12vw,190px)/.9 'Barlow',sans-serif;letter-spacing:-.055em;text-transform:uppercase;color:var(--scene-ink);overflow-wrap:anywhere;}
+.ingredient-chapter-visual{position:absolute;inset:25% 25% 15%;display:grid;place-items:center;z-index:1;pointer-events:none;}
+.ingredient-chapter-visual img{width:100%;height:100%;max-height:52svh;object-fit:contain;filter:drop-shadow(0 28px 20px #211c2835);}
+.ingredient-scene-share{position:absolute;left:6%;bottom:18%;display:flex;flex-direction:column;gap:8px;}
+.ingredient-scene-share strong{font:800 clamp(58px,7vw,105px)/.9 'Barlow',sans-serif;letter-spacing:-.06em;}
+.ingredient-scene-share strong span{font-size:.5em;}
+.ingredient-scene-share>span{font-size:10px;letter-spacing:.16em;}
+.ingredient-chapter-copy{position:absolute;right:5%;bottom:17%;width:23%;z-index:2;}
+.ingredient-chapter-copy p{font-size:clamp(15px,1.45vw,20px);line-height:1.45;margin:12px 0 20px;}
+.ingredient-chapter-copy>a{display:inline-block;margin:0;}
+.ingredient-chapter-scroll{position:absolute;bottom:30px;left:5vw;font-size:10px;letter-spacing:.12em;}
+.ingredient-sequence-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:#9a824530;z-index:5;}
+.ingredient-sequence-progress>div{height:100%;background:#ac843b;transform-origin:left;}
+.ingredient-scene-nav{position:absolute;right:5vw;bottom:25px;z-index:4;display:flex;gap:4px;max-width:65%;flex-wrap:wrap;justify-content:flex-end;}
+.ingredient-scene-nav button{height:36px;min-width:32px;padding:7px;display:flex;align-items:center;gap:7px;background:#f8f6f0;color:#29251f;border-radius:25px;}
+.ingredient-scene-nav button>span:first-child{width:6px;height:6px;border-radius:50%;background:#9c875f;}
+.ingredient-scene-nav button[aria-current]{padding-right:15px;}
+.ingredient-scene-nav button[aria-current]>span:first-child{background:#29251f;}
+.ingredient-scene-nav-name{font-size:11px;}
+.ingredient-story :focus-visible{outline:2px solid #ab823a;outline-offset:4px;}
+.ingredient-product-stage{height:280px;position:relative;}
+.ingredient-product-stage>img,.ingredient-product-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+.ingredient-product-canvas canvas{display:block;width:100%;height:100%;}
+.ingredient-product-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin-top:18px;font-size:13px;}
+.ingredient-product-actions button{padding:10px;}
+.ingredient-product-actions a{padding:12px 22px;background:#29251f;color:#fff;border-radius:30px;white-space:nowrap;}
+.ingredient-nutrients{display:block;font-size:11px;color:#716554;margin-top:14px;}
+.ingredient-orbit-share{display:grid;place-items:center;height:70px;font:400 28px Georgia,serif;}
+.ingredient-story-list{max-width:900px;margin:auto;padding:20px 5vw 70px;}
+.ingredient-story-list summary{cursor:pointer;padding:20px 0;border-top:1px solid #40362a30;}
+.ingredient-story-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;list-style:none;padding:0;}
+.ingredient-story-list li{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #40362a15;}
+@media(max-width:760px){
+ .ingredient-story-intro{min-height:65svh;padding:65px 6vw;}
+ .ingredient-story .ingredient-story-intro h2{font-size:clamp(48px,12vw,85px);}
+ .ingredient-story-intro p{font-size:16px;}
+ .ingredient-sequence-stage{top:76px;height:calc(100svh - 76px);min-height:560px;}
+ .ingredient-scene-topline{top:24px;font-size:9px;}
+ .ingredient-story .ingredient-scene-title{top:12%;font-size:clamp(48px,12vw,88px);}
+ .ingredient-chapter-visual{inset:25% 12% 34%;}
+ .ingredient-chapter-visual img{max-height:32svh;}
+ .ingredient-scene-share{left:6%;bottom:19%;}
+ .ingredient-scene-share strong{font-size:52px;}
+ .ingredient-scene-share>span{font-size:8px;}
+ .ingredient-chapter-copy{width:57%;right:6%;bottom:16%;}
+ .ingredient-chapter-copy p{font-size:14px;margin:8px 0 12px;}
+ .ingredient-chapter-copy .ingredient-story-eyebrow{font-size:9px;}
+ .ingredient-chapter-copy>a{font-size:11px;}
+ .ingredient-chapter-scroll{bottom:24px;font-size:8px;max-width:80px;}
+ .ingredient-scene-nav{bottom:15px;}
+ .ingredient-story-list ul{grid-template-columns:1fr;}
+}
+@media(prefers-reduced-motion:reduce){
+ .ingredient-sequence{height:auto;}
+ .ingredient-sequence-stage{position:relative;top:auto;height:auto;overflow:visible;}
+ .ingredient-scene{position:relative;height:calc(100svh - 86px);min-height:620px;}
+ .ingredient-scene-nav,.ingredient-sequence-progress{display:none;}
+}
+
+.ingredient-story{width:100%;}
+.ingredient-pouch-anchor{position:absolute;left:0;pointer-events:none;}
+.ingredient-pouch-scene{background:#ede5d6;color:#29251f;z-index:3;}
+.ingredient-pouch-finale{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;height:100%;padding:35px 7vw 75px;}
+.ingredient-pouch-copy h2{font:900 clamp(44px,5.6vw,90px)/.95 'Barlow',sans-serif;letter-spacing:-.05em;color:#29251f;margin:24px 0;}
+.ingredient-pouch-copy p{font-size:18px;max-width:32ch;}
+.ingredient-pouch-copy .ingredient-product-actions{justify-content:flex-start;margin-top:28px;}
+.ingredient-pouch-display{min-height:0;text-align:center;}
+.ingredient-pouch-display .ingredient-product-stage{height:min(64svh,620px);}
+.ingredient-pouch-display small{font-size:11px;color:#716554;}
+.ingredient-sequence-stage{min-height:0;height:calc(100svh - 86px);}
+@media(max-width:760px){
+ .ingredient-sequence-stage{height:calc(100svh - 76px);min-height:0;}
+ .ingredient-pouch-finale{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:25px 6vw 65px;}
+ .ingredient-pouch-copy h2{font-size:clamp(32px,9vw,46px);margin:12px 0;}
+ .ingredient-pouch-copy p{font-size:14px;}
+ .ingredient-pouch-copy .ingredient-product-actions{margin-top:14px;gap:8px;font-size:11px;}
+ .ingredient-pouch-display{height:100%;display:flex;flex-direction:column;align-items:center;}
+ .ingredient-pouch-display .ingredient-product-stage{height:100%;min-height:0;width:100%;flex:1;}
+}
+@media(max-height:650px) and (min-width:761px){
+ .ingredient-story .ingredient-scene-title{font-size:clamp(60px,9vw,110px);top:15%;}
+ .ingredient-chapter-copy p{font-size:14px;}
+ .ingredient-scene-share strong{font-size:60px;}
+ .ingredient-pouch-copy h2{font-size:48px;}
+}
+@media(max-height:740px) and (max-width:760px){
+ .ingredient-story .ingredient-scene-title{top:11%;font-size:42px;}
+ .ingredient-chapter-visual{inset:23% 20% 38%;}
+ .ingredient-chapter-copy{bottom:15%;}
+ .ingredient-chapter-copy p{font-size:12px;}
+ .ingredient-scene-share strong{font-size:38px;}
+ .ingredient-scene-topline{top:15px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .ingredient-sequence-stage{height:auto;}
+ .ingredient-pouch-anchor{position:static;}
+ .ingredient-pouch-scene{height:calc(100svh - 86px);min-height:600px;}
+}

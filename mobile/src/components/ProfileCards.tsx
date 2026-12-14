@@ -32,7 +32,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { COLORS } from '../theme/colors';
-import { FONT_HEADING_SCRIPT, FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
+import { FONT_BODY, FONT_BODY_BOLD } from '../theme/typography';
 import { UserProfile } from '../store/authStore';
 import { updateUserProfile, uploadAvatarImage } from '../api/auth';
 import { useResponsive } from '../hooks/useResponsive';
@@ -862,7 +862,7 @@ export const profileCardStyles = StyleSheet.create({
     borderColor: '#D09E6B',
     backgroundColor: '#2A2018',
   },
-  avatarInitial: { fontSize: 34, color: '#D09E6B', fontFamily: FONT_HEADING_SCRIPT },
+  avatarInitial: { fontSize: 34, color: '#D09E6B', fontFamily: FONT_BODY_BOLD },
   cameraBadge: {
     position: 'absolute',
     bottom: -2,
@@ -877,7 +877,7 @@ export const profileCardStyles = StyleSheet.create({
     borderColor: '#14100C',
     elevation: 3,
   },
-  userName: { flex: 1, fontSize: 26, lineHeight: 34, color: '#F9F6F0', fontFamily: FONT_HEADING_SCRIPT },
+  userName: { flex: 1, fontSize: 24, lineHeight: 30, color: '#F9F6F0', fontFamily: FONT_BODY_BOLD },
   detailList: {
     alignSelf: 'stretch',
     marginTop: 18,
@@ -898,7 +898,7 @@ export const profileCardStyles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 1.2,
     color: 'rgba(249,246,240,0.55)',
-    fontFamily: LEDGER_MONO,
+    fontFamily: FONT_BODY_BOLD,
   },
   detailValue: { flex: 1, fontSize: 13.5, color: '#F9F6F0', textAlign: 'right', fontFamily: FONT_BODY },
   detailValueMuted: { color: 'rgba(249,246,240,0.5)' },
@@ -1044,7 +1044,7 @@ export const profileCardStyles = StyleSheet.create({
   statBox: { alignItems: 'center', flex: 1 },
   statIcon: { width: 32, height: 32, marginBottom: 2 },
   statDivider: { width: 1, height: 54, backgroundColor: COLORS.kraftBorder },
-  statNumber: { fontSize: 20, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
+  statNumber: { fontSize: 20, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   statLabel: { fontSize: 10.5, color: COLORS.textMuted, marginTop: 1, fontFamily: FONT_BODY },
   menuCard: {
     backgroundColor: COLORS.card,
@@ -1058,7 +1058,7 @@ export const profileCardStyles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  menuHeading: { fontSize: 24, color: COLORS.textCoffee, fontFamily: FONT_HEADING_SCRIPT, marginBottom: 8 },
+  menuHeading: { fontSize: 18, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD, marginBottom: 8 },
   menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   menuItemLeft: {
     flexDirection: 'row',
@@ -1091,7 +1091,7 @@ export const profileCardStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  menuItemTitle: { fontSize: 15, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
+  menuItemTitle: { fontSize: 15, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   menuItemTitleDisabled: {
     color: COLORS.textLight,
   },
@@ -1103,7 +1103,7 @@ export const profileCardStyles = StyleSheet.create({
   },
   menuSoonPillText: {
     fontSize: 8.5,
-    fontFamily: LEDGER_MONO,
+    fontFamily: FONT_BODY_BOLD,
     color: COLORS.textLight,
     letterSpacing: 0.4,
   },
@@ -1129,7 +1129,7 @@ export const profileCardStyles = StyleSheet.create({
   menuBadgeText: {
     fontSize: 11,
     color: COLORS.coffee,
-    fontFamily: LEDGER_MONO,
+    fontFamily: FONT_BODY_BOLD,
   },
   menuUnreadBadge: {
     minWidth: 20,
@@ -1143,7 +1143,7 @@ export const profileCardStyles = StyleSheet.create({
   menuUnreadBadgeText: {
     fontSize: 10.5,
     color: '#FFFFFF',
-    fontFamily: LEDGER_MONO,
+    fontFamily: FONT_BODY_BOLD,
   },
   menuDivider: {
     height: 1,
@@ -1161,7 +1161,7 @@ export const profileCardStyles = StyleSheet.create({
     borderColor: 'rgba(208,158,107,0.45)',
   },
   infoIcon: { width: 56, height: 56 },
-  infoTitle: { fontSize: 13, fontFamily: FONT_DISPLAY_SEMIBOLD, color: COLORS.textCoffee },
+  infoTitle: { fontSize: 13, fontFamily: FONT_BODY_BOLD, color: COLORS.textCoffee },
   infoBody: { fontSize: 11, color: COLORS.textMuted, lineHeight: 16, marginTop: 2, fontFamily: FONT_BODY },
 
   // Modal Styles

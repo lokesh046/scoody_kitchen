@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy Android Auto Backup (API 30 and below). Excludes expo-secure-store's SharedPreferences
+     file (auth tokens, etc; see SecureStoreModule.kt's SHARED_PREFERENCES_NAME) from backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="SecureStore.xml"/>
+</full-backup-content>

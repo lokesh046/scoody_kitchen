@@ -3,5 +3,6 @@
   "EX_DEV_CLIENT_NETWORK_INSPECTOR": "true",
   "expo.inlineModules.watchedDirectories": "[]",
   "expo.inlineModules.xcodeProjectTargets": "{\"mainTarget\":\"HearthampOne\",\"targets\":[]}",
-  "expo-image.disable-libdav1d": "false"
+  "expo-image.disable-libdav1d": "false",
+  "ios.buildReactNativeFromSource": "true"
 }

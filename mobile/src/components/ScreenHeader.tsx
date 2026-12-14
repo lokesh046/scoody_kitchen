@@ -2,7 +2,7 @@ import React, { memo, ReactNode } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, StyleProp } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { FONT_HEADING_SCRIPT, LEDGER_MONO } from '../theme/typography';
+import { FONT_DISPLAY } from '../theme/typography';
 
 import { BrandMedallion } from './BrandLogo';
 
@@ -68,14 +68,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#665034',
   },
+  // Same display face Home's own wordmark uses (BrandLogo.tsx's BrandHeader),
+  // so every screen title reads in the one brand font instead of switching
+  // to a separate script face per screen.
   title: {
-    fontSize: 23,
-    fontFamily: FONT_HEADING_SCRIPT,
+    fontSize: 20,
+    fontFamily: FONT_DISPLAY,
     color: HEADER_CREAM,
     letterSpacing: -0.2,
   },
   textColumn: { flex: 1, minWidth: 0, gap: 2 },
-  eyebrow: { fontSize: 9, fontFamily: LEDGER_MONO, letterSpacing: 1.2, color: HEADER_GOLD },
+  eyebrow: { fontSize: 9, fontFamily: FONT_DISPLAY, letterSpacing: 1.2, color: HEADER_GOLD },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   stackHeader: { paddingHorizontal: 8, gap: 4 },
   stackTitle: { textAlign: 'center' },

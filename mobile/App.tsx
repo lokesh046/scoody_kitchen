@@ -17,11 +17,13 @@ import { syncPushTokenWithBackend, addNotificationResponseListener } from './src
 import AuthScreen from './src/screens/AuthScreen';
 import TabNavigator from './src/navigation/TabNavigator';
 import DoctorTabNavigator from './src/navigation/DoctorTabNavigator';
+import AdminTabNavigator from './src/navigation/AdminTabNavigator';
 import OrderDetailScreen from './src/screens/OrderDetailScreen';
 import ChatbotScreen from './src/screens/ChatbotScreen';
 import VideoCallScreen from './src/screens/VideoCallScreen';
 import MealPlannerScreen from './src/screens/MealPlannerScreen';
 import DoctorConsultationDetailScreen from './src/screens/doctor/DoctorConsultationDetailScreen';
+import DoctorVerificationScreen from './src/screens/doctor/DoctorVerificationScreen';
 import SupportScreen from './src/screens/SupportScreen';
 import SupportTicketScreen from './src/screens/SupportTicketScreen';
 import PrivacyPolicyScreen from './src/screens/PrivacyPolicyScreen';
@@ -176,18 +178,37 @@ function App() {
   }, [isHydrated, user]);
 
   // Handles a user tapping a delivered notification (app backgrounded or
-  // killed). Only "/support" is wired to real navigation so far — it's the
-  // one link value that maps to an unambiguous top-level screen; other
-  // link values used by the backend (e.g. "/orders", "/consultations")
-  // point at screens nested inside a bottom-tab navigator whose exact
-  // structure varies by feature flags, so they're intentionally left
-  // unhandled here rather than risk navigating to a route that doesn't
-  // exist in a given build.
+  // killed), routing by the same `link` values create_notification() sends
+  // on the backend (order_service.py, consultation_service.py,
+  // vaccination_service.py, support_service.py, notification_tasks.py).
+  // Matched the same way the in-app notification list already does it
+  // (NotificationModal.tsx's handleItemPress), so a tapped push and a
+  // tapped in-app row land in the same place. "/doctor" and
+  // "/doctor/dashboard" are only ever sent to a doctor's own user_id, so
+  // they're always safe to send to the doctor tab set's Queue screen —
+  // a pet-parent account never receives those links.
   useEffect(() => {
     return addNotificationResponseListener((link) => {
       if (!navigationRef.isReady()) return;
-      if (link === '/support') {
-        navigationRef.navigate('Support' as never);
+      const path = (link || '').toLowerCase();
+
+      // navigationRef has no route-param typing of its own (unlike a screen's
+      // local `navigation` prop), so a nested { screen } navigate needs the
+      // call itself loosened rather than its arguments individually.
+      const navigate = navigationRef.navigate as (name: string, params?: object) => void;
+
+      if (path.startsWith('/support')) {
+        navigate('Support');
+      } else if (path.includes('doctor')) {
+        navigate('MainTabs', { screen: 'Queue' });
+      } else if (path.includes('consult') || path.includes('vet')) {
+        navigate('MainTabs', { screen: 'Consult' });
+      } else if (path.includes('order')) {
+        navigate('MainTabs', { screen: 'OrdersTab' });
+      } else if (path.includes('pet')) {
+        navigate('MainTabs', { screen: 'Pets' });
+      } else if (path.includes('shop') || path.includes('kitchen')) {
+        navigate('MainTabs', { screen: 'Shop' });
       }
     });
   }, []);
@@ -212,19 +233,36 @@ function App() {
                   animation: 'slide_from_right',
                 }}
               >
-                {/* A doctor account gets an entirely separate tab set (Queue,
-                    Availability, Profile) — none of the pet-parent tabs
-                    (Home/Kitchen/Cart/Pets) apply to them. Decided once here,
-                    from the role the login response already returns, rather
-                    than threading a role check through every pet-parent screen. */}
+                {/* A doctor or admin account gets an entirely separate shell —
+                    none of the pet-parent tabs (Home/Kitchen/Cart/Pets) apply
+                    to them. Decided once here, from the role the login
+                    response already returns, rather than threading a role
+                    check through every pet-parent screen. */}
                 <Stack.Screen
                   name="MainTabs"
-                  component={user?.role === 'doctor' ? DoctorTabNavigator : TabNavigator}
+                  component={
+                    user?.role === 'doctor'
+                      ? DoctorTabNavigator
+                      : user?.role === 'admin'
+                      ? AdminTabNavigator
+                      : TabNavigator
+                  }
                 />
+                {/* A doctor/admin can still reach the full customer app (Shop,
+                    Pets, Consultations, Cart) — matching web, where their
+                    panel is additional rather than exclusive. Reached via
+                    "Browse Shop & Pets" in their own Profile tab; they get
+                    back via "Back to Doctor/Admin Panel" in this screen's
+                    own Profile tab (ProfileScreen.tsx), which just pops this
+                    pushed screen off the stack. */}
+                {(user?.role === 'doctor' || user?.role === 'admin') && (
+                  <Stack.Screen name="CustomerApp" component={TabNavigator} />
+                )}
                 <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
                 <Stack.Screen name="Chatbot" component={ChatbotScreen} />
                 <Stack.Screen name="MealPlanner" component={MealPlannerScreen} />
                 <Stack.Screen name="DoctorConsultationDetail" component={DoctorConsultationDetailScreen} />
+                <Stack.Screen name="DoctorVerification" component={DoctorVerificationScreen} />
                 <Stack.Screen name="Support" component={SupportScreen} />
                 <Stack.Screen name="SupportTicket" component={SupportTicketScreen} />
                 <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />

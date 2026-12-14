@@ -40,7 +40,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
-import { FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD, FONT_HEADING_SCRIPT, LEDGER_MONO } from '../theme/typography';
+import { FONT_DISPLAY, FONT_DISPLAY_SEMIBOLD, FONT_BODY, FONT_BODY_BOLD, LEDGER_MONO } from '../theme/typography';
 import {
   BannerSlideItem,
   ProductFavoriteCard,
@@ -773,10 +773,9 @@ export default function HomeScreen({ navigation }: any) {
   return (
     <>
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* 1. Header with Logo & Notification Controls */}
+      {/* 1. Header */}
       <View style={styles.header}>
         <BrandHeader subtitle={null} medallionSize="sm" />
-
         <View style={styles.headerActionIcons}>
           <TouchableOpacity
             style={styles.iconCircleBtn}
@@ -1569,7 +1568,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingTop: Platform.OS === 'ios' ? 4 : 12,
+    paddingBottom: 10,
     backgroundColor: '#FAF7F2',
   },
   headerActionIcons: {
@@ -1610,8 +1610,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(224, 168, 102, 0.45)',
   },
   comingSoonText: {
-    fontFamily: FONT_HEADING_SCRIPT,
-    fontSize: 28,
+    fontFamily: FONT_DISPLAY,
+    fontSize: 22,
     color: '#E0A866',
   },
   cartBadge: {
@@ -1750,8 +1750,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 22,
-    fontFamily: FONT_HEADING_SCRIPT,
+    fontSize: 18,
+    fontFamily: FONT_DISPLAY,
     // Deliberate deviation from DESIGN.md's Ochre Hierarchy Rule (main
     // titles default to brandGold), scoped to this screen only, per
     // explicit user request: unify every light-canvas section heading to
@@ -1771,8 +1771,8 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   sectionTitleLarge: {
-    fontSize: 26,
-    fontFamily: FONT_HEADING_SCRIPT,
+    fontSize: 20,
+    fontFamily: FONT_DISPLAY,
     color: COLORS.textCoffee,
   },
 
