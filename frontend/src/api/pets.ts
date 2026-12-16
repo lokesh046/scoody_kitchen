@@ -113,3 +113,31 @@ export const updateHealthRecord = async (recordId: number, data: Partial<HealthR
   const response = await apiClient.patch<HealthRecordResponse>(`/doctor/health-records/${recordId}`, data);
   return response.data;
 };
+
+export interface PetDocumentResponse {
+  id: number;
+  pet_id: number;
+  uploaded_by_user_id: number;
+  file_url: string;
+  file_type: 'pdf' | 'image';
+  original_filename: string;
+  created_at: string;
+}
+
+export const fetchPetDocuments = async (petId: number): Promise<PetDocumentResponse[]> => {
+  const response = await apiClient.get<PetDocumentResponse[]>(`/pets/${petId}/documents`);
+  return response.data;
+};
+
+export const uploadPetDocument = async (petId: number, file: File): Promise<PetDocumentResponse> => {
+  const form = new FormData();
+  form.append('file', file);
+  const response = await apiClient.post<PetDocumentResponse>(`/pets/${petId}/documents`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
+};
+
+export const deletePetDocument = async (petId: number, documentId: number): Promise<void> => {
+  await apiClient.delete(`/pets/${petId}/documents/${documentId}`);
+};

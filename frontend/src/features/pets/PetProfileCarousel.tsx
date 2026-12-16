@@ -1,4 +1,4 @@
-import { Award, Cake, Cpu, FileText, Heart, PawPrint, Pencil, Scale, Syringe } from 'lucide-react';
+import { Award, Cake, Cpu, FileText, Heart, Paperclip, PawPrint, Pencil, Scale, Syringe } from 'lucide-react';
 import type { PetResponse } from '../../api/pets';
 import { categoryForBreed } from '../../constants/breedCategory';
 
@@ -8,7 +8,7 @@ interface Props {
   pets: PetResponse[];
   selectedId: number | null;
   onSelect: (id: number) => void;
-  onOpen: (id: number, view: 'profile' | 'health' | 'vaccinations') => void;
+  onOpen: (id: number, view: 'profile' | 'health' | 'vaccinations' | 'documents') => void;
   vaccinationsEnabled: boolean;
 }
 
@@ -41,7 +41,8 @@ export function PetProfileCarousel({ pets, selectedId, onSelect, onOpen, vaccina
           </div>)}
         </dl>
       </article>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className={secondary + ' flex-1'} onClick={() => onOpen(pet.id, 'documents')}><Paperclip size={16} />Documents</button>
         <button type="button" onClick={() => onOpen(pet.id, 'health')} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-ink px-3 text-sm font-bold text-paper hover:bg-ink/90"><FileText size={16} />Medical records</button>
         {vaccinationsEnabled && <button type="button" className={secondary + ' flex-1'} onClick={() => onOpen(pet.id, 'vaccinations')}><Syringe size={16} />Vaccinations</button>}
       </div>

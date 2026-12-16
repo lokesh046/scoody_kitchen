@@ -23,6 +23,7 @@ import { posthog } from '../../lib/posthog';
 import { AddPetWizard, type PetDraft } from './AddPetWizard';
 import { PhotoAdjustModal } from './PhotoAdjustModal';
 import { VaccinationsPanel } from './VaccinationsPanel';
+import { PetDocumentsPanel } from './PetDocumentsPanel';
 import './PetProfileDetails.css';
 import { BreedInput, DogCategoryField, SpeciesDropdown } from './PetFormFields';
 import { canonSpecies, resolveCategory } from './petFormHelpers';
@@ -297,7 +298,7 @@ export const PetsPage: React.FC = () => {
   const [inspectingPet, setInspectingPet] = useState<any | null>(null);
   const [healthRecords, setHealthRecords] = useState<HealthRecordResponse[]>([]);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
-  const [activeTab, setActiveTab] = useState<'profile' | 'health' | 'vaccinations'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'health' | 'vaccinations' | 'documents'>('profile');
   // Older pets must give their vaccination history right after being added (cannot be skipped).
   const [historyStep, setHistoryStep] = useState<{ id: number; name: string; dob: string | null; overview: VaccinationOverview } | null>(null);
 
@@ -901,7 +902,7 @@ export const PetsPage: React.FC = () => {
                   </div>
 
                   {/* Tabs */}
-                  {activeTab !== 'vaccinations' && <div className="flex flex-wrap gap-1 bg-paperLight p-1 border border-cardboard border-opacity-40 rounded-sm font-mono text-[9px] uppercase">
+                  {activeTab !== 'vaccinations' && activeTab !== 'documents' && <div className="flex flex-wrap gap-1 bg-paperLight p-1 border border-cardboard border-opacity-40 rounded-sm font-mono text-[9px] uppercase">
                     <button
                       type="button"
                       onClick={() => setActiveTab('profile')}
@@ -1087,6 +1088,8 @@ export const PetsPage: React.FC = () => {
                       )}
                     </button>
                   </form>
+                ) : activeTab === 'documents' ? (
+                  <PetDocumentsPanel petId={inspectingPet.id} petName={inspectingPet.name} />
                 ) : activeTab === 'vaccinations' && isVaccinationsEnabled ? (
                   <VaccinationsPanel petId={inspectingPet.id} petName={inspectingPet.name} dob={inspectingPet.date_of_birth ?? null} />
                 ) : (
