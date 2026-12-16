@@ -10,6 +10,7 @@ from app.models.inventory import Inventory
 from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
 from app.models.order_status_history import OrderStatusHistory
+from app.models.payment import PaymentStatus
 from app.schemas.order import CheckoutRequest
 from app.services.inventory_service import release_stock, reserve_stock
 
@@ -83,6 +84,47 @@ def change_order_status(
     return order
 
 
+def _reconcile_or_cancel_pending_order(db: Session, pending_order: Order) -> bool:
+    """A leftover PENDING order from a previous checkout attempt is normally
+    safe to cancel and release its stock. But if Razorpay actually captured
+    that payment and our own /verify call or webhook never landed (app
+    killed, lost connection right after the bank confirmed), blindly
+    cancelling it would silently orphan a payment the customer already made.
+    Check with Razorpay first; if it was captured, confirm the order instead
+    of cancelling it. Returns True if reconciled (order left alone, now
+    CONFIRMED), False if it was safe to cancel as before."""
+    payment = pending_order.payment
+    if payment is None or payment.status != PaymentStatus.PENDING or not payment.razorpay_order_id:
+        return False
+
+    from app.core.config import settings
+    if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
+        return False
+
+    try:
+        import razorpay
+        client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+        result = client.order.payments(payment.razorpay_order_id)
+        captured = next(
+            (p for p in result.get("items", []) if p.get("status") == "captured"),
+            None,
+        )
+    except Exception:
+        # Razorpay unreachable or the lookup itself failed -- don't let a
+        # transient API error either cancel a possibly-paid order or block a
+        # legitimate new checkout. Fall through to the normal cancel path.
+        return False
+
+    if not captured:
+        return False
+
+    payment.transaction_id = captured.get("id")
+    payment.razorpay_signature = payment.razorpay_signature or "reconciled_from_razorpay_api"
+    from app.services.payment_service import process_payment_success
+    process_payment_success(db, payment)
+    return True
+
+
 def create_order_from_cart(
     db: Session,
     user_id: int,
@@ -94,6 +136,24 @@ def create_order_from_cart(
         raise ValueError("User not found")
     if not user.is_phone_verified:
         raise ValueError("Phone number must be verified before placing an order")
+
+    # Reconcile or cancel any existing pending orders for this user, before
+    # touching the cart -- a reconciled order's payment_service call clears
+    # the cart itself (same identity-mapped Cart row), so this must happen
+    # first and the cart must be (re-)loaded fresh afterward, not the other
+    # way around.
+    existing_pending_orders = list(
+        db.scalars(
+            select(Order).where(
+                Order.user_id == user_id,
+                Order.status == OrderStatus.PENDING
+            )
+        ).all()
+    )
+    for pending_order in existing_pending_orders:
+        if _reconcile_or_cancel_pending_order(db, pending_order):
+            continue
+        cancel_order(db, pending_order)
 
     cart_statement = (
         select(Cart)
@@ -114,19 +174,10 @@ def create_order_from_cart(
         raise ValueError("Cart not found")
 
     if not cart.items:
-        raise ValueError("Cart is empty")
-
-    # Cancel any existing pending orders for this user to release reserved stock
-    existing_pending_orders = list(
-        db.scalars(
-            select(Order).where(
-                Order.user_id == user_id,
-                Order.status == OrderStatus.PENDING
-            )
-        ).all()
-    )
-    for pending_order in existing_pending_orders:
-        cancel_order(db, pending_order)
+        raise ValueError(
+            "Cart is empty. If you already paid on a previous attempt, that order has "
+            "been confirmed -- check your Orders tab instead of paying again."
+        )
 
     total_amount = Decimal("0.00")
     order_items_data = []
@@ -221,15 +272,10 @@ def create_order_from_cart(
         order.razorpay_order_id = payment.razorpay_order_id
         order.razorpay_key_id = settings.RAZORPAY_KEY_ID
 
-    # Queue background task to notify admins of a new incoming order
-    try:
-        from app.tasks.notification_tasks import notify_admins_task
-        notify_admins_task.delay(
-            title="New Order Placed",
-            message=f"Order #{order.id} for ₹{order.total_amount:.2f} has been created and needs confirmation."
-        )
-    except Exception as e:
-        print(f"Warning: Failed to queue admin checkout notification task: {e}")
+    # No admin notification here: this order is still PENDING -- nothing has
+    # been paid yet, and many checkouts are abandoned at the payment step.
+    # The "New Order Placed" notification fires from process_payment_success
+    # instead, once the payment has actually been confirmed.
 
     return order
 

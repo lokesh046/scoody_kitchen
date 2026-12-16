@@ -254,9 +254,8 @@ export const useCartStore = create<CartState>((set, get) => ({
   },
 
   getDeliveryFee: () => {
-    const subtotal = get().getSubtotal();
-    if (subtotal === 0) return 0;
-    return subtotal > 999 ? 0 : 79; // Free above ₹999
+    // Delivery is free on every order, regardless of subtotal.
+    return 0;
   },
 
   getTotal: () => {

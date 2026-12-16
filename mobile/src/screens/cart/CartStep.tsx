@@ -180,7 +180,7 @@ export const CartStep = memo(function CartStep({
               deliveryFee === 0 && { color: COLORS.coffee },
             ]}
           >
-            {deliveryFee === 0 ? 'FREE (Orders > ₹999)' : `₹${deliveryFee.toFixed(2)}`}
+            FREE
           </Text>
         </View>
 

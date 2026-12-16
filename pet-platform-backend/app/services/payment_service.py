@@ -123,6 +123,18 @@ def process_payment_success(
     db.commit()
     db.refresh(payment)
 
+    # Admins get notified here, now that the payment has actually been
+    # confirmed -- not at order creation, which fires for every checkout
+    # attempt including ones the customer never finishes paying.
+    try:
+        from app.tasks.notification_tasks import notify_admins_task
+        notify_admins_task.delay(
+            title="New Order Placed",
+            message=f"Order #{order.id} for ₹{order.total_amount:.2f} has been paid and needs confirmation."
+        )
+    except Exception as e:
+        print(f"Warning: Failed to queue admin checkout notification task: {e}")
+
     return payment
 
 
