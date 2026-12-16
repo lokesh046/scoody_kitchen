@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { memo, useEffect, useRef } from 'react';
+import { Animated, View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CheckCircle2, Clock, MapPin, CreditCard, Truck, Package, PawPrint } from 'lucide-react-native';
 import { COLORS } from '../../theme/colors';
@@ -12,22 +12,35 @@ interface OrderSuccessScreenProps {
   onBackToHome: () => void;
 }
 
+// What was actually ordered, e.g. "HEARTH & HOUND DRY FOOD" or
+// "HEARTH & HOUND DRY FOOD + 1 more item" -- shown in place of the raw
+// order number, which doesn't mean anything to the shopper.
+function orderSummary(order: Order): string {
+  const items = order.items || [];
+  if (items.length === 0) return 'Your order';
+  const firstName = items[0].product_name || 'Your order';
+  if (items.length === 1) return firstName;
+  return `${firstName} + ${items.length - 1} more item${items.length > 2 ? 's' : ''}`;
+}
+
 export const OrderSuccessScreen = memo(function OrderSuccessScreen({
   order,
   onTrackOrder,
   onBackToHome,
 }: OrderSuccessScreenProps) {
+  const pop = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 60, useNativeDriver: true }).start();
+  }, [pop]);
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.successContainer}>
-        <View style={styles.successIconCircle}>
-          <CheckCircle2 size={48} color={COLORS.coffee} />
-        </View>
-        <Text style={styles.successBadge}>OFFICIAL DATABASE LEDGER</Text>
-        <Text style={styles.successTitle}>Order #{order.id} Placed!</Text>
-        <Text style={styles.successSub}>
-          Payment verified and recorded in the database. Your order has been confirmed and is being prepared in the kitchen.
-        </Text>
+        <Animated.View style={[styles.successIconCircle, { transform: [{ scale: pop }] }]}>
+          <CheckCircle2 size={48} color={COLORS.successGreen} />
+        </Animated.View>
+        <Text style={styles.successTitle}>Order Placed!</Text>
+        <Text style={styles.successSub}>{orderSummary(order)}</Text>
 
         <View style={styles.dispatchCard}>
           <View style={styles.dispatchRow}>
