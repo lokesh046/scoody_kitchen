@@ -145,7 +145,20 @@ export function NotificationModal({
     const typeUpper = (item.type || '').toUpperCase();
     const link = item.link || '';
 
-    if (link.includes('order') || typeUpper.includes('ORDER')) {
+    // A link that points at one specific record ends in its numeric id --
+    // e.g. "/orders/42" or "/doctor/consultations/17" -- so this can jump
+    // straight to that record's detail screen instead of just the tab that
+    // lists everything.
+    const idMatch = link.match(/\/(\d+)\/?$/);
+    const id = idMatch ? Number(idMatch[1]) : undefined;
+
+    if (link.includes('/doctor/consultations') && id) {
+      onClose();
+      onNavigateTarget?.('DoctorConsultationDetail', { consultationId: id });
+    } else if (link.startsWith('/orders') && id) {
+      onClose();
+      onNavigateTarget?.('OrderDetail', { orderId: id });
+    } else if (link.includes('order') || typeUpper.includes('ORDER')) {
       onClose();
       onNavigateTarget?.('OrdersTab');
     } else if (
@@ -155,7 +168,7 @@ export function NotificationModal({
       typeUpper.includes('DOCTOR')
     ) {
       onClose();
-      onNavigateTarget?.('Consult');
+      onNavigateTarget?.('Consult', id ? { consultationId: id } : undefined);
     } else if (link.includes('kitchen') || link.includes('shop') || typeUpper.includes('PRODUCT')) {
       onClose();
       onNavigateTarget?.('Shop');

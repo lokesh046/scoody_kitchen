@@ -45,6 +45,34 @@ def validate_order_status_transition(
         )
 
 
+#  Only these transitions are meaningful to a customer -- the rest
+# (PROCESSING, PACKED, IN_TRANSIT, COMPLETED) are internal warehouse/courier
+# bookkeeping steps a shopper doesn't need a push for. Keeps a normal
+# delivery down to ~4 notifications instead of one per status in the
+# pipeline.
+CUSTOMER_NOTIFIABLE_ORDER_STATUSES: set[OrderStatus] = {
+    OrderStatus.CONFIRMED,
+    OrderStatus.SHIPPED,
+    OrderStatus.OUT_FOR_DELIVERY,
+    OrderStatus.DELIVERED,
+    OrderStatus.CANCELLED,
+    OrderStatus.DELIVERY_FAILED,
+    OrderStatus.RETURNED,
+}
+
+
+def _order_item_summary(order: Order) -> str:
+    """Short, human-readable line of what was actually ordered, for a
+    notification's body -- e.g. "HEARTH & HOUND DRY FOOD + 1 more item"."""
+    items = list(order.items or [])
+    if not items:
+        return f"Order #{order.id}"
+    first_name = items[0].product.name if items[0].product else "1 item"
+    if len(items) == 1:
+        return first_name
+    return f"{first_name} + {len(items) - 1} more item{'s' if len(items) > 2 else ''}"
+
+
 def change_order_status(
     db: Session,
     order: Order,
@@ -68,14 +96,20 @@ def change_order_status(
     db.refresh(order)
 
     # Queue background notification task (In-App notification + Email dispatch)
-    if not (prev_status == OrderStatus.PENDING and new_status == OrderStatus.CANCELLED):
+    # -- only for the statuses a customer actually needs to know about, and
+    # never for an abandoned PENDING order expiring into CANCELLED.
+    if (
+        new_status in CUSTOMER_NOTIFIABLE_ORDER_STATUSES
+        and not (prev_status == OrderStatus.PENDING and new_status == OrderStatus.CANCELLED)
+    ):
         try:
             from app.tasks.notification_tasks import dispatch_order_notifications_task
+            item_summary = _order_item_summary(order)
             dispatch_order_notifications_task.delay(
                 user_id=order.user_id,
                 title=f"Order Update: {new_status.value.upper()}",
-                message=f"Order #{order.id}: {description}.",
-                link="/orders"
+                message=f"Order #{order.id} ({item_summary}): {description}.",
+                link=f"/orders/{order.id}"
             )
         except Exception as e:
             # Prevent task failures from blocking database commits

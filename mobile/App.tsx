@@ -18,6 +18,7 @@ import AuthScreen from './src/screens/AuthScreen';
 import TabNavigator from './src/navigation/TabNavigator';
 import DoctorTabNavigator from './src/navigation/DoctorTabNavigator';
 import AdminTabNavigator from './src/navigation/AdminTabNavigator';
+import { getCustomerTabScreenName } from './src/navigation/customerTabTarget';
 import OrderDetailScreen from './src/screens/OrderDetailScreen';
 import ChatbotScreen from './src/screens/ChatbotScreen';
 import VideoCallScreen from './src/screens/VideoCallScreen';
@@ -197,12 +198,26 @@ function App() {
       // call itself loosened rather than its arguments individually.
       const navigate = navigationRef.navigate as (name: string, params?: object) => void;
 
+      // A link that points at one specific record ends in its numeric id --
+      // e.g. "/orders/42" or "/doctor/consultations/17" -- so it can jump
+      // straight to that record's detail screen instead of just the tab
+      // that lists everything.
+      const idMatch = path.match(/\/(\d+)\/?$/);
+      const id = idMatch ? Number(idMatch[1]) : undefined;
+
       if (path.startsWith('/support')) {
         navigate('Support');
+      } else if (path.includes('/doctor/consultations') && id) {
+        navigate('DoctorConsultationDetail', { consultationId: id });
       } else if (path.includes('doctor')) {
         navigate('MainTabs', { screen: 'Queue' });
       } else if (path.includes('consult') || path.includes('vet')) {
-        navigate('MainTabs', { screen: 'Consult' });
+        navigate(getCustomerTabScreenName(user?.role), {
+          screen: 'Consult',
+          params: id ? { consultationId: id } : undefined,
+        });
+      } else if (path.startsWith('/orders') && id) {
+        navigate('OrderDetail', { orderId: id });
       } else if (path.includes('order')) {
         navigate('MainTabs', { screen: 'OrdersTab' });
       } else if (path.includes('pet')) {
@@ -211,7 +226,7 @@ function App() {
         navigate('MainTabs', { screen: 'Shop' });
       }
     });
-  }, []);
+  }, [user?.role]);
 
   return (
     <SafeAreaProvider>

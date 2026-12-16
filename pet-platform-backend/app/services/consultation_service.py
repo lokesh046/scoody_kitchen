@@ -551,6 +551,12 @@ def update_consultation_status(
         except Exception:
             pass
 
+        # IN_PROGRESS fires the moment either side joins the call -- the
+        # customer or doctor triggering it is already in the app at that
+        # point, so a push for it is just noise. Only notify for the steps
+        # that matter when you're *not* already looking at the app.
+        notifiable = new_status != ConsultationStatus.IN_PROGRESS
+
         try:
             from app.services.notification_service import create_notification
             status_text = new_status.value.replace("_", " ").upper()
@@ -581,26 +587,27 @@ def update_consultation_status(
 
             title = notification_title or "🩺 Consultation Status Update"
 
-            # Notify patient
-            create_notification(
-                db=db,
-                user_id=consultation.customer_id,
-                title=title,
-                message=patient_msg,
-                type="CONSULTATION",
-                link="/consultations"
-            )
-            
-            # Notify doctor
-            if consultation.doctor and consultation.doctor.user_id:
+            if notifiable:
+                # Notify patient
                 create_notification(
                     db=db,
-                    user_id=consultation.doctor.user_id,
+                    user_id=consultation.customer_id,
                     title=title,
-                    message=doctor_msg,
+                    message=patient_msg,
                     type="CONSULTATION",
-                    link="/doctor"
+                    link=f"/consultations/{consultation.id}"
                 )
+
+                # Notify doctor
+                if consultation.doctor and consultation.doctor.user_id:
+                    create_notification(
+                        db=db,
+                        user_id=consultation.doctor.user_id,
+                        title=title,
+                        message=doctor_msg,
+                        type="CONSULTATION",
+                        link=f"/doctor/consultations/{consultation.id}"
+                    )
         except Exception as e:
             import logging
             logging.getLogger("app.consultation").warning(f"Failed to send status update notification: {e}")

@@ -301,6 +301,28 @@ export default function VetScreen({ navigation, route }: any) {
     }
   }, [route?.params?.doctorId, allDoctors]);
 
+  // Deep-link: a consultation notification lands here with { consultationId }
+  // so the shopper sees that exact booking, not just the Consult tab in
+  // general. Switches to the queue list and scrolls to the matching card.
+  const queueListRef = useRef<FlatList<Consultation>>(null);
+  useEffect(() => {
+    if (!route?.params?.consultationId || consultations.length === 0) return;
+    setViewMode('consult');
+    setActiveTab('QUEUE');
+    setConsultationFilter('ALL');
+    const targetId = Number(route.params.consultationId);
+    const index = consultations.findIndex((c) => c.id === targetId);
+    if (index === -1) return;
+    const timer = setTimeout(() => {
+      try {
+        queueListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.2 });
+      } catch {
+        // list may not have measured yet -- onScrollToIndexFailed covers it
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [route?.params?.consultationId, consultations]);
+
   // 1. Generate 14-day interactive calendar strip in LOCAL time
   const upcomingDays = useMemo(() => {
     const days = [];
@@ -1372,6 +1394,7 @@ export default function VetScreen({ navigation, route }: any) {
       {/* Virtualized List — only the cards actually on screen get built */}
       {activeTab === 'QUEUE' ? (
         <FlatList
+          ref={queueListRef}
           key={isTablet ? 'queue-grid' : 'queue-list'}
           data={loadingConsultations ? [] : filteredConsultations}
           keyExtractor={keyExtractorConsultation}
@@ -1394,6 +1417,11 @@ export default function VetScreen({ navigation, route }: any) {
           maxToRenderPerBatch={6}
           windowSize={7}
           removeClippedSubviews={Platform.OS === 'android'}
+          onScrollToIndexFailed={(info) => {
+            setTimeout(() => {
+              queueListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true });
+            }, 100);
+          }}
         />
       ) : (
         <FlatList
