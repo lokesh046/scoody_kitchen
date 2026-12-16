@@ -771,7 +771,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 1,
     fontFamily: LEDGER_MONO,
   },
-  successTitle: { fontSize: 22, color: COLORS.textCoffee, fontFamily: FONT_DISPLAY },
+  successTitle: { fontSize: 22, color: COLORS.textCoffee, fontFamily: FONT_BODY_BOLD },
   successSub: {
     fontSize: 13,
     color: COLORS.textMuted,
