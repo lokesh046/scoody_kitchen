@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field
 
-BannerPlacement = Literal["home", "shop_hero", "shop_app_hero", "pets_hero", "vet_hero", "calculator_hero", "home_toolkit"]
+BannerPlacement = Literal["home", "shop_hero", "shop_app_hero", "pets_hero", "vet_hero", "calculator_hero", "home_toolkit", "shop_category_showcase"]
 BannerDisplayMode = Literal["cutout", "full"]
 
 class BannerCreate(BaseModel):

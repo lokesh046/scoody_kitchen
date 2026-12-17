@@ -13,6 +13,7 @@ import { CartDrawer } from '../../components/CartDrawer';
 import { Header } from '../../components/Header';
 import { ShopAppHeroBanner } from '../../components/ShopAppHeroBanner';
 import { BrandIngredientStory } from '../../components/BrandIngredientStory';
+import { ShopCategoryShowcase } from '../../components/ShopCategoryShowcase';
 
 import { useDocumentMetadata } from '../../hooks/useDocumentMetadata';
 import { useFeatureFlag, useFeatureFlagFallback, useFlagEntry } from '../../hooks/useFeatureFlag';
@@ -350,6 +351,8 @@ export default function ShopPage() {
         </section>
 
         <BrandIngredientStory />
+
+        <ShopCategoryShowcase />
 
         {/* Centered Main Content Wrapper */}
         <div className="max-w-7xl w-full mx-auto px-4 md:px-8 py-8">
