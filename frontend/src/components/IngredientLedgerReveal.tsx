@@ -133,7 +133,6 @@ function IngredientChapter({item,index,total,progress,active}:{item:Ingredient;i
     <motion.div className="ingredient-chapter-copy" style={reduced?{}:{y}}>
       <span className="ingredient-story-eyebrow">WHAT IT BRINGS</span>
       <p>{benefit(item.name)}</p>
-      <a tabIndex={active||reduced?0:-1} href="#ingredient-finale">Meet your pack ↗</a>
     </motion.div>
     <span className="ingredient-chapter-scroll" aria-hidden="true">SCROLL TO DISCOVER ↓</span>
   </motion.article>;
@@ -157,10 +156,6 @@ function IngredientSequence({ingredients,recipe}:{ingredients:Ingredient[];recip
     <div className="ingredient-sequence-stage">
       {ingredients.map((item,index)=><IngredientChapter key={index} item={item} index={index} total={total} progress={scrollYProgress} active={active===index}/>)}
       {reduced?<article className="ingredient-scene ingredient-pouch-scene"><IngredientFinale recipe={recipe}/></article>:<PouchChapter recipe={recipe} progress={scrollYProgress} total={total} active={active===total-1}/>}
-      <nav className="ingredient-scene-nav" aria-label="Ingredient chapters">{[...ingredients,{name:'Your pack'}].map((item,index)=><button key={index} type="button" aria-label={'Show '+item.name} aria-current={active===index?'step':undefined} onClick={()=>{
-        const element=track.current;
-        if(element)window.scrollTo({top:element.getBoundingClientRect().top+window.scrollY+(element.offsetHeight-window.innerHeight)*(index+.35)/total,behavior:'instant'});
-      }}><span/>{active===index&&<span className="ingredient-scene-nav-name">{item.name}</span>}</button>)}</nav>
       <div className="ingredient-sequence-progress" aria-hidden="true"><motion.div style={{scaleX:scrollYProgress}}/></div>
     </div>
   </div>;
