@@ -1,9 +1,20 @@
 import { useState, useMemo, useCallback } from 'react';
 import { Activity } from 'lucide-react';
-import { BREED_DATA } from '../../constants/breedData';
+import { BREED_DATA, type AkcGroup } from '../../constants/breedData';
 import { toKilograms, displayWeight, estimateCalories, type WeightUnit, type ActivityLevel } from '../onboarding/mealPlanner';
 
 const WEIGHT_STATUS_TOLERANCE = 0.15;
+
+// Same 7 real AKC groups the Meal Planner shows, in the same order.
+const AKC_GROUPS: AkcGroup[] = [
+  'Sporting Group',
+  'Hound Group',
+  'Working Group',
+  'Terrier Group',
+  'Toy Group',
+  'Non-Sporting Group',
+  'Herding Group',
+];
 
 // The calculator section (Count Their Calories). It used to be a section of the home page; it now lives on its own
 // page (/recipe-calculator). Weight, breed lookup and the RER/MER calorie formula are shared with the Meal
@@ -15,6 +26,7 @@ export function RecipeCalculator() {
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>('active');
   const [breedQuery, setBreedQuery] = useState('');
   const [breed, setBreed] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState<AkcGroup | ''>('');
   const [showBreedDropdown, setShowBreedDropdown] = useState(false);
 
   const changeWeightUnit = useCallback((unit: WeightUnit) => {
@@ -27,9 +39,10 @@ export function RecipeCalculator() {
 
   const filteredBreeds = useMemo(() => {
     const query = breedQuery.trim().toLowerCase();
-    if (!query) return [];
-    return BREED_DATA.filter((b) => b.name.toLowerCase().includes(query)).slice(0, 8);
-  }, [breedQuery]);
+    if (query) return BREED_DATA.filter((b) => b.name.toLowerCase().includes(query)).slice(0, 8);
+    if (selectedGroup) return BREED_DATA.filter((b) => b.group === selectedGroup);
+    return [];
+  }, [breedQuery, selectedGroup]);
 
   const selectedBreedData = useMemo(() => BREED_DATA.find((b) => b.name === breed) || null, [breed]);
 
@@ -52,12 +65,20 @@ export function RecipeCalculator() {
     return 'on-track';
   }, [selectedBreedData, calcResult, activityLevel]);
 
-  const handleSelectBreed = useCallback((name: string, typicalWeightKg: number) => {
+  const handleSelectBreed = useCallback((name: string, group: AkcGroup, typicalWeightKg: number) => {
     setBreed(name);
     setBreedQuery(name);
+    setSelectedGroup(group);
     setShowBreedDropdown(false);
     setWeight(displayWeight(typicalWeightKg, weightUnit));
   }, [weightUnit]);
+
+  const handleSelectGroup = useCallback((group: AkcGroup) => {
+    setSelectedGroup((current) => current === group ? '' : group);
+    setBreed('');
+    setBreedQuery('');
+    setShowBreedDropdown(true);
+  }, []);
 
   return (
     <section
@@ -75,60 +96,78 @@ export function RecipeCalculator() {
             Count Their Calories
           </h2>
           <p className="font-body text-base sm:text-lg text-ink opacity-80 leading-relaxed">
-            Pet nutrition is directly proportional to body mass and daily energy output. Search your dog's breed to compare their needs against a typical dog of that breed, or just enter a weight.
+            Pet nutrition is directly proportional to body mass and daily energy output. Search your dog's breed, or browse by group, to compare their needs against a typical dog of that breed.
           </p>
-
-          <div className="space-y-1.5 pt-2 relative">
-            <label htmlFor="calc-breed" className="font-mono text-xs uppercase font-bold text-ink opacity-70 block">
-              Breed (Optional)
-            </label>
-            <input
-              id="calc-breed"
-              type="text"
-              placeholder="Search any breed (e.g. Golden Retriever)"
-              value={breedQuery}
-              onChange={(e) => {
-                setBreedQuery(e.target.value);
-                setShowBreedDropdown(true);
-                if (breed && e.target.value !== breed) setBreed('');
-              }}
-              onFocus={() => setShowBreedDropdown(true)}
-              onBlur={() => setTimeout(() => setShowBreedDropdown(false), 150)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 border border-ink border-opacity-20 rounded-[10px] bg-transparent font-body text-base text-ink focus:outline-hidden focus:border-turmeric focus:ring-2 focus:ring-turmeric/20 transition-all"
-            />
-            {showBreedDropdown && filteredBreeds.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-paper border border-ink border-opacity-15 rounded-[10px] max-h-48 overflow-y-auto z-30 shadow-md">
-                {filteredBreeds.map((b) => (
-                  <button
-                    key={b.name}
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleSelectBreed(b.name, b.typicalWeightKg)}
-                    className="w-full text-left px-3.5 py-2.5 text-sm text-ink font-body hover:bg-paperLight transition-colors cursor-pointer border-b border-ink border-opacity-10 last:border-b-0 flex justify-between items-center gap-2"
-                  >
-                    <span>{b.name}</span>
-                    <span className="text-[11px] opacity-60 font-mono shrink-0">
-                      ~{displayWeight(b.typicalWeightKg, weightUnit)} {weightUnit}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {showBreedDropdown && breedQuery.trim() !== '' && filteredBreeds.length === 0 && (
-              <p className="text-xs text-ink opacity-60 font-mono">
-                No breed matches "{breedQuery.trim()}" — check the spelling and try again.
-              </p>
-            )}
-            {breed !== '' && selectedBreedData && (
-              <p className="text-xs text-ink opacity-60 font-mono">
-                Selected: {breed} (typical adult weight ~{displayWeight(selectedBreedData.typicalWeightKg, weightUnit)} {weightUnit})
-              </p>
-            )}
-          </div>
         </div>
 
         <div className="lg:col-span-7 bg-paperLight border border-ink border-opacity-15 p-6 sm:p-8 rounded-[20px] relative">
           <div className="space-y-4">
+            <div className="space-y-1.5 relative">
+              <label htmlFor="calc-breed" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">
+                Breed (Optional)
+              </label>
+              <input
+                id="calc-breed"
+                type="text"
+                placeholder="Search any breed (e.g. Golden Retriever)"
+                value={breedQuery}
+                onChange={(e) => {
+                  setBreedQuery(e.target.value);
+                  setShowBreedDropdown(true);
+                  if (breed && e.target.value !== breed) setBreed('');
+                }}
+                onFocus={() => setShowBreedDropdown(true)}
+                onBlur={() => setTimeout(() => setShowBreedDropdown(false), 150)}
+                className="w-full min-h-[44px] px-3.5 py-2.5 border border-ink border-opacity-20 rounded-[10px] bg-transparent font-body text-base text-ink focus:outline-hidden focus:border-turmeric focus:ring-2 focus:ring-turmeric/20 transition-all"
+              />
+              {showBreedDropdown && filteredBreeds.length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-paper border border-ink border-opacity-15 rounded-[10px] max-h-48 overflow-y-auto z-30 shadow-md">
+                  {filteredBreeds.map((b) => (
+                    <button
+                      key={b.name}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleSelectBreed(b.name, b.group, b.typicalWeightKg)}
+                      className="w-full text-left px-3.5 py-2.5 text-sm text-ink font-body hover:bg-paper transition-colors cursor-pointer border-b border-ink border-opacity-10 last:border-b-0 flex justify-between items-center gap-2"
+                    >
+                      <span>{b.name}</span>
+                      <span className="text-[11px] opacity-60 font-mono shrink-0">
+                        ~{displayWeight(b.typicalWeightKg, weightUnit)} {weightUnit}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {showBreedDropdown && breedQuery.trim() !== '' && filteredBreeds.length === 0 && (
+                <p className="text-xs text-ink opacity-60 font-mono">
+                  No breed matches "{breedQuery.trim()}" — check the spelling and try again.
+                </p>
+              )}
+              {breed !== '' && selectedBreedData && (
+                <p className="text-xs text-ink opacity-60 font-mono">
+                  Selected: {breed} (typical adult weight ~{displayWeight(selectedBreedData.typicalWeightKg, weightUnit)} {weightUnit})
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {AKC_GROUPS.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleSelectGroup(g)}
+                    className={`font-mono text-[10px] uppercase tracking-wider px-3 py-2 rounded-[8px] border font-bold cursor-pointer transition-colors ${
+                      selectedGroup === g
+                        ? 'bg-turmeric border-turmeric text-ink'
+                        : 'border-ink border-opacity-20 bg-transparent text-ink opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    {g.replace(' Group', '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label htmlFor="calc-dog-name" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">Dog's Name (Optional)</label>
