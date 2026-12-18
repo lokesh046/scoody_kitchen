@@ -562,9 +562,17 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
-    if (!doorNo || !street || !city || !state || !country || !phone) {
-      console.log("Address verification failed - missing fields");
-      setErrorMessage('Please fill in all address and contact details.');
+    const missingFields: string[] = [];
+    if (!doorNo) missingFields.push('Door / Flat No');
+    if (!street) missingFields.push('Street Name');
+    if (!city) missingFields.push('City');
+    if (!state) missingFields.push('State / Region');
+    if (!country) missingFields.push('Country');
+    if (!phone) missingFields.push('Contact Phone Number');
+
+    if (missingFields.length > 0) {
+      console.log("Address verification failed - missing fields:", missingFields);
+      setErrorMessage(`Please fill in: ${missingFields.join(', ')}.`);
       return;
     }
 
@@ -1423,7 +1431,7 @@ export const CheckoutPage: React.FC = () => {
                     <span>Placing Order...</span>
                   </>
                 ) : (
-                  <span>Place Order & Cook Recipes 🐾</span>
+                  <span>Place Order 🐾</span>
                 )}
               </button>
             </div>
