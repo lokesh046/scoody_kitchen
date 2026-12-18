@@ -175,7 +175,9 @@ export function RecipeCalculator() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-dashed border-ink border-opacity-15 pt-5">
               <div className="space-y-1.5">
-                <label htmlFor="calc-dog-name" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">Dog's Name (Optional)</label>
+                <div className="flex items-center min-h-[30px]">
+                  <label htmlFor="calc-dog-name" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">Dog's Name (Optional)</label>
+                </div>
                 <input
                   id="calc-dog-name"
                   type="text"
@@ -186,7 +188,7 @@ export function RecipeCalculator() {
                 />
               </div>
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 min-h-[30px]">
                   <label htmlFor="calc-dog-weight" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">Weight ({weightUnit})</label>
                   <div className="flex gap-1" role="group" aria-label="Weight unit">
                     {(['kg', 'lbs'] as const).map((unit) => (
