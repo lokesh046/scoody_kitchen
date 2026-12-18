@@ -91,11 +91,11 @@ export function RecipeCalculator() {
     >
       <div className="max-w-7xl mx-auto text-left relative z-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
           <h2 className="mb-4 lg:mb-8 font-script font-normal text-3xl sm:text-4xl lg:text-[clamp(1.75rem,2.9vw,3.75rem)] lg:whitespace-nowrap tracking-normal text-ink leading-snug">
             Count Their Calories
           </h2>
-          <p className="font-body text-base sm:text-lg text-ink opacity-80 leading-relaxed">
+          <p className="font-body text-base sm:text-lg text-ink opacity-80 leading-relaxed max-w-md mx-auto lg:max-w-none lg:mx-0">
             Pet nutrition is directly proportional to body mass and daily energy output. Search your dog's breed, or browse by group, to compare their needs against a typical dog of that breed.
           </p>
         </div>
