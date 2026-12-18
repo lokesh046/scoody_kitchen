@@ -101,9 +101,9 @@ export function RecipeCalculator() {
         </div>
 
         <div className="lg:col-span-7 bg-paperLight border border-ink border-opacity-15 p-6 sm:p-8 rounded-[20px] relative">
-          <div className="space-y-4">
-            <div className="space-y-1.5 relative">
-              <label htmlFor="calc-breed" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">
+          <div className="space-y-5">
+            <div className="relative">
+              <label htmlFor="calc-breed" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block mb-1.5">
                 Breed (Optional)
               </label>
               <input
@@ -139,36 +139,41 @@ export function RecipeCalculator() {
                 </div>
               )}
               {showBreedDropdown && breedQuery.trim() !== '' && filteredBreeds.length === 0 && (
-                <p className="text-xs text-ink opacity-60 font-mono">
+                <p className="mt-1.5 text-xs text-ink opacity-60 font-mono">
                   No breed matches "{breedQuery.trim()}" — check the spelling and try again.
                 </p>
               )}
               {breed !== '' && selectedBreedData && (
-                <p className="text-xs text-ink opacity-60 font-mono">
+                <p className="mt-1.5 text-xs text-ink opacity-60 font-mono">
                   Selected: {breed} (typical adult weight ~{displayWeight(selectedBreedData.typicalWeightKg, weightUnit)} {weightUnit})
                 </p>
               )}
 
-              <div className="flex flex-wrap gap-2 pt-1">
-                {AKC_GROUPS.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => handleSelectGroup(g)}
-                    className={`font-mono text-[10px] uppercase tracking-wider px-3 py-2 rounded-[8px] border font-bold cursor-pointer transition-colors ${
-                      selectedGroup === g
-                        ? 'bg-turmeric border-turmeric text-ink'
-                        : 'border-ink border-opacity-20 bg-transparent text-ink opacity-75 hover:opacity-100'
-                    }`}
-                  >
-                    {g.replace(' Group', '')}
-                  </button>
-                ))}
+              <div className="mt-3 space-y-1.5">
+                <span className="font-mono text-[10px] uppercase font-bold text-ink opacity-60 block">
+                  Or browse by group:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {AKC_GROUPS.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleSelectGroup(g)}
+                      className={`font-mono text-[10px] uppercase tracking-wider px-3 py-2 rounded-[8px] border font-bold cursor-pointer transition-colors ${
+                        selectedGroup === g
+                          ? 'bg-turmeric border-turmeric text-ink'
+                          : 'border-ink border-opacity-20 bg-transparent text-ink opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      {g.replace(' Group', '')}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-dashed border-ink border-opacity-15 pt-5">
               <div className="space-y-1.5">
                 <label htmlFor="calc-dog-name" className="font-mono text-xs uppercase font-bold text-ink opacity-80 block">Dog's Name (Optional)</label>
                 <input
