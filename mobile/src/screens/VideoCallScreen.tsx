@@ -313,12 +313,20 @@ export default function VideoCallScreen({ navigation, route }: any) {
     const engine = createAgoraRtcEngine();
     engineRef.current = engine;
 
+    // Resolved by onLeaveChannel below, so cleanup can wait for a clean leave
+    // before releasing the engine (see the comment on the cleanup itself).
+    let resolveLeft: (() => void) | null = null;
+    const leftChannel = new Promise<void>((resolve) => {
+      resolveLeft = resolve;
+    });
+
     const eventHandler: IRtcEngineEventHandler = {
       onJoinChannelSuccess: () => setJoined(true),
       onUserJoined: (_connection, remoteJoinedUid) => setRemoteUid(remoteJoinedUid),
       onUserOffline: (_connection, remoteLeftUid) => {
         setRemoteUid((current) => (current === remoteLeftUid ? null : current));
       },
+      onLeaveChannel: () => resolveLeft?.(),
       onError: () => setLoadError(true),
     };
 
@@ -339,9 +347,17 @@ export default function VideoCallScreen({ navigation, route }: any) {
     });
 
     return () => {
-      engine.unregisterEventHandler(eventHandler);
       engine.leaveChannel();
-      engine.release();
+      // Agora's docs are explicit: calling release() right after leaveChannel()
+      // means onLeaveChannel never fires, and the SDK doesn't finish telling
+      // Agora's server this session left. A doctor who quickly rejoins the same
+      // channel/uid (both deterministic per consultation) can then race that
+      // server-side stale-session cleanup and fail to properly reconnect with
+      // the other participant. Give the clean leave a moment to land first.
+      Promise.race([leftChannel, new Promise((resolve) => setTimeout(resolve, 1200))]).then(() => {
+        engine.unregisterEventHandler(eventHandler);
+        engine.release();
+      });
       engineRef.current = null;
     };
   }, [permissionsReady, agoraAppId, agoraToken, channelName, uid]);
