@@ -150,10 +150,15 @@ function App() {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
         refreshUser();
+        // Feature flags otherwise only load once at cold start, so an admin
+        // toggling one while the app is merely backgrounded (not force-quit)
+        // never reaches it -- the stale "Coming soon" card, say, keeps
+        // showing until the app happens to be fully relaunched.
+        fetchFlags();
       }
     });
     return () => subscription.remove();
-  }, [refreshUser]);
+  }, [refreshUser, fetchFlags]);
 
   useEffect(() => {
     const unsubscribe = initNetwork();

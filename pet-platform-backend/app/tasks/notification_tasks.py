@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.models.user import User
 from app.services.notification_service import create_notification
+from app.services.push_token_service import delete_push_token
 from app.services.email_service import send_order_update_email
 import logging
 
@@ -41,10 +42,32 @@ def send_push_notifications_task(
                 headers={"Content-Type": "application/json", "Accept": "application/json"},
             )
             response.raise_for_status()
-        return True
     except Exception as e:
         logger.error(f"Failed to send push notifications: {e}")
         return False
+
+    # A 200 here only means Expo accepted the request -- each message still
+    # gets its own per-ticket "ok"/"error" in the response body, which the
+    # old code never looked at, so a real delivery failure (an expired or
+    # uninstalled app's token, bad FCM/APNs credentials) was silently
+    # swallowed and logged as a success. Surface those, and self-heal a
+    # token Expo says will never work again.
+    try:
+        tickets = response.json().get("data") or []
+        for token, ticket in zip(tokens, tickets):
+            if ticket.get("status") != "ok":
+                error_code = (ticket.get("details") or {}).get("error")
+                logger.error(f"Push ticket error for token ending …{token[-6:]}: {ticket}")
+                if error_code == "DeviceNotRegistered":
+                    db = SessionLocal()
+                    try:
+                        delete_push_token(db, token)
+                    finally:
+                        db.close()
+    except Exception as e:
+        logger.error(f"Failed to parse push ticket response: {e}")
+
+    return True
 
 
 @celery_app.task(name="app.tasks.notification_tasks.dispatch_order_notifications_task")
