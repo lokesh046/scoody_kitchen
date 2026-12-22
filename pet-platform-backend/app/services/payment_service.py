@@ -74,6 +74,16 @@ def process_payment_success(
     db: Session,
     payment: Payment,
 ) -> Payment:
+    # Razorpay's webhook typically fires within milliseconds of the client's
+    # own /razorpay/verify call for the same charge. Lock + refresh here so
+    # the loser of that race waits for the winner to commit and then sees
+    # its already-SUCCESS status, instead of re-running finalize_stock
+    # against stock the winner already consumed -- which would otherwise
+    # surface as a confusing payment error even though the charge succeeded.
+    db.refresh(payment, with_for_update=True)
+
+    if payment.status == PaymentStatus.SUCCESS:
+        return payment
 
     if payment.status != PaymentStatus.PENDING:
         raise ValueError(
@@ -146,6 +156,9 @@ def process_payment_failure(
     db: Session,
     payment: Payment,
 ) -> Payment:
+    # Same race as process_payment_success -- a failure webhook could land
+    # just as a success path is mid-flight for the same payment.
+    db.refresh(payment, with_for_update=True)
 
     if payment.status != PaymentStatus.PENDING:
         raise ValueError(

@@ -105,14 +105,19 @@ def test_payment_failure_lifecycle():
     assert inv.stock_quantity == 20
 
 
-def test_double_payment_success_rejected():
+def test_double_payment_success_is_idempotent():
+    # A second success call for an already-SUCCESS payment is not an error --
+    # Razorpay's webhook and the client's own /verify call for the same
+    # charge can both reach here within milliseconds of each other, and the
+    # loser of that race must see a clean idempotent result instead of a
+    # "payment failed" error for a charge that actually succeeded.
     db = MagicMock()
     order = Order(id=1, user_id=1, status=OrderStatus.CONFIRMED)
     payment = Payment(id=1, order_id=1, status=PaymentStatus.SUCCESS, order=order)
 
-    with pytest.raises(ValueError) as exc_info:
-        process_payment_success(db, payment)
-    assert "Payment is no longer pending" in str(exc_info.value)
+    result = process_payment_success(db, payment)
+    assert result.status == PaymentStatus.SUCCESS
+    assert order.status == OrderStatus.CONFIRMED
 
 
 def test_payment_failure_after_success_rejected():

@@ -333,8 +333,12 @@ async def razorpay_webhook(
         from sqlalchemy import select
         from app.models.payment import Payment, PaymentStatus
 
+        # Locked -- a payment.captured event for this same payment could be
+        # landing in another request right now; waiting for that to commit
+        # first (and then seeing its already-SUCCESS status below) avoids
+        # flipping a just-confirmed order to FAILED on a stale read.
         payment = db.scalar(
-            select(Payment).where(Payment.razorpay_order_id == razorpay_order_id)
+            select(Payment).where(Payment.razorpay_order_id == razorpay_order_id).with_for_update()
         )
 
         if payment and payment.status != PaymentStatus.SUCCESS:

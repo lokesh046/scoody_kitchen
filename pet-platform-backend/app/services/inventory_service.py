@@ -136,6 +136,15 @@ def check_stock(
     if quantity <= 0:
         raise ValueError("Quantity must be greater than 0")
 
+    if for_update:
+        # Lock-only query, result discarded -- db.get() below still returns
+        # the actual object. Acquired up front, not just on the Inventory
+        # row below, so a concurrent reserve/release/finalize for the same
+        # weight variant can't both read the same stale weight_options JSON
+        # and each write back a lost update (silently overselling that one
+        # pack size even though the aggregate Inventory total stays
+        # consistent).
+        db.execute(select(Product.id).where(Product.id == product_id).with_for_update())
     product = db.get(Product, product_id)
     if product is None:
         raise ValueError(f"Product {product_id} not found")
@@ -222,6 +231,11 @@ def release_stock(
     if inventory is None:
         raise ValueError(f"Inventory not found for product {product_id}")
 
+    # Lock-only query, result discarded -- db.get() below still returns the
+    # actual object. A concurrent reserve/release/finalize for the same
+    # weight variant must serialize here too, same reasoning as
+    # check_stock's for_update branch.
+    db.execute(select(Product.id).where(Product.id == product_id).with_for_update())
     product = db.get(Product, product_id)
     if selected_weight and product and product.weight_options:
         for opt in product.weight_options:
@@ -278,6 +292,9 @@ def finalize_stock(
     if inventory is None:
         raise ValueError(f"Inventory not found for product {product_id}")
 
+    # Lock-only query, result discarded -- db.get() below still returns the
+    # actual object. Same reasoning as release_stock above.
+    db.execute(select(Product.id).where(Product.id == product_id).with_for_update())
     product = db.get(Product, product_id)
     if selected_weight and product and product.weight_options:
         for opt in product.weight_options:
