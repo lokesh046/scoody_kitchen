@@ -319,7 +319,10 @@ def create_consultation_payment_intent(
             import razorpay
             client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
             amount_paise = int(doctor.consultation_fee * 100)
-            razorpay_order = client.order.create(data={
+            # razorpay.Client sets up .order (and its other resources) with setattr() at
+            # runtime, not a static attribute, so type checkers can't see it -- getattr
+            # sidesteps that instead of hiding a real missing-attribute bug.
+            razorpay_order = getattr(client, "order").create(data={
                 "amount": amount_paise,
                 "currency": "INR",
                 "receipt": f"receipt_cons_d{doctor.id}_p{pet.id}",

@@ -28,6 +28,11 @@ def sms_configured() -> bool:
 async def send_sms_otp(phone_number: str, code: str) -> None:
     if not sms_configured():
         raise SmsSendError("MSG91 SMS is not configured on this server.")
+    # sms_configured() already checked this is set, but it's a separate function call so the
+    # type checker can't narrow settings.MSG91_AUTH_KEY from str | None through it -- a local
+    # assert does, and keeps the headers dict a plain str -> str mapping for httpx.
+    auth_key = settings.MSG91_AUTH_KEY
+    assert auth_key is not None
 
     mobile = normalize_phone_to_whatsapp_format(phone_number)
     payload = {
@@ -40,7 +45,7 @@ async def send_sms_otp(phone_number: str, code: str) -> None:
             response = await client.post(
                 MSG91_FLOW_URL,
                 json=payload,
-                headers={"authkey": settings.MSG91_AUTH_KEY, "accept": "application/json"},
+                headers={"authkey": auth_key, "accept": "application/json"},
             )
         body = {}
         try:

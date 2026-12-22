@@ -138,7 +138,10 @@ def _reconcile_or_cancel_pending_order(db: Session, pending_order: Order) -> boo
     try:
         import razorpay
         client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
-        result = client.order.payments(payment.razorpay_order_id)
+        # razorpay.Client sets up .order (and its other resources) with setattr() at
+        # runtime, not a static attribute, so type checkers can't see it -- getattr
+        # sidesteps that instead of hiding a real missing-attribute bug.
+        result = getattr(client, "order").payments(payment.razorpay_order_id)
         captured = next(
             (p for p in result.get("items", []) if p.get("status") == "captured"),
             None,

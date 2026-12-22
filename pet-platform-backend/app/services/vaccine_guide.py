@@ -8,6 +8,7 @@ import json
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from app.services.vaccination_service import DUE_SOON_DAYS, add_months
 
@@ -55,7 +56,11 @@ def build_planner(guide: dict, dob: date | None, records_by_code: dict[str, list
     later one is on record) | optional. Empty when the birth date is unknown."""
     if dob is None:
         return []
-    rows = [dict(p, due_date=_due_date(dob, p["offset_unit"], p["offset_value"])) for p in guide["planner"]]
+    # Annotated explicitly: dict(p, due_date=...) otherwise gets inferred from just the due_date
+    # keyword (a date), collapsing every other key's type to date too and breaking row["codes"] etc.
+    rows: list[dict[str, Any]] = [
+        dict(p, due_date=_due_date(dob, p["offset_unit"], p["offset_value"])) for p in guide["planner"]
+    ]
     matched = _match_doses(rows, records_by_code)
     out = []
     for i, row in enumerate(rows):
@@ -99,7 +104,10 @@ def build_schedule(guide: dict, planner: list[dict]) -> list[dict]:
     planner rows it covers. A line covering several yearly doses shows the next one still to give."""
     out = []
     for n, row in enumerate(guide["schedule"], start=1):
-        item = {"sno": n, "age": row["age"], "vaccine": row["vaccine"], "protects": row.get("protects"),
+        # Annotated explicitly: a bare dict literal here infers each key's type from its initial
+        # value alone, which pins "status"/"last_dose"/"next_due" to None and rejects the str/date
+        # assigned to them below.
+        item: dict[str, Any] = {"sno": n, "age": row["age"], "vaccine": row["vaccine"], "protects": row.get("protects"),
                 "notes": row.get("notes"), "status": None, "last_dose": None, "next_due": None}
         item["vaccine_codes"] = list(dict.fromkeys(
             row.get("codes", []) + [
