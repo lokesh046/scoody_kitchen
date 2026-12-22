@@ -24,6 +24,7 @@ import {
   VideoSourceType,
   RtcSurfaceView,
   IRtcEngineEventHandler,
+  QualityType,
 } from 'react-native-agora';
 import {
   X,
@@ -39,16 +40,33 @@ import {
   Paperclip,
   MessageCircle,
   Send,
+  ClipboardPlus,
+  SignalHigh,
+  SignalMedium,
+  SignalLow,
+  SignalZero,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { FONT_BODY_BOLD } from '../theme/typography';
 import { leaveConsultation, uploadConsultationDocument, sendConsultationChatMessage, fetchConsultationChatMessages, ConsultationChatMessageResponse } from '../api/consultations';
-import { uploadDoctorConsultationDocument, sendDoctorConsultationChatMessage, fetchDoctorConsultationChatMessages } from '../api/doctor';
+import { uploadDoctorConsultationDocument, sendDoctorConsultationChatMessage, fetchDoctorConsultationChatMessages, createHealthRecord } from '../api/doctor';
 import { fetchPetHealthRecords, HealthRecord } from '../api/pets';
 import { useResponsive } from '../hooks/useResponsive';
 import { useAuthStore } from '../store/authStore';
 import { getCustomerTabScreenName } from '../navigation/customerTabTarget';
 import { BASE_URL } from '../api/client';
+
+// Agora reports quality on a 1 (excellent) - 6 (down) scale; Unknown/Detecting/
+// Unsupported fall outside that and are left out so the icon only appears once
+// a real reading exists.
+const NETWORK_QUALITY_META: Partial<Record<QualityType, { Icon: typeof SignalHigh; color: string }>> = {
+  [QualityType.QualityExcellent]: { Icon: SignalHigh, color: '#4ADE80' },
+  [QualityType.QualityGood]: { Icon: SignalHigh, color: '#4ADE80' },
+  [QualityType.QualityPoor]: { Icon: SignalMedium, color: '#FBBF24' },
+  [QualityType.QualityBad]: { Icon: SignalLow, color: '#F87171' },
+  [QualityType.QualityVbad]: { Icon: SignalLow, color: '#F87171' },
+  [QualityType.QualityDown]: { Icon: SignalZero, color: '#F87171' },
+};
 
 interface VideoCallRouteParams {
   consultationId?: number;
@@ -95,10 +113,38 @@ export default function VideoCallScreen({ navigation, route }: any) {
   const [sendingChat, setSendingChat] = useState(false);
   const chatWsRef = useRef<WebSocket | null>(null);
   const chatScrollRef = useRef<ScrollView | null>(null);
+  const [networkQuality, setNetworkQuality] = useState<QualityType | null>(null);
+  const [showDiagnosis, setShowDiagnosis] = useState(false);
+  const [diagnosisText, setDiagnosisText] = useState('');
+  const [diagnosisNotes, setDiagnosisNotes] = useState('');
+  const [savingDiagnosis, setSavingDiagnosis] = useState(false);
+
+  // Lets the doctor jot down the diagnosis while it's fresh, without leaving
+  // the call to do it afterward on DoctorConsultationDetailScreen.
+  const handleSaveDiagnosis = useCallback(async () => {
+    if (!petId || !diagnosisText.trim() || savingDiagnosis) return;
+    setSavingDiagnosis(true);
+    try {
+      await createHealthRecord(petId, {
+        record_type: 'diagnosis',
+        description: diagnosisText.trim(),
+        notes: diagnosisNotes.trim() || undefined,
+      });
+      setDiagnosisText('');
+      setDiagnosisNotes('');
+      setShowDiagnosis(false);
+      Alert.alert('Saved', `Added to ${petName || "this pet's"} health history.`);
+    } catch {
+      Alert.alert('Not Saved', 'Could not save this health record. Please try again.');
+    } finally {
+      setSavingDiagnosis(false);
+    }
+  }, [petId, petName, diagnosisText, diagnosisNotes, savingDiagnosis]);
 
   const handleOpenHistory = useCallback(async () => {
     setShowHistory(true);
     setShowChat(false);
+    setShowDiagnosis(false);
     if (historyLoaded || !petId) return;
     setLoadingHistory(true);
     try {
@@ -167,6 +213,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
     setShowChat(true);
     setHasUnreadChat(false);
     setShowHistory(false);
+    setShowDiagnosis(false);
     if (chatLoaded || !consultationId) return;
     setLoadingChat(true);
     try {
@@ -327,6 +374,10 @@ export default function VideoCallScreen({ navigation, route }: any) {
         setRemoteUid((current) => (current === remoteLeftUid ? null : current));
       },
       onLeaveChannel: () => resolveLeft?.(),
+      onNetworkQuality: (_connection, remoteUid, txQuality, rxQuality) => {
+        if (remoteUid !== 0) return; // 0 = the local user's own uplink/downlink
+        setNetworkQuality(Math.max(txQuality, rxQuality));
+      },
       onError: () => setLoadError(true),
     };
 
@@ -382,6 +433,14 @@ export default function VideoCallScreen({ navigation, route }: any) {
     engineRef.current?.switchCamera();
   }, []);
 
+  const qualityMeta = networkQuality != null ? NETWORK_QUALITY_META[networkQuality] : undefined;
+
+  const handleOpenDiagnosis = useCallback(() => {
+    setShowDiagnosis(true);
+    setShowHistory(false);
+    setShowChat(false);
+  }, []);
+
   if (!agoraAppId || !agoraToken || !channelName || uid == null) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
@@ -413,6 +472,7 @@ export default function VideoCallScreen({ navigation, route }: any) {
           <View style={styles.headerTitleRow}>
             <Video size={15} color="#A7F3D0" />
             <Text style={styles.headerTitle}>Video Consultation</Text>
+            {qualityMeta && <qualityMeta.Icon size={14} color={qualityMeta.color} />}
           </View>
           {petId ? (
             <TouchableOpacity
@@ -525,6 +585,17 @@ export default function VideoCallScreen({ navigation, route }: any) {
               <MessageCircle size={20} color="#FFFFFF" />
               {hasUnreadChat && <View style={styles.unreadDot} />}
             </TouchableOpacity>
+            {isDoctor && petId && (
+              <TouchableOpacity
+                style={styles.controlBtn}
+                onPress={handleOpenDiagnosis}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Add diagnosis to this pet's health record"
+              >
+                <ClipboardPlus size={20} color="#FFFFFF" />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       )}
@@ -700,6 +771,67 @@ export default function VideoCallScreen({ navigation, route }: any) {
               <Send size={18} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
+        </KeyboardAvoidingView>
+      )}
+
+      {/* Doctor-only: jot the diagnosis down while it's fresh, instead of after the call ends */}
+      {showDiagnosis && (
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={[styles.chatPanel, { left: historyPanelSideInset, right: historyPanelSideInset }]}
+        >
+          <View style={styles.historyHeader}>
+            <View style={styles.historyHeaderTitleRow}>
+              <ClipboardPlus size={16} color={COLORS.coffee} />
+              <Text style={styles.historyHeaderTitle}>Add Diagnosis</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setShowDiagnosis(false)}
+              style={styles.historyCloseBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <X size={18} color={COLORS.textCoffee} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={styles.historyScroll}
+            contentContainerStyle={styles.diagnosisScrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.diagnosisLabel}>Diagnosis</Text>
+            <TextInput
+              style={styles.diagnosisInput}
+              value={diagnosisText}
+              onChangeText={setDiagnosisText}
+              placeholder="What did you find during this consultation?"
+              placeholderTextColor={COLORS.textLight}
+              multiline
+            />
+            <Text style={styles.diagnosisLabel}>Notes (optional)</Text>
+            <TextInput
+              style={styles.diagnosisInput}
+              value={diagnosisNotes}
+              onChangeText={setDiagnosisNotes}
+              placeholder="Treatment, medications, follow-up instructions..."
+              placeholderTextColor={COLORS.textLight}
+              multiline
+            />
+            <TouchableOpacity
+              style={[styles.diagnosisSaveBtn, (!diagnosisText.trim() || savingDiagnosis) && styles.btnDisabled]}
+              onPress={handleSaveDiagnosis}
+              disabled={!diagnosisText.trim() || savingDiagnosis}
+              accessibilityRole="button"
+              accessibilityLabel="Save this diagnosis to the pet's health record"
+              accessibilityState={{ disabled: !diagnosisText.trim() || savingDiagnosis, busy: savingDiagnosis }}
+            >
+              {savingDiagnosis ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={styles.diagnosisSaveBtnText}>Save to Health Record</Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
         </KeyboardAvoidingView>
       )}
     </View>
@@ -1016,5 +1148,40 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.coffee,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  diagnosisScrollContent: { padding: 18, gap: 8, paddingBottom: 28 },
+  diagnosisLabel: {
+    fontSize: 12.5,
+    fontFamily: FONT_BODY_BOLD,
+    color: COLORS.textCoffee,
+    marginTop: 6,
+  },
+  diagnosisInput: {
+    minHeight: 72,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.kraftBorder,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 13.5,
+    color: COLORS.textCoffee,
+    textAlignVertical: 'top',
+  },
+  diagnosisSaveBtn: {
+    marginTop: 10,
+    backgroundColor: COLORS.coffee,
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  diagnosisSaveBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontFamily: FONT_BODY_BOLD,
+  },
+  btnDisabled: {
+    opacity: 0.5,
   },
 });
