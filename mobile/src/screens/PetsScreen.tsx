@@ -286,6 +286,20 @@ export default function PetsScreen({ navigation, route }: any) {
     navigation.setParams?.({ visionDetails: undefined, visionNonce: undefined });
   }, [homeVisionNonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A vaccination-reminder notification arrives here as route params: select
+  // that pet and open its Vaccinations panel, instead of landing on whichever
+  // pet happened to be first. Waits for the pets list so selectedPetId picks
+  // the right one instead of racing the initial load.
+  const openPetId = route?.params?.openPetId;
+  const openVaccinations = route?.params?.openVaccinations;
+  useEffect(() => {
+    if (!openPetId || !isVaccinationsEnabled) return;
+    if (!pets.some((p) => p.id === openPetId)) return;
+    setSelectedPetId(openPetId);
+    if (openVaccinations) setVaccinationsOpen(true);
+    navigation.setParams?.({ openPetId: undefined, openVaccinations: undefined });
+  }, [openPetId, openVaccinations, pets, isVaccinationsEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const saveDirectPhoto = useCallback(async (pet: PetProfile, uri: string) => {
     try {
       const uploadRes = await uploadAvatarImage(uri);

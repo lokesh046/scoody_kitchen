@@ -5,6 +5,7 @@ compute_vaccine_status() is pure (no database), so the schedule logic can be tes
 import calendar
 import logging
 from datetime import date, timedelta
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -54,15 +55,17 @@ def compute_vaccine_status(rule, dob: date | None, dose_dates: list[date], today
     if count == 0:
         if rule.category == "core" and dob is not None:
             next_due = dob + timedelta(weeks=rule.first_dose_weeks)
-    elif series_count < rule.series_doses:
-        next_due = last + timedelta(weeks=rule.series_interval_weeks)
-    elif series_count == rule.series_doses:
-        if getattr(rule, "booster_weeks", None):
-            next_due = last + timedelta(weeks=rule.booster_weeks)
-        elif rule.booster_months > 0:
-            next_due = add_months(last, rule.booster_months)
-    elif rule.repeat_months > 0:
-        next_due = add_months(last, rule.repeat_months)
+    else:
+        assert last is not None  # count > 0 means doses is non-empty, so last was set above
+        if series_count < rule.series_doses:
+            next_due = last + timedelta(weeks=rule.series_interval_weeks)
+        elif series_count == rule.series_doses:
+            if getattr(rule, "booster_weeks", None):
+                next_due = last + timedelta(weeks=rule.booster_weeks)
+            elif rule.booster_months > 0:
+                next_due = add_months(last, rule.booster_months)
+        elif rule.repeat_months > 0:
+            next_due = add_months(last, rule.repeat_months)
 
     if next_due is None and count == 0 and declared and rule.category == "core":
         status = "overdue"  # owner says not vaccinated / unknown: needs a vet visit
@@ -154,7 +157,7 @@ def save_history(db: Session, pet: Pet, answers: list, today: date | None = None
     today = today or date.today()
     rules = get_rules(db, pet.species)
     by_code = {r.code: r for r in rules}
-    seen: dict[str, object] = {}
+    seen: dict[str, Any] = {}
     for a in answers:
         if a.vaccine_code not in by_code:
             raise ValueError("Unknown vaccine for this pet's species")
@@ -254,7 +257,13 @@ def send_due_reminders(db: Session, today: date | None = None) -> int:
             try:
                 db.add(VaccinationReminder(pet_id=pet.id, vaccine_code=rule.code, due_date=due, kind=kind))
                 db.flush()
-                create_notification(db, pet.user_id, title, message, type="VACCINATION", link="/pets")
+                # "/pets" alone lands on the public marketing page, not this pet's
+                # own vaccinations tab in the signed-in app -- petId + tab let both
+                # the web app and mobile jump straight to the right place.
+                create_notification(
+                    db, pet.user_id, title, message, type="VACCINATION",
+                    link=f"/pets/app?petId={pet.id}&tab=vaccinations",
+                )
                 sent += 1
             except Exception:
                 db.rollback()

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   fetchMyPets, createPet, deletePet,
@@ -59,6 +59,7 @@ const microchipProblem = (value: string): string | null => {
 
 export const PetsPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -384,6 +385,23 @@ export const PetsPage: React.FC = () => {
   });
 
   const [selectedPetId, setSelectedPetId] = useState<number | null>(null);
+
+  // A notification link (e.g. a vaccination reminder) can carry ?petId=&tab=
+  // to jump straight to that pet's exact section instead of landing on this
+  // page with nothing open.
+  useEffect(() => {
+    const petIdParam = searchParams.get('petId');
+    if (!petIdParam) return;
+    const id = Number(petIdParam);
+    if (!Number.isFinite(id)) return;
+    const tabParam = searchParams.get('tab');
+    setInspectingPetId(id);
+    if (tabParam === 'vaccinations' || tabParam === 'health' || tabParam === 'documents' || tabParam === 'profile') {
+      setActiveTab(tabParam);
+    }
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Create Pet Mutation
   const createMutation = useMutation({

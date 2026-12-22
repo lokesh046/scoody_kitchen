@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CartDrawer } from '../../components/CartDrawer';
 import { Eyebrow } from '../../components/Eyebrow';
 import { Header } from '../../components/Header';
@@ -40,9 +40,22 @@ type OrderTab = 'pending' | 'confirmed' | 'delivered' | 'cancelled';
 export default function AdminOrdersPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [activeSubTab, setActiveSubTab] = useState<OrderTab>('pending');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
+
+  // A "New Order Placed" notification link carries ?order= so it opens this
+  // exact order's detail modal instead of just landing on the orders list.
+  useEffect(() => {
+    const orderParam = searchParams.get('order');
+    if (!orderParam) return;
+    const id = Number(orderParam);
+    if (!Number.isFinite(id)) return;
+    setSelectedOrderId(id);
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [shippingOrderId, setShippingOrderId] = useState<number | null>(null);
   const [carrier, setCarrier] = useState('');
   const [trackingNumber, setTrackingNumber] = useState('');

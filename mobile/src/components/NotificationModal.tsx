@@ -152,7 +152,14 @@ export function NotificationModal({
     const idMatch = link.match(/\/(\d+)\/?$/);
     const id = idMatch ? Number(idMatch[1]) : undefined;
 
-    if (link.includes('/doctor/consultations') && id) {
+    // Vaccination reminders carry a querystring petId, not a trailing path id
+    // (e.g. "/pets/app?petId=46&tab=vaccinations"), so this is checked first.
+    const petIdMatch = link.match(/petId=(\d+)/);
+    if (typeUpper.includes('VACCINATION') || petIdMatch) {
+      const petId = petIdMatch ? Number(petIdMatch[1]) : undefined;
+      onClose();
+      onNavigateTarget?.('Pets', petId ? { openPetId: petId, openVaccinations: true } : undefined);
+    } else if (link.includes('/doctor/consultations') && id) {
       onClose();
       onNavigateTarget?.('DoctorConsultationDetail', { consultationId: id });
     } else if (link.startsWith('/orders') && id) {

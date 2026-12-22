@@ -137,7 +137,7 @@ def broadcast_global_notification_task(title: str, message: str, link: str | Non
 
 
 @celery_app.task(name="app.tasks.notification_tasks.notify_admins_task")
-def notify_admins_task(title: str, message: str) -> bool:
+def notify_admins_task(title: str, message: str, link: str | None = None) -> bool:
     logger.info("Running notify_admins_task for all admin users")
     from sqlalchemy import select
     from app.models.enums import UserRole
@@ -153,7 +153,8 @@ def notify_admins_task(title: str, message: str) -> bool:
                     user_id=admin.id,
                     title=title,
                     message=message,
-                    type="SYSTEM"
+                    type="SYSTEM",
+                    link=link,
                 )
             except Exception as e:
                 logger.error(f"Failed to create notification for admin {admin.id}: {e}")
@@ -171,8 +172,7 @@ def cleanup_unverified_users_task() -> int:
     from app.services.auth_service import cleanup_unverified_users
     db = SessionLocal()
     try:
-        count = cleanup_unverified_users(db, max_age_hours=24)
-        return int(count or 0)
+        return cleanup_unverified_users(db, max_age_hours=24)
     except Exception as e:
         logger.error(f"Error in cleanup_unverified_users_task: {e}", exc_info=True)
         return 0
@@ -221,7 +221,7 @@ def send_vaccination_reminders_task() -> int:
     from app.services.vaccination_service import send_due_reminders
     db = SessionLocal()
     try:
-        return int(send_due_reminders(db) or 0)
+        return send_due_reminders(db)
     except Exception as e:
         logger.error(f"Error in send_vaccination_reminders_task: {e}", exc_info=True)
         return 0
@@ -235,7 +235,7 @@ def purge_deleted_accounts_task() -> int:
     from app.services.account_deletion_service import purge_due_accounts
     db = SessionLocal()
     try:
-        return int(purge_due_accounts(db) or 0)
+        return purge_due_accounts(db)
     except Exception as e:
         logger.error(f"Error in purge_deleted_accounts_task: {e}", exc_info=True)
         return 0
@@ -249,7 +249,7 @@ def prune_deletion_archives_task() -> int:
     from app.services.account_deletion_service import prune_archives
     db = SessionLocal()
     try:
-        return int(prune_archives(db) or 0)
+        return prune_archives(db)
     except Exception as e:
         logger.error(f"Error in prune_deletion_archives_task: {e}", exc_info=True)
         return 0

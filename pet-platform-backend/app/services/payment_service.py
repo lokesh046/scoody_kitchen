@@ -41,7 +41,10 @@ def create_payment(
         try:
             client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
             amount_paise = int(order.total_amount * 100)
-            razorpay_order = client.order.create(data={
+            # razorpay.Client sets up .order (and its other resources) with setattr() at
+            # runtime, not a static attribute, so type checkers can't see it -- getattr
+            # sidesteps that instead of hiding a real missing-attribute bug.
+            razorpay_order = getattr(client, "order").create(data={
                 "amount": amount_paise,
                 "currency": "INR",
                 "receipt": f"receipt_order_{order.id}",
@@ -130,7 +133,8 @@ def process_payment_success(
         from app.tasks.notification_tasks import notify_admins_task
         notify_admins_task.delay(
             title="New Order Placed",
-            message=f"Order #{order.id} for ₹{order.total_amount:.2f} has been paid and needs confirmation."
+            message=f"Order #{order.id} for ₹{order.total_amount:.2f} has been paid and needs confirmation.",
+            link=f"/admin/orders?order={order.id}",
         )
     except Exception as e:
         print(f"Warning: Failed to queue admin checkout notification task: {e}")
