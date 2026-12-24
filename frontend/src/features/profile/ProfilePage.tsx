@@ -40,6 +40,7 @@ export const ProfilePage: React.FC = () => {
   const clearCart = useCartStore((state) => state.clear);
   const isConsultationsEnabled = useFeatureFlag('consultations_booking', true);
   const isDoctorApplyEnabled = useFeatureFlag('doctor_apply', true);
+  const isInsuranceApplyEnabled = useFeatureFlag('pet_insurance_apply', true);
   const showOrdersLink = useFeatureFlag('header_my_orders', true);
   const consultationsFallback = useFeatureFlagFallback('consultations_booking');
 
@@ -659,6 +660,21 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </button>
             ) : null}
+
+            {isInsuranceApplyEnabled && (
+              <button
+                onClick={() => navigate('/insurance/apply')}
+                className="flex items-center space-x-3 p-4 border border-cardboard border-opacity-35 hover:border-turmeric bg-paper hover:bg-paperLight rounded-sm transition-all text-ink text-left cursor-pointer shadow-xs"
+              >
+                <div className="p-2.5 bg-paper rounded-sm border border-cardboard">
+                  <ShieldCheck className="w-5 h-5 text-ink/70" />
+                </div>
+                <div>
+                  <span className="font-body font-bold text-xs block">Apply for Pet Insurance</span>
+                  <span className="font-mono text-[9px] uppercase opacity-70 text-ink">Protect Your Pet</span>
+                </div>
+              </button>
+            )}
 
             {/* Logout */}
             <button

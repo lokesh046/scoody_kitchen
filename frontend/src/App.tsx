@@ -39,6 +39,7 @@ const SupportTicketPage = lazy(() => import('./features/support/SupportTicketPag
 const DoctorDashboard = lazy(() => import('./features/doctor/DoctorDashboard').then((m) => ({ default: m.DoctorDashboard })));
 const ProfilePage = lazy(() => import('./features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const ApplyDoctorPage = lazy(() => import('./features/consultations/ApplyDoctorPage'));
+const InsuranceApplyPage = lazy(() => import('./features/insurance/InsuranceApplyPage'));
 const ContactPage = lazy(() => import('./features/contact/ContactPage'));
 const OnboardingPage = lazy(() => import('./features/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const BlogListPage = lazy(() => import('./features/blog/BlogListPage').then((m) => ({ default: m.BlogListPage })));
@@ -228,6 +229,7 @@ export default function App() {
               <Route path="/consultations/:id/call" element={<RequireAuth><VideoCallPage /></RequireAuth>} />
               <Route path="/consultations/room/:id" element={<RequireAuth><VideoCallPage /></RequireAuth>} />
               <Route path="/apply-doctor" element={<RequireAuth><HideWhenHidden flag="doctor_apply"><ApplyDoctorPage /></HideWhenHidden></RequireAuth>} />
+              <Route path="/insurance/apply" element={<RequireAuth><HideWhenHidden flag="pet_insurance_apply"><InsuranceApplyPage /></HideWhenHidden></RequireAuth>} />
               <Route path="/onboarding" element={<OnboardingPage />} />
               <Route path="/blog" element={<FlagRouteGate flag="journal" name="Journal" activeTab="blog"><BlogListPage /></FlagRouteGate>} />
               <Route path="/blog/:slug" element={<FlagRouteGate flag="journal" name="Journal" activeTab="blog"><BlogPostPage /></FlagRouteGate>} />

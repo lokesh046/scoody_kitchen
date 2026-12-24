@@ -19,6 +19,7 @@ from app.models.consultation_session import ConsultationSession, ConsultationPar
 from app.models.health_record import HealthRecord
 from app.models.enums import ConsultationStatus, HealthRecordType
 from app.models.doctor_application import DoctorApplication
+from app.models.insurance_application import InsuranceApplication
 
 
 from app.models.shipment import Shipment

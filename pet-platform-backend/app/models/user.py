@@ -170,3 +170,9 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+
+    insurance_applications = relationship(
+        "InsuranceApplication",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )

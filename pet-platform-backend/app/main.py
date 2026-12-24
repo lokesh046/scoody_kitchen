@@ -32,6 +32,7 @@ from app.api.payments import router as payment_router
 from app.api.consultations import router as consultations_router
 from app.api.internal import router as internal_router
 from app.api.doctor_applications import router as doctor_applications_router
+from app.api.insurance_applications import router as insurance_applications_router
 from app.api.colleges import router as colleges_router
 from app.api.banner import router as banners_router
 from app.api.faq import router as faqs_router
@@ -215,6 +216,7 @@ app.include_router(consultations_router)
 app.include_router(webhooks_router)
 app.include_router(internal_router)
 app.include_router(doctor_applications_router)
+app.include_router(insurance_applications_router)
 app.include_router(colleges_router)
 app.include_router(banners_router)
 app.include_router(faqs_router)

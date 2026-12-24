@@ -132,6 +132,13 @@ DEFAULT_FLAGS = [
         "is_enabled": True,
     },
     {
+        "key": "pet_insurance_apply",
+        "name": "Pet Insurance Application",
+        "description": "The pet insurance application entry points (Profile button and the /insurance/apply page). Turn off to hide the page and its links.",
+        "category": "pets",
+        "is_enabled": True,
+    },
+    {
         "key": "pets_know_your_pet",
         "name": "Know Your Pet & Health Passport",
         "description": "Enables pet profiles, breed encyclopedias, vaccination calendars, and health passports.",
