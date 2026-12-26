@@ -563,6 +563,7 @@ export const DoctorDashboard: React.FC = () => {
                           <th className="p-3.5 font-bold">Appointment</th>
                           <th className="p-3.5 font-bold">Patient Pet</th>
                           <th className="p-3.5 font-bold">Inquiry Reason</th>
+                          <th className="p-3.5 font-bold">Payment</th>
                           <th className="p-3.5 font-bold">Status</th>
                           <th className="p-3.5 font-bold text-center">Clinical Actions</th>
                         </tr>
@@ -615,6 +616,20 @@ export const DoctorDashboard: React.FC = () => {
                                     "{c.customer_notes}"
                                   </div>
                                 )}
+                              </td>
+                              <td className="p-3.5">
+                                {c.is_paid ? (
+                                  <span className="font-mono text-[8.5px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm font-bold inline-block border bg-emerald-50 text-emerald-800 border-emerald-300">
+                                    Paid
+                                  </span>
+                                ) : (
+                                  <span className="font-mono text-[8.5px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm font-bold inline-block border bg-navy/10 text-navy border-navy/25">
+                                    Unpaid
+                                  </span>
+                                )}
+                                <div className="text-[9.5px] text-ink opacity-70 font-mono mt-1">
+                                  ₹{c.doctor?.consultation_fee ?? '—'}
+                                </div>
                               </td>
                               <td className="p-3.5">
                                 <span className={`font-mono text-[8.5px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm font-bold inline-block border ${

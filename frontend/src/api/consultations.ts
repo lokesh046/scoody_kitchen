@@ -86,6 +86,8 @@ export interface ConsultationResponse {
   customer_notes: string | null;
   doctor_notes: string | null;
   meeting_room_id: string | null;
+  is_paid?: boolean;
+  razorpay_payment_id?: string | null;
   started_at?: string | null;
   ended_at?: string | null;
   can_join?: boolean;

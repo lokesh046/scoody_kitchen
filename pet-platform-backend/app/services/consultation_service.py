@@ -380,6 +380,11 @@ def book_consultation_with_payment(
     )
     consultation = create_consultation(db, customer_id, create_dto)
     consultation.status = ConsultationStatus.CONFIRMED
+    # Only mark paid when Razorpay was actually configured and the payment
+    # signature was verified above -- otherwise there's no real proof of payment.
+    if settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET:
+        consultation.is_paid = True
+        consultation.razorpay_payment_id = data.razorpay_payment_id
     db.commit()
     db.refresh(consultation)
 

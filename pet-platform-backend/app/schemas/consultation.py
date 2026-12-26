@@ -87,6 +87,8 @@ class ConsultationResponse(BaseModel):
     customer_notes: str | None = None
     doctor_notes: str | None = None
     meeting_room_id: str | None = None
+    is_paid: bool = False
+    razorpay_payment_id: str | None = None
     started_at: datetime | None = None
     ended_at: datetime | None = None
     can_join: bool = True

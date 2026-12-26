@@ -76,6 +76,16 @@ class Consultation(Base):
         nullable=True,
     )
 
+    is_paid: Mapped[bool] = mapped_column(
+        default=False,
+        nullable=False,
+    )
+
+    razorpay_payment_id: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
     started_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
