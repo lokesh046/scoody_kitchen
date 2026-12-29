@@ -33,9 +33,9 @@ def get_current_user(request: Request, db: Session = Depends(get_db)):
 
     # Check if token is blacklisted in Redis (revoked on logout)
     from app.core.security import hash_token
-    from app.core.cache import cache
+    from app.core.token_revocation import is_access_token_revoked
     token_hash = hash_token(token)
-    if cache.get(f"blacklist:access:{token_hash}"):
+    if is_access_token_revoked(token_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has been revoked. Please log in again.",
@@ -195,8 +195,8 @@ def get_optional_role(request: Request) -> str | None:
             return None
 
     from app.core.security import hash_token
-    from app.core.cache import cache
-    if cache.get(f"blacklist:access:{hash_token(token)}"):
+    from app.core.token_revocation import is_access_token_revoked
+    if is_access_token_revoked(hash_token(token)):
         return None
     try:
         payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
@@ -218,9 +218,9 @@ def get_current_user_optional(request: Request, db: Session = Depends(get_db)) -
             return None
 
     from app.core.security import hash_token
-    from app.core.cache import cache
+    from app.core.token_revocation import is_access_token_revoked
     token_hash = hash_token(token)
-    if cache.get(f"blacklist:access:{token_hash}"):
+    if is_access_token_revoked(token_hash):
         return None
 
     try:

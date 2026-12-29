@@ -5,6 +5,9 @@ import threading
 import time
 from typing import Any, Callable
 
+import redis
+from redis.exceptions import RedisError
+
 logger = logging.getLogger(__name__)
 
 
@@ -54,7 +57,7 @@ class RedisCacheManager:
         self.default_ttl = default_ttl_seconds
         self.fallback = InMemoryTTLCache(default_ttl_seconds=default_ttl_seconds)
         self.redis_active = False
-        self.client = None
+        self.client: redis.Redis | None = None
         self.hits = 0
         self.misses = 0
         self._last_connect_attempt = 0.0
@@ -104,23 +107,31 @@ class RedisCacheManager:
     def get(self, key: str) -> Any | None:
         # Ignore security tokens and internal blacklist logs to keep logs clean
         is_token_log = "blacklist" in key or "token" in key
-        
-        if self._redis_ready():
+
+        if self._redis_ready() and self.client is not None:
             try:
                 raw_val = self.client.get(key)
-                if raw_val is not None:
+            except RedisError as exc:
+                logger.warning("Redis get error: %s — using fallback.", exc)
+                self.redis_active = False
+            else:
+                if raw_val is None:
+                    self.misses += 1
+                    if not is_token_log:
+                        logger.debug("🐾 [CACHE MISS] (Redis) Key: %s", key)
+                    return None
+                try:
+                    value = json.loads(raw_val)
+                except ValueError as exc:
+                    # Malformed stored value, not a connectivity problem -- don't take
+                    # Redis offline for every other key over one corrupt entry.
+                    logger.warning("Corrupt cached value for %s: %s — using fallback.", key, exc)
+                else:
                     self.hits += 1
                     if not is_token_log:
                         logger.debug("🐾 [CACHE HIT] (Redis) Key: %s", key)
-                    return json.loads(raw_val)
-                self.misses += 1
-                if not is_token_log:
-                    logger.debug("🐾 [CACHE MISS] (Redis) Key: %s", key)
-                return None
-            except Exception as exc:
-                logger.warning("Redis get error: %s — using fallback.", exc)
-                self.redis_active = False
-        
+                    return value
+
         fallback_val = self.fallback.get(key)
         if fallback_val is not None:
             self.hits += 1
@@ -134,43 +145,57 @@ class RedisCacheManager:
 
     def set(self, key: str, value: Any, ttl_seconds: int | None = None) -> None:
         ttl = ttl_seconds if ttl_seconds is not None else self.default_ttl
-        if self._redis_ready():
+        if self._redis_ready() and self.client is not None:
             try:
                 serialized = json.dumps(value, default=str)
-                self.client.set(key, serialized, ex=ttl)
-                self.fallback.set(key, value, ttl_seconds=ttl)
-                return
-            except Exception as exc:
-                logger.warning("Redis set error: %s — using fallback.", exc)
-                self.redis_active = False
+            except (TypeError, ValueError) as exc:
+                # The value itself can't be made JSON, which is a bug in the caller,
+                # not a sign Redis is unreachable -- don't take Redis offline for
+                # every other key over it.
+                logger.warning("Cache value for %s is not JSON-serializable: %s — using fallback.", key, exc)
+            else:
+                try:
+                    self.client.set(key, serialized, ex=ttl)
+                    self.fallback.set(key, value, ttl_seconds=ttl)
+                    return
+                except RedisError as exc:
+                    logger.warning("Redis set error: %s — using fallback.", exc)
+                    self.redis_active = False
         self.fallback.set(key, value, ttl_seconds=ttl)
 
     def delete(self, key: str) -> None:
-        if self._redis_ready():
+        if self._redis_ready() and self.client is not None:
             try:
                 self.client.delete(key)
-            except Exception as exc:
+            except RedisError as exc:
                 logger.warning("Redis delete error: %s — using fallback.", exc)
                 self.redis_active = False
         self.fallback.delete(key)
 
     def clear_prefix(self, prefix: str) -> None:
-        if self._redis_ready():
+        if self._redis_ready() and self.client is not None:
             try:
                 pattern = f"{prefix}*"
                 keys = list(self.client.scan_iter(pattern))
                 if keys:
                     self.client.delete(*keys)
-            except Exception as exc:
+            except RedisError as exc:
                 logger.warning("Redis clear_prefix error: %s — using fallback.", exc)
                 self.redis_active = False
         self.fallback.clear_prefix(prefix)
 
     def clear(self) -> None:
-        if self._redis_ready():
+        # Not scoped to this cache's own keys: callers use many unrelated prefixes
+        # (products:, categories:, banners:, blacklist:access:, ...) with no shared
+        # namespace to scan for, so flushdb() is the only way to actually clear
+        # "everything this cache holds". That also means it wipes this Redis DB's
+        # other tenant, app/core/redis_pubsub.py -- harmless today, since pub/sub
+        # doesn't keep persistent keys, but worth knowing before adding one. Unused
+        # in the app today; keep that in mind before wiring it up anywhere.
+        if self._redis_ready() and self.client is not None:
             try:
                 self.client.flushdb()
-            except Exception as exc:
+            except RedisError as exc:
                 logger.warning("Redis clear error: %s — using fallback.", exc)
                 self.redis_active = False
         self.fallback.clear()

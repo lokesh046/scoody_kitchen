@@ -8,7 +8,7 @@ from app.dependencies.auth import get_current_user, require_admin
 from app.models.user import User
 from app.core.config import settings
 from app.core.websocket_manager import manager
-from app.core.cache import cache
+from app.core.token_revocation import is_access_token_revoked
 from app.schemas.notification import NotificationResponse, NotificationUnreadCountResponse, PushTokenRegister
 from app.services.notification_service import (
     get_user_notifications,
@@ -66,7 +66,7 @@ async def get_websocket_user_id(token: str | None) -> int | None:
         if user_id is None or payload.get("type") != "access":
             return None
         from app.core.security import hash_token
-        if cache.get(f"blacklist:access:{hash_token(token)}"):
+        if is_access_token_revoked(hash_token(token)):
             return None
         return int(user_id)
     except Exception:

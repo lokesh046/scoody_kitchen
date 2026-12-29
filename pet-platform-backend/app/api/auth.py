@@ -256,9 +256,9 @@ def logout(
             if exp:
                 remaining_time = exp - int(datetime.now(timezone.utc).timestamp())
                 if remaining_time > 0:
-                    from app.core.cache import cache
+                    from app.core.token_revocation import revoke_access_token
                     acc_hash = hash_token(access_token)
-                    cache.set(f"blacklist:access:{acc_hash}", "revoked", ttl_seconds=int(remaining_time))
+                    revoke_access_token(acc_hash, int(remaining_time))
         except Exception:
             pass
 
