@@ -326,7 +326,7 @@ def dispatch_consultation_booking_confirmed_task(
             title="🩺 Consultation Confirmed & Paid",
             message=f"Your appointment with Dr. {doctor_name} for 🐾 {pet_name} on {scheduled_at_str} is confirmed. Payment ID: {payment_id}",
             type="CONSULTATION",
-            link="/consultations",
+            link=f"/consultations/{consultation.id}",
         )
 
         # 2. Create In-App Notification for Doctor (if doctor user exists)
@@ -337,7 +337,7 @@ def dispatch_consultation_booking_confirmed_task(
                 title="🩺 New Consultation Booked",
                 message=f"Patient 🐾 {pet_name} ({customer_name}) has booked and paid for a consultation on {scheduled_at_str}.",
                 type="CONSULTATION",
-                link="/doctor/dashboard",
+                link=f"/doctor/consultations/{consultation.id}",
             )
 
         # 3. Send Consultation Payment Receipt & Invoice Email to Customer

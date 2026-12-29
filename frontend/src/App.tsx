@@ -1,6 +1,6 @@
 import { HideWhenHidden, HideVetWhenHidden, FlagRouteGate } from './components/HideWhenHidden';
 import { useEffect, useState, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useNavigate, useLocation, useParams, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/auth';
 import { refreshToken } from './api/client';
 import { Loader2 } from 'lucide-react';
@@ -195,6 +195,11 @@ const queryClient = new QueryClient({
 
 import { WebSocketNotificationListener } from './components/WebSocketNotificationListener';
 
+function DoctorConsultationRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/doctor/dashboard?consultationId=${id}`} replace />;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -248,6 +253,11 @@ export default function App() {
               <Route path="/admin/vaccine-rules" element={<RequireAuth adminOnly={true}><AdminVaccineRulesPage /></RequireAuth>} />
               <Route path="/doctor" element={<RequireAuth doctorOnly={true}><DoctorDashboard /></RequireAuth>} />
               <Route path="/doctor/dashboard" element={<RequireAuth doctorOnly={true}><DoctorDashboard /></RequireAuth>} />
+              {/* Notification/email deep-links send "/doctor/consultations/:id" (the
+                  mobile app has a real screen for that path); the web dashboard has no
+                  matching page, only the Consultation Ledger modal on /doctor/dashboard,
+                  so forward there with the id as a query param it already reads. */}
+              <Route path="/doctor/consultations/:id" element={<RequireAuth doctorOnly={true}><DoctorConsultationRedirect /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatNaiveDateTime } from '../../utils/date';
 
@@ -80,7 +80,8 @@ const mapRecordType = (type: string | undefined | null): string => {
 export const DoctorDashboard: React.FC = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [activeTab, setActiveTab] = useState<'consultations' | 'schedule' | 'profile' | 'verification'>('consultations');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const isConsultationsEnabled = useFeatureFlag('consultations_booking', true);
@@ -122,6 +123,25 @@ export const DoctorDashboard: React.FC = () => {
   // Clinic / Doctor Panel States
   const [selectedConsultationId, setSelectedConsultationId] = useState<number | null>(null);
   const [inspectingPetId, setInspectingPetId] = useState<number | null>(null);
+
+  // A consultation notification/email deep-links here as ?consultationId=42
+  // -- open the existing Consultation Ledger modal for it instead of just
+  // landing on the dashboard, then drop the param so a refresh or back
+  // navigation doesn't reopen it.
+  useEffect(() => {
+    const linkedId = searchParams.get('consultationId');
+    if (!linkedId) return;
+    setActiveTab('consultations');
+    setSelectedConsultationId(Number(linkedId));
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('consultationId');
+        return next;
+      },
+      { replace: true }
+    );
+  }, [searchParams, setSearchParams]);
   const [editingAvailabilityId, setEditingAvailabilityId] = useState<number | null>(null);
   const [editStart, setEditStart] = useState('09:00');
   const [editEnd, setEditEnd] = useState('17:00');

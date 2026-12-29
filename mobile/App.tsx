@@ -226,7 +226,24 @@ function App() {
       } else if (path.includes('order')) {
         navigate('MainTabs', { screen: 'OrdersTab' });
       } else if (path.includes('pet')) {
-        navigate('MainTabs', { screen: 'Pets' });
+        // Vaccination reminders carry petId/tab as a querystring, e.g.
+        // "/pets/app?petId=42&tab=vaccinations" -- PetsScreen already knows
+        // how to open that exact pet's Vaccinations panel via openPetId/
+        // openVaccinations route params, so forward them instead of just
+        // landing on the generic Pets tab.
+        const queryIndex = link.indexOf('?');
+        const query = queryIndex >= 0 ? link.slice(queryIndex + 1) : '';
+        const linkParams = new URLSearchParams(query);
+        const linkedPetId = linkParams.get('petId');
+        navigate('MainTabs', {
+          screen: 'Pets',
+          params: linkedPetId
+            ? {
+                openPetId: Number(linkedPetId),
+                openVaccinations: linkParams.get('tab') === 'vaccinations',
+              }
+            : undefined,
+        });
       } else if (path.includes('shop') || path.includes('kitchen')) {
         navigate('MainTabs', { screen: 'Shop' });
       }
