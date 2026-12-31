@@ -385,6 +385,37 @@ export default function KitchenScreen({ navigation, route }: any) {
     ? Math.max(0, reviewEligibility.purchase_count - reviewEligibility.review_count)
     : 0;
 
+  // Products with real per-weight pricing (the same `weight_options` the
+  // website's product page reads) drive the pills below; a product with
+  // none falls back to this fixed list purely for display, with price
+  // staying flat at the base price the way it always has for those items.
+  const FALLBACK_WEIGHTS = ['250g', '500g', '1kg', '2kg'];
+  const recipeWeightOptions = selectedRecipe?.weight_options || [];
+  const hasPricedWeights = recipeWeightOptions.length > 0;
+  const modalWeightChoices = hasPricedWeights ? recipeWeightOptions.map((o) => o.weight) : FALLBACK_WEIGHTS;
+  const activeWeightOption = hasPricedWeights
+    ? recipeWeightOptions.find((o) => o.weight === selectedWeight)
+    : undefined;
+  const modalDisplayPrice = activeWeightOption
+    ? Number(activeWeightOption.price)
+    : selectedRecipe
+    ? Number(selectedRecipe.price)
+    : 0;
+
+  const getPriceForWeight = useCallback((product: Product, weight: string): number => {
+    const match = product.weight_options?.find((o) => o.weight === weight);
+    return match ? Number(match.price) : Number(product.price);
+  }, []);
+
+  // Reopening the sheet on a different recipe (or the same one again) should
+  // not carry over a weight pill that recipe doesn't even offer -- default
+  // to its first priced option, or the fallback list's default otherwise.
+  useEffect(() => {
+    if (!selectedRecipe) return;
+    const options = selectedRecipe.weight_options || [];
+    setSelectedWeight(options.length > 0 ? options[0].weight : '500g');
+  }, [selectedRecipe]);
+
   const { addItem, updateQuantity, removeItem, loadCart, items } = useCartStore();
   const { user } = useAuthStore();
   const searchTimeoutRef = useRef<any>(null);
@@ -814,7 +845,7 @@ export default function KitchenScreen({ navigation, route }: any) {
       try {
         await addItem(product.id, 1, selectedWeight, {
           name: product.name,
-          price: product.price,
+          price: getPriceForWeight(product, selectedWeight),
           image_url: productImg,
           description: product.description,
         });
@@ -825,7 +856,7 @@ export default function KitchenScreen({ navigation, route }: any) {
         Alert.alert('Could Not Add to Bowl', msg);
       }
     },
-    [user, selectedWeight, addItem, navigation]
+    [user, selectedWeight, addItem, navigation, getPriceForWeight]
   );
 
   const renderRecipeItem = useCallback(
@@ -1120,7 +1151,7 @@ export default function KitchenScreen({ navigation, route }: any) {
                     {/* Pack Size Selector */}
                     <Text style={styles.sectionHeading}>Portion Size</Text>
                     <View style={styles.weightSelector}>
-                      {['250g', '500g', '1kg', '2kg'].map((w) => (
+                      {modalWeightChoices.map((w) => (
                         <TouchableOpacity
                           key={w}
                           style={[
@@ -1273,8 +1304,10 @@ export default function KitchenScreen({ navigation, route }: any) {
                 {/* Modal Footer CTA */}
                 <View style={styles.modalFooter}>
                   <View style={styles.modalPriceGroup}>
-                    <Text style={styles.modalPrice}>₹{selectedRecipe.price}</Text>
-                    <Text style={styles.modalWeightLabel}>Same price for every portion size</Text>
+                    <Text style={styles.modalPrice}>₹{formatPrice(modalDisplayPrice)}</Text>
+                    <Text style={styles.modalWeightLabel}>
+                      {hasPricedWeights ? `Price for ${selectedWeight}` : 'Same price for every portion size'}
+                    </Text>
                   </View>
 
                   <TouchableOpacity

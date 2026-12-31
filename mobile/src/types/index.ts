@@ -29,6 +29,13 @@ export interface Product {
   images?: ProductImage[];
   average_rating?: number;
   review_count?: number;
+  weight_options?: {
+    weight: string;
+    price: number | string;
+    compare_at_price?: number | string;
+    stock?: number;
+    reserved?: number;
+  }[];
 }
 
 export interface CartItem {
